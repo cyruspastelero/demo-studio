@@ -270,7 +270,8 @@ class Mix(unittest.TestCase):
         self.assertIn("asplit=2", graph)
         self.assertIn("adelay=1250|1250", graph)
         self.assertIn("adelay=4500|4500", graph)
-        self.assertIn("[voice][clicks]amix=inputs=2", graph)
+        self.assertIn("[voice][clicks]amix=inputs=2:normalize=0:duration=first", graph)
+        self.assertNotIn("apad,atrim=0:14.000[clicks]", graph)  # apad after asplit hangs ffmpeg
 
     def test_no_clicks_means_no_click_input(self):
         self.assertNotIn("[clicks]", narrate.mix_filter([(0.3, 2.0)], 14.0, None, 0.2))

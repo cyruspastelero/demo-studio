@@ -102,16 +102,17 @@ def duck_stage(spans: list[tuple[float, float]], duck_db: float = DUCK_DB, ramp:
     return f",volume='1-{depth:.4f}*({terms})':eval=frame"
 
 
-def click_chain(click_input: int, clicks: list[float], total: float) -> str:
-    """[clicks]: the click sound once at each cut second in `clicks` (K4), `total` seconds long."""
+def click_chain(click_input: int, clicks: list[float]) -> str:
+    """[clicks]: the click sound once at each cut second in `clicks` (K4)."""
     n = len(clicks)
     graph = (f"[{click_input}:a]aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
              f"volume={CLICK_GAIN},asplit={n}" + "".join(f"[c{i}]" for i in range(n)) + ";")
     for i, at in enumerate(clicks):
         ms = int(round(at * 1000))
         graph += f"[c{i}]adelay={ms}|{ms}[cd{i}];"
-    return graph + ("".join(f"[cd{i}]" for i in range(n))
-                    + f"amix=inputs={n}:normalize=0,apad,atrim=0:{total:.3f}[clicks];")
+    # No apad here: apad after an asplit never ends and hangs ffmpeg. The amix that adds [clicks] to
+    # the mix takes its length from the mix (duration=first) instead.
+    return graph + "".join(f"[cd{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0[clicks];"
 
 
 def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int | None,
@@ -135,7 +136,7 @@ def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int 
                   "[voice][bed]amix=inputs=2:normalize=0[mixed];")
         final = "mixed"
     if clicks and click_input is not None:
-        graph += click_chain(click_input, list(clicks), total) + f"[{final}][clicks]amix=inputs=2:normalize=0[clicked];"
+        graph += click_chain(click_input, list(clicks)) + f"[{final}][clicks]amix=inputs=2:normalize=0:duration=first[clicked];"
         final = "clicked"
     return graph + f"[{final}]{loudnorm(measured)},aresample={SAMPLE_RATE}[out]"
 
