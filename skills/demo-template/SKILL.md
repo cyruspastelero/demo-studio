@@ -1,6 +1,6 @@
 ---
 name: demo-template
-description: Make, check and use look templates. Copies the look of an existing video (a file or a link, such as YouTube) into a reusable template (measures it frame by frame, fills the rest by eye, renders the todo sample in it and compares side by side until it matches), lists the templates there are, and sets a template on a demo. Use when the user says "copy the look of <video or link>", "make a template from <video or link>", "use template <id>", or asks which looks exist.
+description: Make, check and use look templates. Copies the look of an existing video (a file or a link, such as YouTube) into a reusable template, either a screen-recording look or a motion style for launch ads (animations, fonts, typing, sound effects and music measured frame by frame) (measures it frame by frame, fills the rest by eye, renders the todo sample in it and compares side by side until it matches), lists the templates there are, and sets a template on a demo. Use when the user says "copy the look of <video or link>", "make a template from <video or link>", "use template <id>", or asks which looks exist.
 ---
 
 # Demo template
@@ -206,6 +206,77 @@ Expected: `previews: 6 frames ... -> .../preview`, then `ok <id>: schema valid, 
 The previews are frames of the todo sample in the new look, never the reference.
 
 Delete the scratch folder (`<work>`) when done: it holds the reference's frames.
+
+## Make a motion style from a video
+
+A look template (above) styles screen recordings. A **motion style** (`$P/motion-templates/<name>/`)
+styles launch ads made with skill `demo-motion`: type, typing, transitions, camera moves, panels,
+sounds and music. Make one when the reference is a motion-graphics piece (kinetic captions, app
+windows that animate, a sound on every beat). `papertrail` was made this way; its `ANALYSIS.md`
+is the model to follow. The same permission rule applies: only a video the user may reference.
+
+### M1: study it in one pass
+
+```bash
+node "$P/motion/analysis/study.mjs" "<video>" "${TMPDIR:-/tmp}/study-<name>"
+```
+
+Expected (heavy, a few minutes): `study: <step>...` lines, then
+`{"ok":true,"out":"...","transitions":N,"sound":true,"tempo":true}`. The folder has `STUDY.md` (the
+headline numbers and a checklist), `overview.jpg`, `t10/sheet-N.jpg` (10 fps around every
+transition), `frames.json`, `sounds.json` and `tempo.json`. Keep it out of the repo.
+
+### M2: read every frame that moves
+
+Read `overview.jpg`, then every `t10/sheet-N.jpg` with the Read tool. For each transition, write down
+its kind (crossfade, blur-zoom, whip, morph, hard cut, camera push) and its length in frames. Then,
+for each element that animates (caption, window entry, camera push, list row, counter, caret), pull
+frames at native fps around one example (`node "$P/motion/analysis/sheet.mjs" <video> <start> <dur> 30 10 <out.jpg> 320`)
+and count: frames to enter, travel, overshoot, the easing (`track.mjs` fits a cubic-bezier).
+Typing: characters added per frame, the pauses, and what the caret does at the end. Write it all
+in a shot list, one row per shot, with times. Do not guess a number you can count.
+
+### M3: fonts
+
+Measure one caption line with `type.mjs` (cap height, stroke, ink colour), then rank fonts by how
+closely they redraw that exact line:
+
+```bash
+node "$P/motion/analysis/font-match.mjs" "<video>" <t> <x:y:w:h> "<the exact text of that line>" --system
+```
+
+Expected: `score  family  weight  widthErr  iou  strokeRatio` rows, best first, then `pick: <font> <weight>`. Pick the best font we may ship (SIL OFL or
+a similar free licence); add it to `$P/assets/fonts/` with its licence and a line in `NOTICE`.
+Never ship a font whose licence does not allow it, even if it scores first.
+
+### M4: sound effects and music
+
+`sounds.json` has every sound event: its kind (note, swish, tick, click), pitch, partials, decay,
+level, the typing trains, the key and whether there is a music bed. Rebuild each kind from those
+numbers (synthesise notes at the measured pitches and decays, as `$P/motion-templates/papertrail/make-sfx.mjs`
+does) and map them to cue names in `style.json` `sfx` (a list cycles as a melody). Music: no bed
+means none; a bed means a library or generated track of that tempo, key and mood, or a style `bed`
+loop. **Never cut or reuse the reference's own audio.** Then render an ad in the style and compare:
+
+```bash
+node "$P/motion/analysis/sounds.mjs" <our render.mp4> /tmp/ours.sounds.json
+node "$P/motion/analysis/sound-compare.mjs" "${TMPDIR:-/tmp}/study-<name>/sounds.json" /tmp/ours.sounds.json
+```
+
+Expected: one row per measure, `ok` or `OFF`, then `sound design matches within tolerance`. Fix OFF
+rows (levels, pitches, how often a cue fires) and render again; explain any row left OFF in
+ANALYSIS.md.
+
+### M5: write the style and check it
+
+Follow "Adding a style" in `$P/docs/motion.md`: `style.json` with every value traced to the
+analysis, the gallery rendered in it, side-by-side stills against the reference, previews saved.
+If the reference has a layout no scene type draws, add a scene type (same doc, "Adding a scene
+type"). Then delete the study folder: it holds the reference's frames.
+
+Done when: `npm run test:motion` passes with the style in the list, the side-by-side stills match in
+layout, size and timing, `sound-compare.mjs` shows no unexplained OFF row, and ANALYSIS.md says
+where every number came from.
 
 ## Done when
 
