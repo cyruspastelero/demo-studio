@@ -55,6 +55,12 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    otherwise (earlier shortens the wide hold). Set `"wide": false` only on a part that continues the
    scene right before it.
 
+   Zoom only where it helps (Z9): a wide page (dashboard, table) with a small target, at the moment the
+   narration makes the point. On a tight crop or a small app that already fills the window, leave
+   `zooms` out. If the build prints `zooms[N]: skipped, the crop already shows the UI at ...` or
+   `zooms to 1.3x, not 1.8x`, the engine judged the zoom unnecessary: remove it from demo.json (or set
+   `scale` only if you really mean to force it).
+
    Times in a scene are seconds after `trim` and `speed`. Crop width rule of thumb: `w <= 1560 x
    (cap height of body text in the take, px) / 18`. A first-scene pill at `at: 0.76` enters just
    after the window lands. Old fields still build (`zoom` becomes one zoom of up to 1.8x, `caption` a pill)

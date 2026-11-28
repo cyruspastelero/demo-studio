@@ -69,6 +69,7 @@ stays inside the frame, is `zoom.style: "window"`; Z2 and Z3 give its numbers in
 | Z6 | Frequency | About one zoom every 11 s. Zoom only to land a point that narration is making. |
 | Z7 | Callout interaction | The zoomed window covers the callout band, so a callout ends before a zoom and does not return until the zoom-out has finished. |
 | Z8 | Motion blur | While the window zooms or pushes into a crop, each frame gets a gaussian blur in proportion to how far the window's corners move that frame (sigma 0.18 per px, up to 8). Frames at rest and at full zoom stay sharp. `zoom.blur: false` turns it off. |
+| Z9 | Only when it helps | A zoom must make the target easier to read. Zoom onto small targets on wide pages (dashboards, tables); never onto a tight crop or a small app that already fills the window. The build caps a zoom so the UI is at most **2.6x** its CSS size at the peak, and drops it (the window holds still) when that leaves less than **1.2x** of zoom. An explicit `scale` is kept. |
 
 ### 2.5 Highlight annotations (red outline on a UI element)
 

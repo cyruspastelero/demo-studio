@@ -181,6 +181,12 @@ def is_tight(crop: Rect, size: tuple[int, int]) -> bool:
     return crop.w < spec.WIDE_TIGHT * wide_rect(size).w
 
 
+def rest_ui_scale(shot: Shot) -> float:
+    """How big the UI is in the window at rest, as a multiple of its CSS size (Z9). A tight crop
+    already shows the UI large, so a zoom on top of it adds little and only looks odd."""
+    return shot.scale * shot.source_size[0] / spec.CSS_WIDTH
+
+
 def source_to_rest(point: tuple[float, float], shot: Shot) -> tuple[float, float]:
     """A source px point -> frame px with the window at rest."""
     k = shot.scale

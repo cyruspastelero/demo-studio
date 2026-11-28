@@ -881,6 +881,37 @@ class MotionBlur(unittest.TestCase):
         self.assertEqual(stages([0, 5, 5]), "")
 
 
+class ZoomOnlyWhenItHelps(unittest.TestCase):
+    """Z9: a zoom must make the UI easier to read, or it is cut down or skipped."""
+
+    def needed(self, crop_w, source_w=1920):
+        from types import SimpleNamespace
+        from keynote.timeline import _needed_scale
+        warn = []
+        shot = SimpleNamespace(scale=1560 / crop_w, source_size=(source_w, source_w * 9 // 16))
+        return _needed_scale(shot, "sequence[1].zooms[0]", warn), warn
+
+    def test_a_wide_crop_gets_the_full_house_zoom(self):
+        scale, warn = self.needed(1800)  # UI at about 1.15x its CSS size at rest
+        self.assertEqual((scale, warn), (1.8, []))
+
+    def test_a_medium_crop_zooms_less_so_the_ui_is_never_blown_up(self):
+        scale, warn = self.needed(1400)
+        self.assertLess(scale, 1.8)
+        self.assertGreater(scale, 1.2)
+        self.assertIn("Z9", warn[0])
+
+    def test_a_tight_crop_that_already_shows_the_ui_large_holds_still(self):
+        scale, warn = self.needed(840)  # the todo sample: UI at about 2.5x at rest
+        self.assertEqual(scale, 1.0)
+        self.assertIn("skipped", warn[0])
+
+    def test_a_skipped_zoom_never_moves_the_window(self):
+        zoom = Zoom(1.0, 1.0, (960, 500), 3.0)
+        for t in (1.1, 2.0, 4.5):
+            self.assertEqual(window_rect(run_with(zoom), t), Rect(180, 100, 1560, 800))
+
+
 class Clicks(unittest.TestCase):
     def test_clicks_land_on_the_cut_where_their_shot_plays_them(self):
         import importlib.util

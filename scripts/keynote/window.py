@@ -99,6 +99,8 @@ def window_rect(run: Run, t: float) -> Rect:
     scale, (cx, cy) = 1.0, rest
     for zoom in run.zooms:
         p = zoom_progress(zoom, t)
+        if p > 0 and zoom.scale <= 1:
+            break  # a skipped zoom (Z9): the window holds still
         if p > 0 and spec.ZOOM_STYLE == "camera":
             r = camera_rect(zoom, p)
             return Rect(r.x, r.y + rise_offset(t), r.w, r.h)

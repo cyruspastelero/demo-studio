@@ -92,6 +92,9 @@ The frame shows the product and nothing else.
   will zoom into with `OUT_SIZE=2880x1620` so the peak stays sharp.
 - **0.8 s in and 0.8 s out, ease-out quint** (most of the move in the first third, then a long
   soft settle), **motion blur while it moves**, held **2.4 to 4.5 s**.
+- **Only where it helps:** zoom onto a small target on a wide page (a dashboard figure, a table row).
+  Never zoom a tight crop or a small app that already fills the window; it looks odd. The build
+  shrinks or skips such zooms itself (Z9).
 - **About one zoom per 11 s of footage,** only to land a point the narration is making. Start it
   about 0.3 s before the thing appears: it covers most of the way that fast.
 - **How:** `zooms: [{"at": 5.2, "focus": [x, y], "dur": 3.0}]` on the scene in demo.json; `at` is

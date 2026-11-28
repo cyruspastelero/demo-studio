@@ -9,7 +9,7 @@ from typing import Callable
 
 from . import spec
 from .voice_sync import Measure, WordCues
-from .model import (Callout, Card, Highlight, Plan, PlanError, Run, Shot, Zoom, _card_from, _shot_from,
+from .model import (rest_ui_scale, Callout, Card, Highlight, Plan, PlanError, Run, Shot, Zoom, _card_from, _shot_from,
                     is_tight, source_to_rest, wide_rect)
 
 Probe = Callable[[Path], tuple[float, tuple[int, int]]]
@@ -111,6 +111,22 @@ def _open_wide(shots: tuple[Shot, ...], runs: tuple[Run, ...], sequence: list[di
     return tuple(out)
 
 
+def _needed_scale(shot: Shot, where: str, warn: list[str]) -> float:
+    """Z9: the house zoom, cut down so the UI never ends up more than ZOOM_MAX_UI times its CSS size.
+    1.0 (the window holds still) when the scene's crop already shows the UI that big: zooming in on
+    something already large and clear looks odd. A zoom with an explicit `scale` is left alone."""
+    rest = rest_ui_scale(shot)
+    scale = min(spec.ZOOM_MAX, spec.ZOOM_MAX_UI / rest)
+    if scale < spec.ZOOM_MIN_GAIN:
+        warn.append(f"{where}: skipped, the crop already shows the UI at {rest:.1f}x its size, so a zoom would "
+                    f"not make it easier to read (Z9). Remove the zoom, or give it a `scale` to force one")
+        return 1.0
+    if scale < spec.ZOOM_MAX - 0.01:
+        warn.append(f"{where}: zooms to {scale:.2f}x, not {spec.ZOOM_MAX:g}x, because the crop already shows the UI "
+                    f"at {rest:.1f}x its size (Z9)")
+    return round(scale, 3)
+
+
 def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCues) -> list[Zoom]:
     offset = (shot.start - run_start) / spec.FPS
     seconds = shot.frames / spec.FPS
@@ -120,7 +136,8 @@ def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCu
         hold = float(z.get("dur", spec.ZOOM_HOLD_DEFAULT))
         focus = source_to_rest(tuple(z["focus"]), shot)
         at = cues.at(z["at"], shot.index, seconds, f"{where}.zooms[{n}].at")
-        zooms.append(Zoom(offset + at, float(z.get("scale", spec.ZOOM_MAX)), focus, hold))
+        scale = float(z["scale"]) if "scale" in z else _needed_scale(shot, f"{where}.zooms[{n}]", warn)
+        zooms.append(Zoom(offset + at, scale, focus, hold))
         lo, hi = spec.ZOOM_HOLD_RANGE
         if not lo <= hold <= hi:
             warn.append(f"{where}.zooms[{n}].dur: holds {hold:.1f}s; the bar wants {lo} to {hi}s (Z5)")

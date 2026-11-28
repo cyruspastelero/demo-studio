@@ -446,6 +446,9 @@ def check_windows(r: Report, cut: Path, plan: dict, save) -> None:
 def check_camera_zoom(r: Report, n: int, k: int, z: dict, zoom_look: dict, save) -> None:
     """Z2 to Z5 for a camera zoom: the window runs past the frame at full zoom, so there is no edge to
     measure. The move length and hold come from the plan; the framing is checked by eye."""
+    if z["scale"] <= 1:
+        r.add("PASS", "Z9", f"zoom {k} skipped: the crop already shows the UI large, so the window holds still")
+        return
     peak_t = (z["landed"] + z["out"]) / 2
     save(f"20-run{n}-zoom{k}-peak", peak_t)
     save(f"21-run{n}-zoom{k}-moving", z["start"] + zoom_look["dur"] / 6)
