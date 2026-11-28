@@ -866,6 +866,13 @@ class MotionBlur(unittest.TestCase):
         self.assertGreater(at(1.05), at(1.6))   # fast off the mark, slow settle
         self.assertGreater(at(1.05) * spec.ZOOM_BLUR_PER_PX, 2)
 
+    def test_the_rise_in_is_never_blurred(self):
+        from types import SimpleNamespace
+        from keynote.blur import sigmas
+        run = run_with(frames=60)
+        plan = SimpleNamespace(total_frames=60, runs=[run], shots=[SimpleNamespace(wide=None)])
+        self.assertEqual(max(sigmas(plan, {0: run_frames(run)})), 0)
+
     def test_blur_stages_switch_on_only_for_their_frames(self):
         from keynote.blur import stages
         graph = stages([0, 0, 3.4, 3.6, 0.2, 9])

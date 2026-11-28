@@ -46,7 +46,8 @@ def sigmas(plan: Plan, windows: dict[int, list[WindowFrame]]) -> list[float]:
     speed = [0.0] * plan.total_frames
     for n, run in enumerate(plan.runs):
         frames = windows[n]
-        for i in range(len(frames)):
+        rise = round(spec.ENTRY_SECONDS * spec.FPS) + 1  # the rise-in (W6) stays crisp: only zooms blur
+        for i in range(rise, len(frames)):
             if run.start + i < len(speed):
                 speed[run.start + i] = window_speed(frames, i)
         for shot_index in run.shots:
