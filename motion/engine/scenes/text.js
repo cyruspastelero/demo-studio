@@ -1,5 +1,5 @@
 // Text-led scenes: kineticText, cardScatter, logoLockup, sparkle.
-import { el, px, prog, lerp, clamp01, textBlock, revealWords, media, rng, star, rgba, mix, ease, measurer } from '../kit.js';
+import { el, px, prog, lerp, clamp01, textBlock, revealWords, media, rng, star, rgba, mix, ease, measurer, typeSeconds } from '../kit.js';
 
 /** Normalise phrases to [{text, t}] with t in seconds; unspecified times spread over the scene. */
 export function phraseTimes(ctx, phrases, dur, { lead = 0.1, span = 0.7 } = {}) {
@@ -30,8 +30,10 @@ export const kineticText = {
       const groups = items.map((it) => { const n = it.text.split(/\s+/).filter(Boolean).length; const g = block.words.slice(k, k + n); k += n; return { t: it.t, words: g }; });
       blocks = [{ block, groups }];
       var starts = groups.flatMap((g) => g.words.map((_, i) => g.t + (i * ctx.style.text.staggerMs) / 1000));
+      groups.forEach((g) => { const s = typeSeconds(ctx, g.words, p.reveal); if (s > 0 && g.t < dur) ctx.cue(g.t, 'typing', -2, s); });
     } else {
       blocks = items.map((it) => ({ block: textBlock(ctx, root, it.text, { size: p.size, maxWidth: box.w, maxHeight: box.h }), t: it.t }));
+      blocks.forEach((b, i) => b.t < dur && b.block.typeCue(b.t, p.reveal, blocks[i + 1] ? blocks[i + 1].t - b.t - 0.15 : Infinity));
       // Reveals speed up to fit their slot, but a phrase replaced too soon is never readable.
       items.forEach((it, i) => {
         const next = items[i + 1];
@@ -165,6 +167,7 @@ export const logoLockup = {
       pill.textContent = url;
     }
     const tagline = p.tagline ? textBlock(ctx, group, p.tagline, { size: 'body', font: 'body', maxWidth: ctx.W * 0.8, maxLines: 2, color: ctx.pal.muted }) : null;
+    if (tagline) tagline.typeCue(1.1);
     if (tagline) { tagline.node.style.left = px(ctx.W / 2 - tagline.width / 2); tagline.node.style.top = px(ctx.H * 0.72); }
     ctx.cue(0.05, 'hit');
     return {

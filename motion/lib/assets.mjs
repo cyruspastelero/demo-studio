@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import { resolve, dirname, join } from 'node:path';
 import { fileUrl } from './server.mjs';
 
-const MEDIA_KEYS = new Set(['media', 'medias', 'images', 'logo', 'mark', 'icon']);
+const MEDIA_KEYS = new Set(['media', 'medias', 'images', 'logo', 'mark', 'icon', 'focusImage']);
 const VIDEO = /\.(mp4|mov|webm|m4v|gif)$/i;
 
 /** Every media spec (string or clip object) in the board, keyed the way the runtime looks them up. */

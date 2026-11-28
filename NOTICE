@@ -24,3 +24,5 @@ License, Version 1.1:
 - Instrument Serif (InstrumentSerif-Regular.woff2, latin subset), Copyright 2022 The Instrument Serif
   Project Authors (https://github.com/Instrument/instrument-serif). The full licence is in
   assets/fonts/OFL-InstrumentSerif.txt.
+- DejaVu Sans Mono (DejaVuSansMono.ttf, DejaVuSansMono-Bold.ttf), Copyright (c) 2003 Bitstream, Inc.
+  (Bitstream Vera); DejaVu changes are in the public domain. Licence: assets/fonts/LICENSE-DejaVu.txt.

@@ -1,7 +1,7 @@
 // Launch-ad engine (motion/): run with node tests/test_motion_validate.mjs (node:test, no browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -67,9 +67,25 @@ test('aspectMorph needs media or medias', () => {
 });
 
 test('every shipped style passes the style schema', () => {
-  for (const name of ['airy', 'nocturne', 'showroom']) {
+  for (const name of ['airy', 'nocturne', 'showroom', 'papertrail']) {
     const style = JSON.parse(readFileSync(join(here, `../motion-templates/${name}/style.json`), 'utf8'));
     assert.deepEqual(validateStyle(style, styleSchema), [], name);
+  }
+});
+
+test('a style can bring its own sounds, but only from inside its folder', () => {
+  const style = JSON.parse(readFileSync(join(here, '../motion-templates/papertrail/style.json'), 'utf8'));
+  assert.deepEqual(validateStyle(style, styleSchema), []);
+  for (const bad of ['../../secret.wav', '/etc/sound.wav', 'sfx/notes.txt']) {
+    const s = { ...style, sfx: { pop: bad } };
+    assert.ok(validateStyle(s, styleSchema).some((e) => e.startsWith('sfx.pop')), bad);
+  }
+});
+
+test('every sound a shipped style names exists', () => {
+  for (const name of ['airy', 'nocturne', 'showroom', 'papertrail']) {
+    const style = JSON.parse(readFileSync(join(here, `../motion-templates/${name}/style.json`), 'utf8'));
+    for (const file of Object.values(style.sfx || {}).flat()) assert.ok(existsSync(join(here, `../motion-templates/${name}`, file)), `${name}: ${file}`);
   }
 });
 
@@ -80,7 +96,7 @@ test('a style with a bad transition is rejected with its path', () => {
 });
 
 test('the shipped example storyboards are valid and all their files exist', () => {
-  for (const rel of ['../examples/launch-ad/storyboard.json', '../examples/motion-gallery/storyboard.json', '../examples/motion-gallery/long-headline.json']) {
+  for (const rel of ['../examples/launch-ad/storyboard.json', '../examples/mindprint-launch/storyboard.json', '../examples/concept-explainer-launch/storyboard.json', '../examples/motion-gallery/storyboard.json', '../examples/motion-gallery/long-headline.json']) {
     const path = join(here, rel);
     const board = JSON.parse(readFileSync(path, 'utf8'));
     assert.deepEqual(validateStoryboard(board, schema, path), [], rel);

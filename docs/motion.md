@@ -171,6 +171,10 @@ render: it cannot be read. Each scene's SFX cue names are in brackets.
 | `buttonPress` | One isolated button; the cursor clicks it; the label swaps to a result. [`click`] | `label` (required); `resultLabel`; `variant`: `solid`/`glow`/`outline`; `clickAt`; `headline`. |
 | `sparkle` | A four-point star zooms through the frame and throws small stars: a beat-long transition. [`sparkle`] | `count` (small stars, 1 to 5). Big on screen it reads close to a well-known AI assistant's mark; prefer `shapeSweep`. |
 | `shapeSweep` | A big accent circle and rounded pills slide across and clear the frame: a beat-long wipe in plain brand shapes. [`whoosh`] | `direction`: `left` (default) or `right`. |
+| `versionStory` | `layout: cards`: 1 to 4 prompt cards in a row (header, typed prompt, footer with path, model and send button), each joined by a short dotted-end line to a version thumbnail below; cards arrive 2.1 s apart and overlap while typing; the selected thumbnail gets an accent border and pill. `layout: graph`: a row of version nodes joined by lines (the current one filled), a dashed tail, optional repo label, forks that draw a curve down to a new accent node with a handle, an optional glide of the whole graph and an optional typed caption above. [`whoosh` per card, `typing`, `click` on send, `tick` per thumbnail; graph: `whoosh` on entry, `pop` per node, `click` before each fork, `pop` per fork node] | `layout` (required: `cards`/`graph`). Cards: `cards` (`{prompt, media, label, version, at, selected}`, prompt and media required), `footer: {path, model}`, `cps`. Graph: `nodes` (`{label, at, current}`, required), `forks` (`{from, label, handle, at, drop}`), `repoLabel`, `caption` (string or `{text, at}`), `pitch`, `tail`, `anchor: [x, y]`, `glide: {at, from, to, duration}` (first node centre, frame fractions). |
+| `cardWall` | A grid of project cards (image, mono `name / project` label, optional accent tag and version pill) with dashed parent-to-fork curves. Neighbours fade in around one focus card, then the camera pulls back log-linearly from that card (pitch 0.53W) to the whole wall (0.04W) with an ease-out end; the grid grows to cover the frame. Optionally the wall fades to a faint texture behind a typed bold title (cap 0.13H, accent block caret) and a burst-typed subtitle with `**bold**` and `*accent*` spans. [`whoosh` when neighbours land, at the zoom end and the fade, `click` as the pull starts, `typing` for title and subtitle, `swish` on the subtitle] | `images`, `labels` (required; picked so neighbours rarely repeat); `tags`, `tagShare` (share of cards with a tag, default 0.45), `badges`; `focus` (card index, default the centre), `focusImage`, `focusLabel` (bold); `cols`, `rows` (minimums), `seed`, `links` (`[from, to]` card indexes; default a seeded set); `startPitch`, `endPitch` (column pitch as a fraction of the width); `revealAt`, `pullFrom`, `pullTo`, `fadeAt`; `wallOpacity` (default 0.12); `title`, `subtitle` (string or `{text, at}`). |
+| `agentWindow` | A generic agent chat app window (window dots, optional sidebar with nav rows, a coloured-dot Pinned group and Recents; title bar; composer with placeholder, send button and mic; footer line). The window fades in place; the prompt types into the composer in the style's burst pace (or pastes in one frame), `*accent*` spans highlighted; the camera can push onto the composer (1.6x, 0.53 s) with a stage dim, then pull back; the cursor clicks send and the prompt lands in a right-aligned user bubble; status rows tick in (spark dot, text, mono tag in muted or accent), then a progress row with a bar and an `n / to` counter, then a bold result line with a link. The send button shows a stop square while the agent works. [`whoosh` as the window lands, `typing` per prompt part, `tick` on paste, `click` on send and each row, `pop` when the progress completes and the result lands; the push is silent] | `title` (required); `sidebar` (`false`, or `{items, pinned: [{label, color}], recents}`; hidden in portrait); `placeholder`; `prompt` (string, or a list of parts typed one after another); `typeFrom`, `typeTo` (a number or one per part) or `pasteAt`; `push`: `{at, until, focus: "composer" or [x, y, w, h] window fractions, scale (1.6), center ([x, y] frame fractions), dim (true, or the time it starts)}`; `sendAt` (0 = bubble already sent); `cursor` (default true); `enter` (fade in, default true); `rows`: `[{text, meta, metaColor: muted/accent, at}]` (default every 0.6 s after send); `progress`: `{label, from, to, suffix, meta, metaColor, at, until, doneLabel}`; `result`: `{label, link, at}`; `footer`: `{left, right}` (`right` a string or a list: first in ink, the rest muted). |
+| `pageGlide` | A tall page screenshot in a flat window (x 0.15-0.85, y 0.22-0.96 under a typed caption; fades up in place over 4 frames). The page scrolls inside the window in stops (600 ms, cubic-bezier(.55,.22,.4,.79)); a stop can push the camera in onto a region (0.7 s, cubic-bezier(.6,.25,.4,.75); the region's centre goes to the frame centre, optional stage dim), hold and pull back. Accent outline rings fade in on regions as the caption names them; sticky regions (sidebar, top bar) stay put; optional cursor and click. Text stays sharp when pushed in (the window is re-laid out at the zoomed size). [`whoosh` as the window lands, `typing` for the caption, quiet `tick` per ring, `click` on a cursor click; scrolls and pushes are silent] | `media` (required; about window width x zoom pixels across); `caption` (string or `{text, at}`); `chrome`: `plain`/`window`; `scroll` (start); `stops`: `[{at, scroll, zoom, focus: [x, y, w, h], dim, hold}]` (scroll 0..1 of the range or source px; focus in page fractions, required when zoom > 1); `highlights`: `[{at, until, rect}]`; `sticky`: `[[x, y, w, h]]`; `cursor`: `[{at, point: [x, y], click}]` (window fractions); `enterAt`, `scrollMs`, `pushMs`. |
 
 Every scene also gets the style's camera push (`motion.drift`) and its exit transition.
 
@@ -187,6 +191,7 @@ product. The background picks up a little of the brand accent (`background.tint`
 | `nocturne` | Near-black with the accent glowing up from the bottom edge; warm-white cards with an accent glow; big light type; flips to light for the in-app section and the lock-up. | Typewriter, 68 ms per character, caret | Zoom through with blur | Glowing ring |
 | `daylight` | Clean white with a soft accent glow in the middle, rounded friendly sans (Figtree), plain accent words, white floating UI with a thin line border and soft shadow, gentle tilt. Use `shapeSweep` between sections. | Typewriter, 55 ms per character, tall caret | Scale down + blur, some morphs | Confetti |
 | `midnight-ad` | Neutral near-black with no accent glow or tint and no light flips; DM Sans in one colour; light cards with a neutral rim; the accent only on the caret, buttons, tiles, progress bar and done ring. The demo-studio launch ad. | Typewriter, 68 ms per character, caret | Zoom through with blur | Ring |
+| `papertrail` | Warm paper white, monospace captions with bold accent words, flat untilted app windows with a thin border and soft shadow; brings its own sounds (swishes, soft piano notes, quiet typing ticks). | Typewriter, 45 ms per character, block caret | Quick crossfade (250 ms) | Ring |
 | `showroom` | Gallery grey with a floor gradient, and a deep-blue lit stage for product moments; slanted light accent word; devices start on the screen and pull back. | Typewriter, 100 ms per character, caret | Hard cut | Ring |
 
 Preview stills of the scene types in each style (from `examples/motion-gallery/storyboard.json`) are in
@@ -196,6 +201,7 @@ Preview stills of the scene types in each style (from `examples/motion-gallery/s
 ![nocturne](../motion-templates/nocturne/preview/05.jpg)
 ![showroom](../motion-templates/showroom/preview/05.jpg)
 ![daylight](../motion-templates/daylight/preview/05.jpg)
+![papertrail](../motion-templates/papertrail/preview/04.jpg)
 
 Each style's `ANALYSIS.md` lists the measured numbers and, in its section 8, which number each
 `style.json` value comes from.
@@ -219,6 +225,7 @@ Schibsted Grotesk in `site/fonts/`. A style's `fonts.*.file` is a file name in o
 | `panel` | `radius` (share of panel width), `tilt` `[rx, ry, rz]`, `perspective` (px), `shadow` (CSS with `U` units; `TINT` is the palette shadow colour and takes a hex alpha suffix, e.g. `TINT4d`), `border` (`LINE` = palette line, `ACCENT` = brand accent), `glow` (`ACCENT` = brand accent), `chromeBar`. |
 | `background` | `kind` (and `darkKind` for dark scenes): `flat`, `radialCentre`, `radialBottom`, `linear`, `sky`; `glowAccent` (glow uses the accent); `tint` (0 to 0.3 of the brand accent mixed into the background). |
 | `sceneTones` | Default tone per scene type, e.g. `{"deviceFrame": "dark"}`; a scene's own `tone` wins. |
+| `sfx` | Optional sounds that come with the style: `{cue: path}` relative to the style folder (no `..`). They replace the built-in kit's cues; a storyboard's `audio.sfx` still wins. |
 | `cursor` | `hand` or `arrow`. `doneVariant`: `confetti` or `ring`. `deviceTone`: bezel colour. |
 
 ### Adding a style
@@ -287,7 +294,10 @@ render at a time.
    `audio.sfxKit: "synth"` uses only the synthesised kit; `audio.sfx` maps names to your own files. `<out>.timeline.json` lists every scene
    time and cue.
 5. The mix is music + cues (`sfxGainDb` under the music), then EBU R128 loudnorm in two passes
-   (measure, then apply linear gain) to `audio.loudness` LUFS and `audio.truePeak` dBTP.
+   (measure, then apply linear gain) to `audio.loudness` LUFS and `audio.truePeak` dBTP, with a
+   limiter 1 dB under the ceiling. The AAC encode can still overshoot on sharp, bright sounds such as
+   typing, so the finished file is measured and, while it is over the ceiling, its audio is encoded
+   again a little quieter (the reported loudness can then sit up to a dB or two under the target).
 
 ## Checks
 
@@ -322,6 +332,8 @@ motion/schema/               storyboard.schema.json, style.schema.json
 motion/analysis/             scripts that measure a reference ad; side-by-side.sh
 motion-templates/<name>/     style.json, README.md, ANALYSIS.md, measurements.json, preview/
 examples/launch-ad/          the demo-studio launch ad (style midnight-ad): storyboard.json + media/
+examples/mindprint-launch/   a 63 s ad for mindprint (style papertrail): storyboard.json + media/
+examples/concept-explainer-launch/  a 99 s film for Concept Explainer (style papertrail; agentWindow, pageGlide, versionStory, cardWall)
 examples/motion-gallery/     every scene type once (the preview set) and a long-headline test
 tests/test_motion_*.mjs      node:test suites
 ```

@@ -140,7 +140,7 @@
         "lineHeight": {
           "type": "number",
           "minimum": 0.8,
-          "maximum": 1.6
+          "maximum": 2.0
         }
       }
     },
@@ -184,7 +184,32 @@
           "type": "number"
         },
         "caret": {
-          "type": "boolean"
+          "anyOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "shape": { "enum": ["bar", "block"] },
+                "color": { "type": "string" },
+                "blinkMs": { "type": "number", "minimum": 100 },
+                "holdMs": { "type": "number", "minimum": 0, "description": "How long the caret blinks after the last character before it goes; omit to keep it." }
+              }
+            }
+          ]
+        },
+        "burst": {
+          "type": "object",
+          "description": "Human typing: bursts of min-max characters at cps, pauseMs [min, max] between bursts, punctuationMs extra after , . ; :",
+          "required": ["cps", "min", "max", "pauseMs"],
+          "additionalProperties": false,
+          "properties": {
+            "cps": { "type": "number", "minimum": 5 },
+            "min": { "type": "integer", "minimum": 1 },
+            "max": { "type": "integer", "minimum": 1 },
+            "pauseMs": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+            "punctuationMs": { "type": "number", "minimum": 0 }
+          }
         },
         "exitMs": {
           "type": "number",
@@ -356,6 +381,26 @@
         }
       }
     },
+    "bed": {
+      "type": "object",
+      "description": "Optional background bed that comes with the style: a short seamless loop (path relative to the style folder) played under the whole ad when the storyboard has no audio.music.",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "$ref": "#/$defs/sfxPath" },
+        "gainDb": { "type": "number", "minimum": -40, "maximum": 0, "description": "Bed level before the loudness pass; the storyboard's audio.musicGainDb wins." }
+      }
+    },
+    "sfx": {
+      "type": "object",
+      "description": "Optional sounds that come with the style: {cue: path, or a list of paths played in turn (a melody)}, relative to the style folder. They replace the built-in kit's cues; a storyboard's audio.sfx still wins.",
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/sfxPath" },
+          { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/sfxPath" } }
+        ]
+      }
+    },
     "cursor": {
       "enum": [
         "hand",
@@ -386,6 +431,7 @@
     }
   },
   "$defs": {
+    "sfxPath": { "type": "string", "pattern": "^(?!.*\\.\\.)[^/][^:]*\\.(wav|mp3|ogg|m4a|flac)$" },
     "ease": {
       "anyOf": [
         {
@@ -419,6 +465,10 @@
       "properties": {
         "family": {
           "type": "string"
+        },
+        "boldFile": {
+          "type": "string",
+          "description": "Optional: a static font's bold file (used for weights 600-900); without it the browser fakes bold."
         },
         "file": {
           "type": "string",

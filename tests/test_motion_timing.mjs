@@ -91,3 +91,28 @@ test('an --out that does not end in .mp4 is refused before any work', async () =
     await assert.rejects(render(path, { out, size: 'none' }), /--out must end in \.mp4/);
   }
 });
+
+import { typeSchedule } from '../motion/engine/typing.js';
+
+test('typing comes in bursts at the burst speed, pauses longer after a comma, and is the same every render', () => {
+  // papertrail's values: the reference types 21-26 characters a second overall, in fast bursts.
+  const st = { burst: { cps: 33, min: 4, max: 9, pauseMs: [50, 130], punctuationMs: 200 } };
+  const text = 'Every version is saved, with its prompts.';
+  const a = typeSchedule(st, text), b = typeSchedule(st, text);
+  assert.deepEqual(a, b);
+  const gaps = a.times.slice(1).map((t, i) => t - a.times[i]);
+  assert.ok(gaps.filter((g) => Math.abs(g - 1 / 33) < 1e-9).length > text.length / 2, 'most gaps are the burst speed');
+  assert.ok(gaps.some((g) => g > 1 / 33 + 0.05), 'there are pauses between bursts');
+  const comma = text.indexOf(',');
+  assert.ok(gaps[comma] >= 0.2 + 1 / 33 - 1e-9, 'the comma adds its pause');
+  const cps = text.length / a.total;
+  assert.ok(cps >= 19 && cps <= 27, `net ${cps.toFixed(1)} cps, the reference's 21-26 give or take`);
+});
+
+test('a typed line squeezes to fit 85% of the time it has', () => {
+  const st = { burst: { cps: 30, min: 3, max: 8, pauseMs: [100, 270], punctuationMs: 220 } };
+  const r = typeSchedule(st, 'A fairly long caption that cannot type out in one second.', 1);
+  assert.ok(Math.abs(r.total - 0.85) < 1e-9);
+  const even = typeSchedule({ charMs: 50 }, 'abcd');
+  assert.deepEqual(even.times.map((t) => Math.round(t * 1000)), [0, 50, 100, 150]);
+});

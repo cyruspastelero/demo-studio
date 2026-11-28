@@ -12,6 +12,7 @@ const SAMPLES_URL = 'https://github.com/cyruspastelero/demo-studio/releases/down
 const SAMPLES = {
   daylight: { label: 'Switchyard launch ad', url: `${SAMPLES_URL}/sample-daylight-ad.mp4` },
   'midnight-ad': { label: 'demo-studio launch ad', url: `${SAMPLES_URL}/sample-launch-ad.mp4` },
+  papertrail: { label: 'Concept Explainer launch film', url: `${SAMPLES_URL}/sample-papertrail-explainer.mp4` },
 };
 
 const stat = (path) => {

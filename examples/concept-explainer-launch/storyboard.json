@@ -1,0 +1,409 @@
+{
+  "$schema": "../../motion/schema/storyboard.schema.json",
+  "version": 1,
+  "title": "Concept Explainer launch film (papertrail)",
+  "style": "papertrail",
+  "fps": 30,
+  "brand": {
+    "name": "Concept Explainer",
+    "accent": "#D2430E",
+    "logo": "media/logo.svg",
+    "url": "github.com/cyruspastelero/concept-explainer"
+  },
+  "timing": {
+    "start": 0,
+    "tail": 0.6
+  },
+  "audio": {
+    "sfxGainDb": 0,
+    "loudness": -16,
+    "truePeak": -1.5
+  },
+  "scenes": [
+    {
+      "type": "kineticText",
+      "duration": 4.6,
+      "size": "title",
+      "note": "Hook. Every number on screen is from a real Concept Explainer run (see README).",
+      "phrases": [
+        {
+          "text": "Twenty pull requests landed today.",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "type": "kineticText",
+      "duration": 4.4,
+      "size": "title",
+      "phrases": [
+        {
+          "text": "Have your agent *read them*, then *teach them*.",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "type": "agentWindow",
+      "duration": 13.5,
+      "title": "explain pr 512",
+      "sidebar": {
+        "items": [
+          "New chat",
+          "Search",
+          "Projects",
+          "Library",
+          "Scheduled",
+          "Settings"
+        ],
+        "pinned": [
+          {
+            "label": "explain pr 512",
+            "color": "#D2430E"
+          },
+          {
+            "label": "release notes",
+            "color": "#3346B8"
+          },
+          {
+            "label": "onboarding",
+            "color": "#7b5cd6"
+          }
+        ],
+        "recents": [
+          "Fix flaky test",
+          "Rename config keys",
+          "Review the queue RFC"
+        ]
+      },
+      "prompt": [
+        "Explain PR 512 for a reviewer.",
+        "*Show me the cost first.*"
+      ],
+      "typeFrom": [
+        1.2,
+        3.6
+      ],
+      "typeTo": [
+        3.0,
+        4.9
+      ],
+      "push": {
+        "at": 0.7,
+        "until": 6.4,
+        "focus": "composer",
+        "scale": 1.6,
+        "dim": 2.6
+      },
+      "sendAt": 7.2,
+      "rows": [
+        {
+          "text": "Worked out the type: a pull request",
+          "meta": "pr",
+          "metaColor": "accent",
+          "at": 8.1
+        },
+        {
+          "text": "Estimated about 10 files, 300 lines",
+          "meta": "estimate",
+          "metaColor": "accent",
+          "at": 8.7
+        },
+        {
+          "text": "Haiku 5.5 \u00b7 $0.016 to $0.033 \u00b7 2 to 6 min",
+          "meta": "",
+          "metaColor": "muted",
+          "at": 9.3
+        },
+        {
+          "text": "Sonnet 5.5 \u00b7 $0.26 to $0.52 \u00b7 4 to 10 min",
+          "meta": "recommended",
+          "metaColor": "accent",
+          "at": 9.9
+        },
+        {
+          "text": "Opus 5.5 \u00b7 $0.52 to $1.03 \u00b7 6 to 14 min",
+          "meta": "",
+          "metaColor": "muted",
+          "at": 10.5
+        },
+        {
+          "text": "Nothing runs until you say go.",
+          "meta": "",
+          "metaColor": "muted",
+          "at": 11.3
+        }
+      ],
+      "footer": {
+        "left": "~/work/taskflow",
+        "right": [
+          "Sonnet 5.5",
+          "High"
+        ]
+      }
+    },
+    {
+      "type": "agentWindow",
+      "duration": 8.5,
+      "title": "explain pr 512",
+      "sidebar": {
+        "pinned": [
+          {
+            "label": "explain pr 512",
+            "color": "#D2430E"
+          },
+          {
+            "label": "release notes",
+            "color": "#3346B8"
+          }
+        ],
+        "recents": [
+          "Fix flaky test",
+          "Rename config keys"
+        ]
+      },
+      "prompt": "Go.",
+      "typeFrom": 0.4,
+      "typeTo": 0.7,
+      "sendAt": 1.2,
+      "rows": [
+        {
+          "text": "Read the PR: 6 files changed",
+          "meta": "read",
+          "metaColor": "accent",
+          "at": 1.9
+        },
+        {
+          "text": "Wrote the explainer as data, 8 chapters",
+          "meta": "write",
+          "metaColor": "accent",
+          "at": 2.5
+        },
+        {
+          "text": "Validated it: 0 errors, 0 warnings",
+          "meta": "validate",
+          "metaColor": "accent",
+          "at": 3.1
+        },
+        {
+          "text": "Built one page: pr-512.html",
+          "meta": "build",
+          "metaColor": "accent",
+          "at": 3.7
+        }
+      ],
+      "result": {
+        "label": "Added to your library:",
+        "link": "acme-taskflow-pr-512",
+        "at": 4.6
+      },
+      "footer": {
+        "left": "~/work/taskflow",
+        "right": [
+          "Sonnet 5.5",
+          "High"
+        ]
+      }
+    },
+    {
+      "type": "pageGlide",
+      "duration": 9.5,
+      "media": "media/pr-overview-tall.png",
+      "caption": {
+        "text": "You get *one page* that teaches the PR, chapter by chapter.",
+        "at": 0.2
+      },
+      "sticky": [
+        [
+          0,
+          0,
+          0.178,
+          0.564
+        ]
+      ],
+      "stops": [
+        {
+          "at": 0.4,
+          "scroll": 0.55
+        },
+        {
+          "at": 4.6,
+          "zoom": 1.4,
+          "focus": [
+            0.469,
+            0.461,
+            0.24,
+            0.303
+          ],
+          "hold": 2.2
+        }
+      ],
+      "highlights": [
+        {
+          "at": 1.8,
+          "until": 8.6,
+          "rect": [
+            0.469,
+            0.461,
+            0.24,
+            0.146
+          ]
+        },
+        {
+          "at": 2.5,
+          "until": 8.6,
+          "rect": [
+            0.469,
+            0.617,
+            0.24,
+            0.147
+          ]
+        }
+      ]
+    },
+    {
+      "type": "pageGlide",
+      "duration": 7,
+      "media": "media/pr-flow-step.png",
+      "caption": {
+        "text": "Every step *cites its file and line*.",
+        "at": 0.2
+      },
+      "stops": [
+        {
+          "at": 3.3,
+          "zoom": 1.5,
+          "focus": [
+            0.4,
+            0.2,
+            0.5,
+            0.2
+          ],
+          "hold": 2.6
+        }
+      ]
+    },
+    {
+      "type": "tiltedPanel",
+      "duration": 6.5,
+      "media": "media/pr-walkthrough.png",
+      "chrome": "window",
+      "headline": "The code that carries the idea, *line by line*.",
+      "headlinePosition": "above"
+    },
+    {
+      "type": "pageGlide",
+      "duration": 6.5,
+      "media": "media/pr-quiz-v2-tall.png",
+      "caption": {
+        "text": "Then *check yourself*, before you approve.",
+        "at": 0.2
+      }
+    },
+    {
+      "type": "kineticText",
+      "duration": 4.4,
+      "size": "title",
+      "phrases": [
+        {
+          "text": "Want more? Change the data and *rebuild*.",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "type": "versionStory",
+      "duration": 8.5,
+      "layout": "cards",
+      "footer": {
+        "path": "~/work/taskflow",
+        "model": "Sonnet 5.5"
+      },
+      "cards": [
+        {
+          "label": "Prompt for Version 1",
+          "prompt": "Explain PR 512 for a reviewer.",
+          "media": "media/pr-quiz-v1-tall.png",
+          "version": "1"
+        },
+        {
+          "label": "Prompt for Version 2",
+          "prompt": "Add a question on how two tasks with the same time stay in order.",
+          "media": "media/pr-quiz-v2-tall.png",
+          "version": "2",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "type": "pageGlide",
+      "duration": 7.5,
+      "media": "media/hub-search.png",
+      "caption": {
+        "text": "Every explainer lands in *your library*. Search all of them.",
+        "at": 0.2
+      },
+      "stops": [
+        {
+          "at": 3.6,
+          "zoom": 1.35,
+          "focus": [
+            0.3,
+            0.5,
+            0.55,
+            0.35
+          ],
+          "hold": 2.4
+        }
+      ]
+    },
+    {
+      "type": "cardWall",
+      "duration": 13,
+      "images": [
+        "media/cover-acme-taskflow-light.png",
+        "media/pr-files.png",
+        "media/cover-idempotency-keys-light.png",
+        "media/pr-architecture.png",
+        "media/cover-acme-taskflow-proposal-0007-live-updates-light.png",
+        "media/pr-flow-step.png",
+        "media/pr-walkthrough.png",
+        "media/hub.png",
+        "media/pr-quiz-v2-tall.png",
+        "media/hub-search.png",
+        "media/pr-quiz-v1-tall.png"
+      ],
+      "labels": [
+        "taskflow / repo",
+        "pr-512 / files",
+        "concepts / idempotency",
+        "pr-512 / architecture",
+        "taskflow / live-updates",
+        "pr-512 / flows",
+        "pr-512 / walkthrough",
+        "your / library",
+        "pr-512 / quiz",
+        "library / search",
+        "pr-512 / v1"
+      ],
+      "focusImage": "media/cover-acme-taskflow-pr-512-light.png",
+      "focusLabel": "you / pr-512",
+      "pullFrom": 0.6,
+      "pullTo": 6.6,
+      "title": {
+        "text": "Concept Explainer"
+      },
+      "subtitle": {
+        "text": "Your agent reads it. **One page** *teaches it*."
+      },
+      "tagShare": 0
+    },
+    {
+      "type": "logoLockup",
+      "duration": 4.6,
+      "name": "Concept Explainer",
+      "tagline": "Free and open source.",
+      "exit": "cut"
+    }
+  ]
+}

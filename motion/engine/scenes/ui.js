@@ -36,6 +36,7 @@ export const tiltedPanel = {
       badge.textContent = p.badge;
     }
     const head = headlineBlock(ctx, root, p.headline, { y: above ? cy - (h / 2) - headH * 0.55 : cy + h / 2 + headH * 0.55 });
+    head?.typeCue(0.15);
     const bodyH = pan.h - pan.barH;
     const steps = (p.cursor || []).map((s) => ({ t: ctx.sec(s.at), x: s.point[0] * w, y: s.point[1] * bodyH, click: s.click }));
     const cur = steps.length ? cursor(ctx, pan.body, steps) : null;
@@ -75,6 +76,7 @@ export const uiFocus = {
     if (cur) cur.node.style.width = px(parseFloat(cur.node.style.width) / scale), cur.node.style.height = px(parseFloat(cur.node.style.height) / scale);
     const headAt = p.headlineAt != null ? ctx.sec(p.headlineAt) : zoomAt + 0.3;
     const head = p.headline ? headlineBlock(ctx, root, p.headline, { y: ctx.H * (ctx.portrait ? 0.86 : 0.88), size: 'title' }) : null;
+    if (head && headAt < dur) head.typeCue(headAt);
 
     ctx.cue(0, 'whoosh');
     if (!late(zoomAt, 'the zoom (zoomAt)')) ctx.cue(zoomAt, 'swish', -3);
@@ -117,6 +119,7 @@ export const promptType = {
     const send = el('div', { position: 'absolute', right: px(pad * 0.8), bottom: px(pad * 0.8), width: px(sendSize), height: px(sendSize), borderRadius: '50%', background: ctx.accent, display: 'flex', alignItems: 'center', justifyContent: 'center' }, box);
     send.innerHTML = `<svg viewBox="0 0 24 24" width="48%" height="48%"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="${ctx.accentInk}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const label = p.label ? textBlock(ctx, root, p.label, { size: 'title', maxWidth: ctx.W * 0.86, maxLines: 2 }) : null;
+    label?.typeCue(0.1);
     if (label) { label.node.style.left = px(ctx.W / 2 - label.width / 2); label.node.style.top = px(cy - boxH / 2 - label.height - ctx.u * 5); }
     const typeFrom = p.typeFrom != null ? ctx.sec(p.typeFrom) : 0.45;
     const typeTo = p.typeTo != null ? ctx.sec(p.typeTo) : dur * 0.7;
@@ -178,6 +181,7 @@ export const buttonPress = {
     const clickAt = p.clickAt != null ? ctx.sec(p.clickAt) : dur * 0.55;
     const cur = cursor(ctx, root, [{ t: clickAt - 0.6, x: cx + w * 0.42, y: cy + h * 1.6 }, { t: clickAt, x: cx + w * 0.12, y: cy + h * 0.1, click: true }]);
     const head = headlineBlock(ctx, root, p.headline, { y: cy - h * 1.6 });
+    head?.typeCue(0.1);
     return {
       update(t) {
         const pe = prog(t, 0, ctx.style.motion.enterMs / 1000, 'back');
@@ -272,6 +276,8 @@ export const deviceFrame = {
         head.node.style.top = px(ctx.H / 2 - head.height / 2);
       }
     }
+    head?.typeCue(0.25);
+
     ctx.cue(0, 'whoosh');
     return {
       update(t) {

@@ -7,8 +7,8 @@ const stage = document.getElementById('stage');
 
 const state = { scenes: [], cues: [], warnings: [], pendingImages: new Set(), ctx: null, bgLight: null, bgDark: null };
 
-function fontFace(name, url) {
-  const face = new FontFace(name, `url("${url}")`, { weight: '100 900' });
+function fontFace(name, url, weight = '100 900') {
+  const face = new FontFace(name, `url("${url}")`, { weight });
   document.fonts.add(face);
   return face.load();
 }
@@ -78,7 +78,7 @@ function makeCtx(config) {
       const tint = ctx.pal.shadowTint === 'accent' ? accent : (ctx.pal.shadowTint || '#000000');
       return style.panel.shadow.replaceAll('TINT', tint).replace(/(-?\d+(?:\.\d+)?)U/g, (_, n) => px(Number(n) * u * scale));
     },
-    cue: (t, name, gain = 0) => state.currentScene && state.cues.push({ t: state.currentScene.start + t, name, gain, scene: state.currentScene.index }),
+    cue: (t, name, gain = 0, len) => state.currentScene && state.cues.push({ t: state.currentScene.start + t, name, gain, scene: state.currentScene.index, ...(len > 0 ? { len } : {}) }),
     warn: (msg) => state.warnings.push(`scenes[${state.currentScene?.index}]: ${msg}`),
     pending: (img) => state.pendingImages.add(img),
   };
@@ -96,7 +96,11 @@ async function load(config) {
   stage.style.height = `${size.h}px`;
   document.body.style.width = `${size.w}px`;
   const loads = [];
-  for (const f of [style.fonts.display, style.fonts.body]) loads.push(fontFace(f.family, `/fonts/${f.file}`));
+  for (const f of [style.fonts.display, style.fonts.body]) {
+    // A static font with a separate bold file: regular covers 100-599, bold 600-900 (no faked bold).
+    if (f.boldFile) loads.push(fontFace(f.family, `/fonts/${f.file}`, '100 599'), fontFace(f.family, `/fonts/${f.boldFile}`, '600 900'));
+    else loads.push(fontFace(f.family, `/fonts/${f.file}`));
+  }
   for (const f of Object.values(board.brand.fonts || {})) loads.push(fontFace(f.family, f.url));
   await Promise.all(loads);
   await document.fonts.ready;

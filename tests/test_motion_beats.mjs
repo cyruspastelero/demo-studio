@@ -54,3 +54,31 @@ test('with music, the bed is padded to the whole window so a short track cannot 
   const g = buildMixGraph({ music: 'm.mp3', musicStart: 3, duration: 10, window: [2, 6] });
   assert.match(g.filter, /^\[0:a\]atrim=start=5\.000:duration=4\.000,asetpts=PTS-STARTPTS,apad=whole_dur=4\.000,/);
 });
+
+test('a cue with a length loops its sound and stops it at that length with a short fade', () => {
+  const g = buildMixGraph({ duration: 10, cues: [{ t: 2, name: 'typing', len: 3.5 }, { t: 5, name: 'pop' }], sfx: { typing: 't.wav', pop: 'p.wav' } });
+  const typing = g.filter.split(';').find((part) => part.includes('[s0]'));
+  assert.match(typing, /aloop=loop=-1/);
+  assert.match(typing, /atrim=duration=3\.500/);
+  assert.match(typing, /afade=t=out:st=3\.440:d=0\.060/);
+  const pop = g.filter.split(';').find((part) => part.includes('[s1]'));
+  assert.doesNotMatch(pop, /aloop|atrim/);
+});
+
+import { expandSoundLists } from '../motion/lib/mix.mjs';
+
+test('a cue given a list of sounds plays them in turn and wraps around', () => {
+  const cues = [{ t: 1, name: 'whoosh' }, { t: 2, name: 'pop' }, { t: 3, name: 'whoosh' }, { t: 4, name: 'whoosh' }];
+  const { cues: out, sfx } = expandSoundLists(cues, { whoosh: ['d4.wav', 'e4.wav'], pop: 'p.wav' });
+  assert.deepEqual(out.map((c) => c.name), ['whoosh#0', 'pop', 'whoosh#1', 'whoosh#0']);
+  assert.equal(sfx['whoosh#0'], 'd4.wav');
+  assert.equal(sfx['whoosh#1'], 'e4.wav');
+  assert.equal(sfx.pop, 'p.wav');
+});
+
+test('a looping bed is read with stream_loop so a short loop covers the whole ad', () => {
+  const g = buildMixGraph({ music: 'bed.mp3', musicLoop: true, duration: 60, cues: [], sfx: {} });
+  assert.deepEqual(g.inputs.slice(0, 4), ['-stream_loop', '-1', '-i', 'bed.mp3']);
+  const plain = buildMixGraph({ music: 'm.mp3', duration: 60, cues: [], sfx: {} });
+  assert.deepEqual(plain.inputs.slice(0, 2), ['-i', 'm.mp3']);
+});

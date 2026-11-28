@@ -1,0 +1,166 @@
+{
+  "$schema": "../../motion/schema/storyboard.schema.json",
+  "version": 1,
+  "title": "mindprint launch ad (papertrail)",
+  "style": "papertrail",
+  "fps": 30,
+  "brand": {
+    "name": "mindprint",
+    "accent": "#3346B8",
+    "logo": "media/logo.svg",
+    "url": "mindprint.pastelero.ph"
+  },
+  "timing": {
+    "start": 0,
+    "tail": 0.6
+  },
+  "audio": {
+    "sfxGainDb": 0,
+    "loudness": -16,
+    "truePeak": -1.5
+  },
+  "scenes": [
+    {
+      "type": "kineticText",
+      "duration": 4.2,
+      "note": "Hook, typed like the reference's opening lines",
+      "phrases": [
+        {
+          "text": "What would *Benjamin Franklin* do here?",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "type": "kineticText",
+      "duration": 3.6,
+      "phrases": [
+        {
+          "text": "Your agent can *find out.*",
+          "at": 0.2
+        }
+      ],
+      "mark": "media/logo.svg",
+      "markAt": 1.6
+    },
+    {
+      "type": "promptType",
+      "duration": 4.4,
+      "label": "Just ask.",
+      "placeholder": "Ask your agent",
+      "text": "Distill Benjamin Franklin",
+      "typeFrom": 0.6,
+      "typeTo": 2.6,
+      "clickAt": 3.3
+    },
+    {
+      "type": "tiles",
+      "duration": 5.0,
+      "labels": [
+        "Scope",
+        "Prior",
+        "Research",
+        "Holdout",
+        "Extract",
+        "Validate"
+      ],
+      "status": "Building benjamin-franklin-mind",
+      "every": 0.6
+    },
+    {
+      "type": "kineticText",
+      "duration": 5.2,
+      "mode": "build",
+      "phrases": [
+        {
+          "text": "First it writes down what it *already believes.*",
+          "at": 0.2
+        },
+        {
+          "text": "Then it hunts for what's *wrong.*",
+          "at": 2.8
+        }
+      ]
+    },
+    {
+      "type": "tiltedPanel",
+      "duration": 4.6,
+      "media": "media/status.png",
+      "chrome": "window",
+      "headline": "Every source is *logged and archived.*",
+      "headlinePosition": "above"
+    },
+    {
+      "type": "tiltedPanel",
+      "duration": 4.8,
+      "media": "media/quotes.png",
+      "chrome": "window",
+      "headline": "Every quote is *checked* against its source.",
+      "headlinePosition": "above"
+    },
+    {
+      "type": "statCounter",
+      "duration": 3.6,
+      "to": 120,
+      "label": "quotes in the Franklin example. All found.",
+      "bar": true
+    },
+    {
+      "type": "tiltedPanel",
+      "duration": 5.2,
+      "media": "media/case-card.png",
+      "chrome": "window",
+      "headline": "Then ask it *anything.*",
+      "headlinePosition": "above"
+    },
+    {
+      "type": "chartReveal",
+      "duration": 4.6,
+      "title": "Two real dilemmas, graded blind (of 20)",
+      "values": [
+        8,
+        18
+      ],
+      "labels": [
+        "Without the skill",
+        "With the skill"
+      ],
+      "highlight": 1
+    },
+    {
+      "type": "featureList",
+      "duration": 4.4,
+      "title": "Works in the agent you *already use.*",
+      "items": [
+        "Claude Code",
+        "Codex",
+        "Cursor",
+        "Gemini CLI"
+      ]
+    },
+    {
+      "type": "tiltedPanel",
+      "duration": 4.6,
+      "media": "media/homepage.png",
+      "chrome": "window",
+      "headline": "See how it works at *mindprint.pastelero.ph*",
+      "headlinePosition": "above"
+    },
+    {
+      "type": "kineticText",
+      "duration": 3.0,
+      "phrases": [
+        {
+          "text": "Free and *open source.*",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "type": "logoLockup",
+      "duration": 5.2,
+      "tagline": "Every quote checked against its source.",
+      "exit": "cut"
+    }
+  ]
+}
