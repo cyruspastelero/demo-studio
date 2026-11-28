@@ -56,9 +56,12 @@ reveal; sandbox accounts only; list everything created on camera in THROWAWAYS.m
 ## Making it look human
 
 - Always `glide()` the pointer to a target, pause about 300-600ms, then `tap()`. Never teleport-click.
-- **The cursor is a pointing hand** (`PROJECT.cursor = 'hand'`, the default; `'arrow'` for developer
-  tools). A dot or click circle reads as a screen recorder, not a person. The cursor is drawn into
-  the footage and cannot be changed in the edit, so set it before the first take.
+- **The cursor is a big arrow that turns into a hand over clickable things** (`PROJECT.cursor = 'auto'`,
+  the default; `'arrow'` or `'hand'` forces one shape). A dot or click circle reads as a screen
+  recorder, not a person. The cursor is drawn into the footage and cannot be changed in the edit, so
+  set it before the first take.
+- **Click with `click()` or `tap()` only.** They log each press for the click sound in the mix. A
+  Playwright `locator.click()` or `p.mouse.click()` on camera clicks silently and teleports the cursor.
 - **Moves are eased on a slight arc** by `moveHuman` (used by `glide`, `click` and `park`). A straight
   constant-speed `p.mouse.move(..., { steps })` looks robotic, so do not call it on camera. Use
   `placeCursor(p)` to put the pointer at its resting spot before `record()` starts.
@@ -120,6 +123,10 @@ reveal; sandbox accounts only; list everything created on camera in THROWAWAYS.m
 
 ## Encoding and edit
 
+- **ffmpeg: never put `apad` after an `asplit` branch.** That graph never ends and ffmpeg hangs at
+  100% CPU with no error. Mix the split branches, then let the final `amix` take its length from the
+  main track (`duration=first`). Found when the click sound first hung `narrate.py`.
+
 - Encode raw at CRF 14, `-preset slow`, constant 30fps, yuv420p, faststart. Keep frames until
   the take is approved, because re-encodes are cheap and re-shoots are not.
 - The keynote look is set by [`docs/quality-bar.md`](../docs/quality-bar.md), measured from a
@@ -143,6 +150,18 @@ reveal; sandbox accounts only; list everything created on camera in THROWAWAYS.m
 - Use `command rm` if `rm` is aliased. Ask the user before deleting frames or recordings.
 
 ## Zooms, launch ads and reference styles
+
+- **Zoom only where it helps (Z9).** A deep zoom onto a todo app whose crop already filled the window
+  "looks weird ... the zooming is unnecessary" (owner, 2026-11-29). Zooms suit wide pages
+  (dashboards, tables) with a small target; a small app or a tight crop gets none. The build now
+  shrinks or skips such zooms and says so with a `Z9` warning: delete that zoom from demo.json.
+- **The house motion is Screen Studio-like** (from a reference the owner liked): a camera push of
+  about 2x that covers most of the way in the first 0.15 s and settles over about 0.5 s, motion blur
+  only while moving, a big arrow cursor, a short click on every press, no music. To study a reference,
+  tile frames at 10 fps around each transition (`fps=10,tile=6x5`) and find clicks with
+  `silencedetect`; measure, never copy its audio.
+- A camera zoom needs the pixels: plan a zoom on a wide page, then encode that take with
+  `OUT_SIZE=2880x1620`. At 1080p a 1.8x zoom looks soft at the peak.
 
 - A zoom is only as sharp as its source. Takes are encoded at 1920x1080 and the motion engine also
   capped clips at 1920 wide, so a `uiFocus` into half the frame doubled every pixel and the owner

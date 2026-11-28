@@ -110,6 +110,7 @@ Typical answers: a wide dashboard or a long table, zoom onto the figure. A small
 form, a single card, a chat bubble that fills the window: no zoom. The build enforces the same rule:
 a zoom without a `scale` is cut down so the UI never exceeds 2.6x its CSS size, and dropped (the window
 holds still, with a `Z9` warning) when the crop already shows the UI that large.
+A scene that keeps a zoom needs a sharp source: note `OUT_SIZE=2880x1620` for its take in the plan.
 
 | Column | Rule (quality bar id) | Example |
 | --- | --- | --- |
