@@ -10,7 +10,6 @@ import { homeFixture } from './home-fixture.mjs';
 const OUT = join(REPO, 'docs', 'img');
 const SHOTS = [
   { name: 'studio-1440', width: 1440, height: 900 },
-  { name: 'studio-1280', width: 1280, height: 800 },
   { name: 'studio-9x16-1440', width: 1440, height: 900, aspect: '9x16' },
   { name: 'studio-render-1440', width: 1440, height: 900, render: true },
   { name: 'studio-shortcuts-1440', width: 1440, height: 900, shortcuts: true },
@@ -20,7 +19,6 @@ const SHOTS = [
 const HOME_SHOTS = [
   { name: 'studio-home-1440', width: 1440, height: 900 },
   { name: 'studio-home-390', width: 390, height: 844 },
-  { name: 'studio-home-1440-dark', width: 1440, height: 900, theme: 'dark' },
   { name: 'studio-prompts-1440', width: 1440, height: 900, view: 'prompts' },
   { name: 'studio-templates-1440', width: 1440, height: 900, view: 'templates' },
 ];
