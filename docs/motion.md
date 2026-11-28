@@ -230,9 +230,12 @@ Schibsted Grotesk in `site/fonts/`. A style's `fonts.*.file` is a file name in o
 
 ### Adding a style
 
-1. Study a reference you like (style only; never copy its assets, words or brand). The scripts in
-   `motion/analysis/` measure shot lengths, colours, type sizes, easing curves, tempo and cut-to-beat offsets;
-   write the numbers into `motion-templates/<name>/ANALYSIS.md`.
+1. Study a reference you like (style only; never copy its assets, words, brand or audio).
+   `node motion/analysis/study.mjs <video> <dir>` runs every measure in one pass (cuts, transitions,
+   10 fps frames around each, colours, tempo, every sound event); then `font-match.mjs` picks the font
+   and `sound-compare.mjs` checks your sounds against the reference. Skill `demo-template` ("Make a
+   motion style from a video") has the full steps. Write the numbers into
+   `motion-templates/<name>/ANALYSIS.md`.
 2. Copy `motion-templates/airy/style.json` to `motion-templates/<name>/style.json`, give it an original name, and set each
    value from the analysis (say where each number came from in ANALYSIS.md).
 3. `npm run test:motion` (checks every style against the schema; add your style name to the list in
