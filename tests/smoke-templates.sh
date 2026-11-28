@@ -3,7 +3,7 @@
 #  1. build it with no template, then with "template": "house"; the plan and timing sidecars must be
 #     identical (house is the default look, so naming it changes nothing)
 #  2. the built-in house template validates (schema, folder, previews)
-#  3. the copier measures our own house cut and finds the house window, zoom and pill
+#  3. the copier measures our own house cut and finds the house window and pill (no zooms: Z9 skips them)
 # Needs ffmpeg, node with playwright-core and Chrome. Heavy: two keynote builds (the second reuses the
 # first one's graphics cache). On a shared laptop run it through the heavy-job lock.
 # Usage: bash tests/smoke-templates.sh     (KEEP=1 keeps the temp folder)
@@ -62,15 +62,15 @@ t = json.load(open(folder / "template.json"))
 meas = json.load(open(sys.argv[2]))
 look = t["look"]
 assert all(abs(a - b) <= 4 for a, b in zip(look["window"]["rect"], [180, 100, 1560, 800])), look["window"]
-assert abs(look["zoom"]["scale"] - 1.15) <= 0.01, look["zoom"]
-assert abs(look["zoom"]["dur"] - 1.1) <= 0.1, look["zoom"]
+# The todo sample's crop already shows the UI large, so the build skips its zooms (Z9) and the cut has
+# none to measure; the copier's zoom fit is covered by tests/test_templates.py.
+assert "zoom" not in look, look.get("zoom")
 assert abs(look["pill"]["center_y"] - 962) <= 3 and abs(look["pill"]["height"] - 68) <= 2, look["pill"]
 assert look["end"]["kind"] == "sweep-logo", look["end"]
-assert meas["zoom"]["count"] == 2, meas["zoom"]["count"]
+assert meas["zoom"]["count"] == 0, meas["zoom"]["count"]
 src = json.load(open(folder / "source.json"))
 assert set(src) <= {"file", "duration", "sha256", "created", "width", "height", "fps", "tool"}, src
 assert not any(p.suffix in {".mp4", ".png", ".jpg"} for p in folder.rglob("*")), "reference media leaked into the template"
-print(f"  ok  copier measured window {look['window']['rect']}, zoom {look['zoom']['scale']}x over "
-      f"{look['zoom']['dur']}s ({meas['zoom']['curve']['ease_name']}), pill y {look['pill']['center_y']}")
+print(f"  ok  copier measured window {look['window']['rect']}, no zooms (skipped by Z9), pill y {look['pill']['center_y']}")
 EOF
 printf '\nsmoke-templates: all passed\n'
