@@ -264,6 +264,17 @@ class Mix(unittest.TestCase):
         silent = stderr.replace('"-24.1"', '"-inf"')
         self.assertIsNone(narrate.parse_loudnorm(silent))
 
+    def test_a_click_sound_plays_at_every_recorded_click(self):
+        graph = narrate.mix_filter([(0.3, 2.0)], 14.0, None, 0.2, clicks=[1.25, 4.5], click_input=2)
+        self.assertIn("[2:a]", graph)
+        self.assertIn("asplit=2", graph)
+        self.assertIn("adelay=1250|1250", graph)
+        self.assertIn("adelay=4500|4500", graph)
+        self.assertIn("[voice][clicks]amix=inputs=2", graph)
+
+    def test_no_clicks_means_no_click_input(self):
+        self.assertNotIn("[clicks]", narrate.mix_filter([(0.3, 2.0)], 14.0, None, 0.2))
+
     def test_music_is_ducked_under_the_voice_by_an_envelope_not_a_compressor(self):
         graph = narrate.mix_filter([(0.3, 2.0)], 14.0, 2, 0.2)
         self.assertIn("[2:a]", graph)

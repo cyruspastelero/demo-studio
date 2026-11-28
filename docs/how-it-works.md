@@ -50,15 +50,15 @@ The house look, in short. The full guide an agent follows is
 
 - **Crisp capture.** A 1440x810 viewport at 2x pixel density, downscaled to 1080p, so UI text reads.
 - **A clean frame.** No banners, toasts, cookie bars or personal history. One consistent, seeded world.
-- **A calm pointer.** The pointing hand by default (`cursor: 'hand'`, hotspot at the fingertip), or
-  the `arrow` for developer tools; drawn into the page, so it scales with the window, gliding on an
+- **A calm pointer.** A large macOS-style arrow that turns into the pointing hand over anything
+  clickable (`cursor: 'auto'`, the default), with a click sound on every press; drawn into the page, so it scales with the window, gliding on an
   eased arc, a short pause before each click, then parked out of the way. Never a teleport, never a
   dot or a recorder-style click circle.
 - **Human typing.** 45 to 75ms a key for short text; long text is pasted.
 - **Room to breathe.** A still second at the start of every take, a hold at the end, and about two
   seconds on every result. Waits are trimmed in the edit, not hidden.
-- **Restrained zooms.** The whole window to 1.15x over 1.1 s, about one every 11 s, only where the
-  narration makes a point, with a red box on the element it names.
+- **Deep, quick zooms.** A camera push to 1.8x in 0.8 s that snaps toward the target, settles
+  softly and blurs while it moves, about one every 11 s, only where the narration makes a point, with a red box on the element it names.
 - **Short callouts.** A pill under the window for 3 to 5 s: a person (name, role) or a statement of
   six words at most.
 - **A measured bar.** Every number above is in [docs/quality-bar.md](quality-bar.md), and

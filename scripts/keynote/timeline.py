@@ -134,7 +134,7 @@ def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCu
         else:
             zooms.append(Zoom(offset + at, min(float(factor), spec.ZOOM_MAX),
                               source_to_rest((cx, cy), shot), hold))
-            warn.append(f"{where}.zoom: old [factor, x, y, start, seconds] form; converted to a {min(factor, 1.15)}x "
+            warn.append(f"{where}.zoom: old [factor, x, y, start, seconds] form; converted to a {min(float(factor), spec.ZOOM_MAX)}x "
                         "whole-window zoom. Switch to `zooms: [{at, scale, focus, dur}]`")
     return zooms
 

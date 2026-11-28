@@ -280,13 +280,13 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Viewport | 1440x810 CSS, DPR 2 (2880x1620 capture) |
 | Raw takes | 1920x1080, 30fps constant, H.264 CRF 14 `-preset slow`, lanczos, silent |
 | Take handles | 1 to 1.5s still at start, 2 to 3s hold at end |
-| Pointer | `PROJECT.cursor = 'hand'`: a pointing hand (`'arrow'` for developer tools); never a dot |
+| Pointer | `PROJECT.cursor = 'auto'`: a big arrow that turns into a hand over clickable things, click sound on every press; never a dot |
 | Pointer motion | eased glides on a slight arc, 300 to 600ms pause before clicks, park after |
 | Typing | 45 to 75ms per key; paste anything longer than about 2 lines |
 | Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1560x800 window cropped to the UI, rise-in, Inter titles with one accent word |
 | Look template | The one the user named, else `templates.py suggest` picks from BRIEF.md's "Look traits" (`house` when no tag matches); the user is told which and why, never asked |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
-| Zoom | whole window to 1.15x, 1.1 s ease, about one per 11 s, only where the narration makes a point |
+| Zoom | camera push to 1.8x, 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
 | Callouts | pills under the window, 3 to 5 s: person (name, role) or a statement of 6 words at most |
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
 | Voiceover | spoken English, about 2.5 words per second, URLs and amounts spelled out |

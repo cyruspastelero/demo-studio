@@ -34,12 +34,36 @@ def canvas_size() -> tuple[int, int]:
 
 
 def zoom_ease(x: float) -> float:
-    """Z4: ease-in-out sine by default; a look template may give its own cubic-bezier."""
+    """Z4: ease-out quint by default; a look template may give its own cubic-bezier."""
     return cubic_bezier(*spec.ZOOM_EASE)(x)
 
 
+def camera_target(zoom: Zoom) -> tuple[float, float]:
+    """Camera style (Z1): the frame point the view centres on at full zoom. The focus, clamped so the
+    view (frame / scale) stays inside the rest window plus ZOOM_CAMERA_MARGIN, so a zoom onto a
+    corner shows a sliver of window edge and background, never a big empty field."""
+    rest, margin = spec.WINDOW_REST, spec.ZOOM_CAMERA_MARGIN
+    half_w, half_h = spec.FRAME_W / zoom.scale / 2, spec.FRAME_H / zoom.scale / 2
+
+    def clamp(v: float, lo: float, hi: float, half: float) -> float:
+        lo, hi = lo - margin + half, hi + margin - half
+        return (lo + hi) / 2 if lo > hi else min(max(v, lo), hi)
+
+    return (clamp(zoom.focus[0], rest.x, rest.right, half_w), clamp(zoom.focus[1], rest.y, rest.bottom, half_h))
+
+
+def camera_rect(zoom: Zoom, p: float) -> Rect:
+    """Camera style: the rest window seen through a camera that is p of the way to full zoom."""
+    scale = 1 + (zoom.scale - 1) * p
+    fx, fy = spec.FRAME_W / 2, spec.FRAME_H / 2
+    tx, ty = camera_target(zoom)
+    cx, cy = fx + (tx - fx) * p, fy + (ty - fy) * p
+    rest = spec.WINDOW_REST
+    return Rect(fx + (rest.x - cx) * scale, fy + (rest.y - cy) * scale, rest.w * scale, rest.h * scale)
+
+
 def zoom_center(zoom: Zoom) -> tuple[float, float]:
-    """Where the window centre sits at full zoom: toward the focus by (scale - 1) of the distance,
+    """Window style: where the window centre sits at full zoom: toward the focus by (scale - 1) of the distance,
     at most ZOOM_PAN_MAX px (Z3), then clamped so the window keeps ZOOM_EDGE px clear (Z3)."""
     cx, cy = spec.WINDOW_REST.center
     dx, dy = (zoom.focus[0] - cx) * (zoom.scale - 1), (zoom.focus[1] - cy) * (zoom.scale - 1)
@@ -75,6 +99,9 @@ def window_rect(run: Run, t: float) -> Rect:
     scale, (cx, cy) = 1.0, rest
     for zoom in run.zooms:
         p = zoom_progress(zoom, t)
+        if p > 0 and spec.ZOOM_STYLE == "camera":
+            r = camera_rect(zoom, p)
+            return Rect(r.x, r.y + rise_offset(t), r.w, r.h)
         if p > 0:
             tx, ty = zoom_center(zoom)
             scale = 1 + (zoom.scale - 1) * p

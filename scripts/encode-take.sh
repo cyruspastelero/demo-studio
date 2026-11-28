@@ -4,7 +4,7 @@
 # Usage: encode-take.sh <frames-dir> <NN-scene-name> "<notes>"
 # Output: raw/<NN-scene-name>-t<take>.mp4 (next free take number), 1920x1080 (OUT_SIZE=2880x1620 for
 # takes the edit will zoom into),
-# constant 30fps CRF 14, plus a row in takes.csv. Frames move to frames/<scene>-t<take>.
+# constant 30fps CRF 14, plus a row in takes.csv, plus raw/<...>.clicks.json when clicks were logged. Frames move to frames/<scene>-t<take>.
 # Env: CSS_WIDTH (recorded viewport width in CSS px, default 1440)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -47,6 +47,11 @@ awk '{ printf "%s %d\n", $1, NR - 1 }' "${frames_dir}/ts.txt" | sort -n -k1,1 |
     }' > "$list"
 ffmpeg -y -loglevel error -protocol_whitelist file,pipe -f concat -safe 0 -i "$list" -filter_complex "$fc" -map "[out]" \
   -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -r 30 -movflags +faststart "$out"
+
+# Clicks the recorder logged (clicks.jsonl, epoch s) -> seconds into this take, for the click sound.
+if [ -s "${frames_dir}/clicks.jsonl" ]; then
+  python3 -I "$here/take-clicks.py" "$frames_dir" "${out%.mp4}.clicks.json"
+fi
 
 kept="frames/${scene}-t${take}"
 mv "$frames_dir" "$kept"

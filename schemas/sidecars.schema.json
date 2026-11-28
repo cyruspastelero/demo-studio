@@ -16,6 +16,7 @@
         "video": { "type": "string", "pattern": "^[^/\\\\\\n\\r]{1,200}$" },
         "total": { "$ref": "#/$defs/seconds" },
         "outro": { "type": "number", "minimum": 0, "maximum": 60 },
+        "clicks": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/seconds" }, "description": "Cut seconds of each recorded click; narrate.py plays a click there." },
         "items": {
           "type": "array", "maxItems": 1000,
           "items": {

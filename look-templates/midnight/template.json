@@ -1,7 +1,7 @@
 {
   "id": "midnight",
   "name": "Midnight",
-  "description": "Cinematic and dark: the app nearly fills the frame with a thin graphite margin, slow push-in zooms that end full-bleed, big titles that blur in word by word, a long rise-in and a plain end card.",
+  "description": "Cinematic and dark: the app nearly fills the frame with a thin graphite margin, deep camera zooms, big titles that blur in word by word, a long rise-in and a plain end card.",
   "best_for": [
     "dark ui",
     "developer tool",
@@ -44,15 +44,16 @@
       "shadow": "0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)"
     },
     "zoom": {
-      "scale": 1.07,
-      "dur": 2.0,
+      "style": "camera",
+      "scale": 1.8,
+      "dur": 0.8,
       "ease": [
-        0.25,
-        0,
-        0.2,
+        0.22,
+        1,
+        0.36,
         1
       ],
-      "edge": 0
+      "blur": true
     },
     "highlight": {
       "stroke": 3,

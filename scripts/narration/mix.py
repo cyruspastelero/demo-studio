@@ -21,6 +21,8 @@ DIP_GAIN = 0.35    # about -9 dB
 DUCK_DB = 7.0      # the bed sits this much lower while someone speaks
 DUCK_RAMP = 0.25   # seconds to ease down before a line and back up after it
 DUCK_MIN_GAP = 1.2  # a pause shorter than this stays ducked, so the bed never swells between sentences
+CLICK_SOUND = Path(__file__).resolve().parents[2] / "motion" / "sfx-kit" / "click.wav"
+CLICK_GAIN = 0.45   # about -7 dB: a soft tick under the voice, like a real mouse near the mic (K4)
 
 
 def voice_chain(index: int, start: float) -> str:
@@ -100,10 +102,23 @@ def duck_stage(spans: list[tuple[float, float]], duck_db: float = DUCK_DB, ramp:
     return f",volume='1-{depth:.4f}*({terms})':eval=frame"
 
 
+def click_chain(click_input: int, clicks: list[float], total: float) -> str:
+    """[clicks]: the click sound once at each cut second in `clicks` (K4), `total` seconds long."""
+    n = len(clicks)
+    graph = (f"[{click_input}:a]aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
+             f"volume={CLICK_GAIN},asplit={n}" + "".join(f"[c{i}]" for i in range(n)) + ";")
+    for i, at in enumerate(clicks):
+        ms = int(round(at * 1000))
+        graph += f"[c{i}]adelay={ms}|{ms}[cd{i}];"
+    return graph + ("".join(f"[cd{i}]" for i in range(n))
+                    + f"amix=inputs={n}:normalize=0,apad,atrim=0:{total:.3f}[clicks];")
+
+
 def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int | None,
                music_volume: float, measured: dict | None = None,
                fade_in: float = 0.0, fade_out: float = MUSIC_FADE, tail: float = 0.0,
-               dips: tuple[tuple[float, float], ...] = ()) -> str:
+               dips: tuple[tuple[float, float], ...] = (), clicks: list[float] = (),
+               click_input: int | None = None) -> str:
     """Filter graph: line i (spoken over spans[i] = (start, end) cut seconds) is input i+1. Ends in
     [out], exactly `total` seconds long. The bed plays at music_volume in real pauses, is ducked by a
     volume envelope under speech, and stops `tail` seconds before the end (silent outro)."""
@@ -119,6 +134,9 @@ def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int 
                   f"{duck_stage(spans)}{dip_stage(dips)},apad,atrim=0:{total:.3f}[bed];"
                   "[voice][bed]amix=inputs=2:normalize=0[mixed];")
         final = "mixed"
+    if clicks and click_input is not None:
+        graph += click_chain(click_input, list(clicks), total) + f"[{final}][clicks]amix=inputs=2:normalize=0[clicked];"
+        final = "clicked"
     return graph + f"[{final}]{loudnorm(measured)},aresample={SAMPLE_RATE}[out]"
 
 
@@ -157,7 +175,7 @@ def spans_of(spoken: list[Spoken]) -> list[tuple[float, float]]:
 
 
 def mux(cut: Path, spoken: list[Spoken], total: float, music: Path | None, voice: Voice, out: Path,
-        tail: float = 0.0, fade_out: float | None = None) -> None:
+        tail: float = 0.0, fade_out: float | None = None, clicks: list[float] = ()) -> None:
     inputs = [arg for s in spoken for arg in ("-i", s.audio)]
     music_input, volume = None, voice.music_volume or 0.0
     if music:
@@ -165,10 +183,15 @@ def mux(cut: Path, spoken: list[Spoken], total: float, music: Path | None, voice
             volume = auto_bed_volume(cut, spoken, total, music, voice)
         inputs += ["-stream_loop", "-1", "-i", music]
         music_input = len(spoken) + 1
+    clicks = [t for t in clicks if 0 <= t < total]
+    click_input = None
+    if clicks:
+        inputs += ["-i", CLICK_SOUND]
+        click_input = len(spoken) + (2 if music else 1)
     spans = spans_of(spoken)
     # Pass one: measure the mix's loudness (audio only, fast). Pass two applies it linearly.
     options = {"fade_in": voice.music_fade_in, "fade_out": voice.music_fade_out if fade_out is None else fade_out,
-               "tail": tail, "dips": voice.music_dips}
+               "tail": tail, "dips": voice.music_dips, "clicks": clicks, "click_input": click_input}
     probe = mix_filter(spans, total, music_input, volume, **options)
     measured = measure(["-i", cut, *inputs], probe, "loudness")
     graph = mix_filter(spans, total, music_input, volume, measured, **options)

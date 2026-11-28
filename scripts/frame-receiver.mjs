@@ -4,6 +4,7 @@
 // POST /frame  {ts, b64}    -> writes fNNNNN.jpg and records its timestamp; replies "skip" for a
 //                              repeat inside 1/30 s, "full" once the take hit MAX_FRAMES
 // POST /blur   {x,y,w,h,t[,until]} -> appends a post-encode blur box (CSS px, epoch s)
+// POST /click  {t}            -> appends a click time (epoch s) for the cut's click sound
 // POST /stop                -> writes ts.txt (timestamps) + end.txt (stop time)
 // Run from the recordings dir: node frame-receiver.mjs [recordings-dir]
 // Env: DEMO_RX_PORT (default 8765), DEMO_MIN_FREE_GB (default 4)
@@ -35,7 +36,7 @@ const TAKE = /^[A-Za-z0-9_][\w.-]*$/;
 const MAX_COORD = 100_000;
 const TOKEN_FILE = join(recordings, ".rx-token");
 // What a take writes; cleared on /start so a re-recorded take never keeps old frames or blur boxes.
-const TAKE_FILE = /^(f\d+\.jpg|ts\.txt|end\.txt|blur\.jsonl)$/;
+const TAKE_FILE = /^(f\d+\.jpg|ts\.txt|end\.txt|blur\.jsonl|clicks\.jsonl)$/;
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error(`[frame-receiver] DEMO_RX_PORT must be a port number, got ${process.env.DEMO_RX_PORT}`);
@@ -197,6 +198,11 @@ async function handle(req, res, url) {
     const box = blurBox(await readBody(req, MAX_SMALL_BODY));
     if (!dir) throw new HttpError(409, "no active take");
     writeNoFollow(join(realDir(dir), "blur.jsonl"), JSON.stringify(box) + "\n", { append: true });
+  } else if (url.pathname === "/click") {
+    const { t } = parseJson(await readBody(req, MAX_SMALL_BODY)) ?? {};
+    if (!finite(t)) throw new HttpError(400, "click needs a numeric t (epoch seconds)");
+    if (!dir) throw new HttpError(409, "no active take");
+    writeNoFollow(join(realDir(dir), "clicks.jsonl"), JSON.stringify({ t }) + "\n", { append: true });
   } else if (url.pathname === "/stop") {
     await readBody(req, MAX_SMALL_BODY);
     if (!dir) throw new HttpError(409, "no active take");

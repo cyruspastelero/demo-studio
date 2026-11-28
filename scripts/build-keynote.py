@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keynote cut from demo.json, built to docs/quality-bar.md: the product in one floating rounded
 window cropped to the UI that matters, rising in once and staying put while clips cut inside it;
-whole-window zooms (1.15x, ease-in-out sine); red highlight boxes glued to the UI; callout pills
+camera zooms (1.8x, ease-out quint, motion blur); red highlight boxes glued to the UI; callout pills
 under the window; word-by-word title cards in bundled Inter; a timed end card with a brand sweep
 and logo outro; a soft drifting pastel background. Video only: run narrate.py next for voice and music.
 
@@ -188,6 +188,31 @@ def shot_sidecar(plan, folder: Path) -> list[dict]:
     return out
 
 
+def take_clicks(source: Path) -> list[float]:
+    """Seconds into the take of each click the recorder logged (<take>.clicks.json, written by
+    encode-take.sh). Empty for a take recorded before clicks were logged, or one renamed since."""
+    sidecar = Path(source).with_suffix(".clicks.json")
+    if not sidecar.exists():
+        return []
+    try:
+        data = json.loads(sidecar.read_text())
+        return [lib.finite_number(t, f"{sidecar.name}[{n}]", 0, 36000) for n, t in enumerate(data)]
+    except (ValueError, TypeError, lib.SidecarError) as error:
+        sys.exit(f"build-keynote: {sidecar} is not a list of seconds ({error}); delete it or re-encode the take")
+
+
+def cut_clicks(plan) -> list[float]:
+    """Cut seconds of every recorded click that lands inside a shot's trim, for narrate.py's click sound."""
+    out = []
+    for shot in plan.shots:
+        for t in take_clicks(shot.source):
+            if shot.trim_in <= t < shot.trim_out:
+                at = shot.start / spec.FPS + (t - shot.trim_in) / shot.speed
+                if at < (shot.start + shot.frames) / spec.FPS:
+                    out.append(round(at, 3))
+    return sorted(out)
+
+
 def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict) -> Path:
     """timing.json (narrate.py) and plan.json (check-cut.py)."""
     items = []
@@ -197,7 +222,8 @@ def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_i
                       "duration": round(frames / spec.FPS, 3)})
     timing = final.with_suffix(".timing.json")
     timing.write_text(json.dumps({"video": final.name, "total": round(plan.seconds, 3),
-                                  "outro": round(plan.outro_frames / spec.FPS, 3), "items": items}, indent=2) + "\n")
+                                  "outro": round(plan.outro_frames / spec.FPS, 3), "clicks": cut_clicks(plan),
+                                  "items": items}, indent=2) + "\n")
     runs = []
     for run in plan.runs:
         base = run.start / spec.FPS

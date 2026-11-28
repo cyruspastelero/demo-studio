@@ -72,7 +72,7 @@ Update the demo README **Status** and the index row in `README.md` at the end of
 
 **Footage**
 - Raw takes at the default viewport with no page zoom. Zooms belong in the edit.
-- The normal arrow cursor, moving with easing. A pointing hand only when it suits a consumer app.
+- A big arrow cursor (`cursor: 'auto'`) that turns into a hand over clickable things, moving with easing, with a click sound on every press.
 - Hide personal history (recent chats, tasks, projects) before recording. Blur it, do not film it.
 - Real actions through to the end result. Create things for real, then clean them up. Never fake a step.
 

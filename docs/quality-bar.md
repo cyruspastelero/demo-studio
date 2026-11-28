@@ -43,7 +43,7 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 |---|---|---|
 | W1 | Rest rectangle | x 180 to 1740, y 100 to 900: **1560x800** (1.95:1), centred horizontally. This leaves a 180 px band below it for callouts. |
 | W2 | Crop | The window shows a **crop** of the recorded UI, not the whole viewport. At rest, UI content is about 1.15x its recorded CSS size. App body text has a cap height of **≥ 18 px** at rest (reference: 20 px) and about 23 px when zoomed. Empty sidebars and blank margins are cropped away. |
-| W3 | Corner radius | 22 px at rest. It scales with the window (about 25 px at 1.15x). |
+| W3 | Corner radius | 22 px at rest. It scales with the window (about 40 px at 1.8x). |
 | W4 | Fill | `#FFFFFF` for light UI, `#1B1D21` for a dark UI section, with the same geometry |
 | W5 | Shadow | `0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)`. Measured against the bare background: −31 levels 6 px below the bottom edge, −13 at 54 px, −5 at 100 px; −18 just right of the side edge, −4 at 60 px. |
 | W6 | Entry | The window rises from below frame (top edge at y≈1000) to y=100 over **0.70 s, ease-out cubic**. Measured top edge: 6.000→860, 6.200→377, 6.300→242, 6.400→160, 6.500→118, 6.600→102, 6.667→100. The previous card fades and blurs out over the same span. |
@@ -54,15 +54,21 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 
 ### 2.4 Framing changes (zoom)
 
+The house zoom is a **camera move** (`zoom.style: "camera"`), modelled on Screen Studio-style product
+videos: the view snaps toward the target, settles slowly, pushes deep enough that the UI reads at a
+glance, and blurs while it moves. The older keynote zoom, where the whole window grows to 1.15x and
+stays inside the frame, is `zoom.style: "window"`; Z2 and Z3 give its numbers in brackets.
+
 | # | Property | Bar |
 |---|---|---|
-| Z1 | What moves | The **whole window** (frame + content + shadow) scales and translates. Content is not zoomed inside a fixed frame. |
-| Z2 | Factor | 1.000 → **1.150** (1560x800 → 1794x920). Nothing bigger: the reference never exceeds 1.15x of rest. |
-| Z3 | Stays in frame | The zoomed window keeps ≥ 40 px clear on every side. Measured zoom rectangles: x 86 to 1880 / 58 to 1852, y 40 to 960, or y 120 to 1038 when the target sits low. The pan moves the centre ≤ 70 px toward the target. |
-| Z4 | Duration / easing | **1.10 s** (33 frames) both in and out, **ease-in-out sine** `cubic-bezier(0.37, 0, 0.63, 1)`. Measured progress at 0.1, 0.2, … 0.9 of the move: .02, .08, .17, .30, .43, .57, .71, .83, .92 |
-| Z5 | Hold | 2.4 to 4.3 s measured at 1.15x before easing back. The bar is 2.4 to 4.5 s, which leaves a little room above the longest measured hold. |
-| Z6 | Frequency | 7 zoom-ins over 76 s of footage, so about one every 11 s. Zoom only to land a point that narration is making. |
+| Z1 | What moves | The **whole frame** is a camera: window, content and shadow scale together around the target. Content is never zoomed inside a fixed frame. (window: the whole window scales and translates.) |
+| Z2 | Factor | **1.8x** by default (1560x800 → 2808x1440). The take must hold the pixels: the content is drawn at the zoom's size, never blown up from rest (`OUT_SIZE=2880x1620` takes). (window: 1.15x, 1794x920.) |
+| Z3 | Framing | The target stays on screen. The view stays inside the rest window plus 40 px, so a zoom onto a corner shows at most a sliver of window edge and background. (window: ≥ 40 px clear on every side; the centre pans ≤ 70 px.) |
+| Z4 | Duration / easing | **0.8 s** both in and out, **ease-out quint** `cubic-bezier(0.22, 1, 0.36, 1)`: about 90% of the move lands in the first third, then a long soft settle. The zoom-out leaves just as fast. The wide-first push into a crop (W9) moves the same way. |
+| Z5 | Hold | 2.4 to 4.5 s at full zoom before easing back. |
+| Z6 | Frequency | About one zoom every 11 s. Zoom only to land a point that narration is making. |
 | Z7 | Callout interaction | The zoomed window covers the callout band, so a callout ends before a zoom and does not return until the zoom-out has finished. |
+| Z8 | Motion blur | While the window zooms or pushes into a crop, each frame gets a gaussian blur in proportion to how far the window's corners move that frame (sigma 0.18 per px, up to 8). Frames at rest and at full zoom stay sharp. `zoom.blur: false` turns it off. |
 
 ### 2.5 Highlight annotations (red outline on a UI element)
 
@@ -111,10 +117,10 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 
 | # | Property | Bar |
 |---|---|---|
-| K1 | Style | A synthetic cursor drawn into the footage that scales with the window: the **pointing hand** (fingertip hotspot, white with a dark outline and a soft shadow) by default, the arrow for developer tools. House choice; the reference's blue disc is deliberately not copied. |
+| K1 | Style | A synthetic cursor drawn into the footage that scales with the window, about 1.5x the system size: a black **macOS arrow** with a white outline and a soft shadow that turns into the **pointing hand** over anything clickable (`cursor: 'auto'`, the default). `'arrow'` or `'hand'` keeps one shape. |
 | K2 | Never | A dot or click circle (reads as a screen recorder), or a missing cursor during clicks |
 | K3 | Motion | Smooth eased travel between targets with no jitter, and the cursor rests on the element being discussed |
-| K4 | Click feedback | A slight press (scale 0.86 for about 0.12 s); no ripple ring |
+| K4 | Click feedback | A press (scale 0.82 in 0.09 s, springs back in 0.22 s) and a short click sound in the mix (narrate.py plays `motion/sfx-kit/click.wav` at every recorded click); no ripple ring |
 
 ### 2.9 Opening, cast card, section card
 
@@ -190,7 +196,7 @@ Measured the same way on an earlier sample cut (37.5 s), built by `scripts/build
 | Font | `system-ui` → SF Pro (not licensed to bundle; Linux renders a fallback). Titles 600, captions 600 | Bundled Inter, 500 titles, 400 subtitles | Wrong family and weight, not portable |
 | Callouts | Bare text, SF 600 44 px `#171918`, no pill, avatar or accent. **On screen for the whole scene (8.3 s and 22.6 s).** | 68 px pill at y=962, 30 px Inter 500, 3 to 5 s, person or accent variant | No callout component |
 | Highlights | None | 3 px box in the product's brand accent, radius 12, halo, eased in after a zoom | Missing |
-| Zoom model | Content-only zoompan inside a fixed frame. 1.5x, smoothstep 1.6 s. It crops arbitrarily (logo cut to "rkitekto") and leaves about 30% of the frame as empty grey sidebar (t=33 s). | Whole window 1.15x, 1.1 s ease-in-out sine, window stays in frame | Wrong model; too deep and too slow |
+| Zoom model | Content-only zoompan inside a fixed frame. 1.5x, smoothstep 1.6 s. It crops arbitrarily (logo cut to "rkitekto") and leaves about 30% of the frame as empty grey sidebar (t=33 s). | Camera push 1.8x, 0.8 s ease-out quint, motion blur, target kept in view | Wrong model; too slow, no blur |
 | Window | Fixed 1600x900 at (160,44) showing the full 16:9 viewport at 0.83x. Body text cap ≈ 13 px at rest. | 1560x800 tight crop at 1.15x, body cap ≥ 18 px | UI about 35% too small; no crop |
 | Background | Flat `#F2F3F5` at every sample point | Five-field drift of warm greys (`#CFCDCA` grey, `#F3CDB4` ember, `#FBFBFA` glow) | No colour, no depth |
 | Transitions | Every cut dips through an empty background (0.4 s out + 0.4 s in; frame at t=3.0 s is blank) | Window rise 0.7 s ease-out, cuts inside a persistent window, no blank frames | Dead air at every join |
@@ -235,9 +241,10 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 - [ ] No crop edge cuts through a line of text (`check-cut.py` W10).
 
 **Every zoom**
-- [ ] The whole window scales (its edges move); content does not zoom inside a fixed frame.
-- [ ] Peak window width is 1794 ±10 px (1.15x), and the window keeps ≥ 40 px clear of every frame edge.
-- [ ] Move takes 1.0 to 1.2 s; window width at the midpoint is within 10 px of the average of start and end widths (symmetric ease).
+- [ ] The whole window scales with the camera; content does not zoom inside a fixed frame.
+- [ ] At the peak (1.8x) the target is in view and sharp, with at most a sliver of background past the window edge.
+- [ ] Move takes 0.7 to 0.9 s, most of it in the first third, then a soft settle; the zoom-out is just as quick.
+- [ ] Frames mid-move are motion-blurred; frames at rest and at the peak are sharp.
 - [ ] Hold at zoom is 2.4 to 4.5 s.
 
 **Highlights and callouts**
@@ -249,7 +256,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 - [ ] Pill text cap height is 22 ±2 px (30 px Inter 500).
 
 **Cursor**
-- [ ] The cursor is the drawn pointing hand (or the arrow for developer tools); no dot or click circle appears.
+- [ ] The cursor is the drawn arrow that turns into a hand over links and buttons; no dot or click circle appears.
 
 **Ending**
 - [ ] The end card reveals title words in step with narration (each word visible ≤ 0.2 s before it is spoken).

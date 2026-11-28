@@ -46,19 +46,26 @@ MIN_CAP_HEIGHT = 18                              # W2, app body text cap height 
 
 # 2.3 Establishing shot (W9): a scene opens on the whole page as recorded, then eases into its crop.
 WIDE_HOLD = 1.2                                  # W9, seconds on the whole page once the window is at rest
-WIDE_MOVE_SECONDS = 1.10                         # W9, the push into the crop (eased like a zoom, Z4)
+WIDE_MOVE_SECONDS = 0.80                         # W9, the push into the crop (eased like a zoom, Z4)
 WIDE_MIN_HOLD = 0.6                              # W9, a shorter wide hold is not worth showing
 WIDE_AFTER = 1.0                                 # W9, seconds the scene keeps on its crop after the push
 WIDE_TIGHT = 0.85                                # W9, a crop narrower than this share of the take is tight
 
-# 2.4 Zoom
-ZOOM_MAX = 1.15                                  # Z2
-ZOOM_MOVE_SECONDS = 1.10                         # Z4, ease-in-out sine both ways
+# 2.4 Zoom. The house zoom is a camera move (Screen Studio style): fast off the mark, a long soft
+# settle, a deep push onto the target and motion blur while it moves. `window` is the older keynote
+# style, where the whole window grows a little and stays inside the frame (Z2/Z3 below apply to it).
+ZOOM_STYLE = "camera"                            # Z1: camera | window
+ZOOM_MAX = 1.8                                   # Z2: camera default; window looks use about 1.15
+ZOOM_MOVE_SECONDS = 0.80                         # Z4, both ways
+ZOOM_EASE = (0.22, 1, 0.36, 1)                   # Z4, ease-out quint: 90% of the move in the first third
+ZOOM_CAMERA_MARGIN = 40                          # Z3 (camera): px of window edge the view may show past
+ZOOM_BLUR = True                                 # Z8: motion blur while the window moves
+ZOOM_BLUR_MAX = 8.0                              # Z8: strongest gaussian sigma, px
+ZOOM_BLUR_PER_PX = 0.18                          # Z8: sigma per px a window corner moves in one frame
 ZOOM_HOLD_DEFAULT = 3.0                          # Z5
 ZOOM_HOLD_RANGE = (2.4, 4.5)                     # Z5 / checklist
 ZOOM_EDGE = 40                                   # Z3, clear on every side (a look's zoom.edge may lower it)
 ZOOM_PAN_MAX = 70                                # Z3, centre moves at most this far toward the target
-ZOOM_EASE = (0.37, 0, 0.63, 1)                   # Z4, ease-in-out sine as cubic-bezier
 ZOOM_EVERY = None                                # template pacing.zoom_every: warn on a run this long with no zoom
 
 # 2.5 Highlight boxes

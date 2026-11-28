@@ -214,10 +214,14 @@ class Schema(TemplateCase):
         self.assertLessEqual(height, 1140)
         self.assertGreater(spec.CANVAS_PAD_BOTTOM, spec.CANVAS_PAD_TOP)  # the shadow falls below the window
 
-    def test_a_zoom_that_leaves_no_edge_is_refused_unless_the_look_asks_for_it(self):
-        look = {"window": {"rect": [64, 40, 1792, 919]}, "zoom": {"scale": 1.07}}
+    def test_a_window_zoom_that_leaves_no_edge_is_refused_unless_the_look_asks_for_it(self):
+        look = {"window": {"rect": [64, 40, 1792, 919]}, "zoom": {"style": "window", "scale": 1.07}}
         self.assertTrue(any("px clear" in p for p in looks.problems(looks.effective(look))))
         look["zoom"]["edge"] = 0
+        self.assertEqual(looks.problems(looks.effective(look)), [])
+
+    def test_a_camera_zoom_may_run_past_the_frame(self):
+        look = {"window": {"rect": [64, 40, 1792, 919]}, "zoom": {"style": "camera", "scale": 2.0}}
         self.assertEqual(looks.problems(looks.effective(look)), [])
 
     def test_every_built_in_look_validates_and_can_be_drawn(self):
@@ -238,7 +242,7 @@ class Merge(TemplateCase):
     def test_house_defaults_match_spec(self):
         d = looks.defaults()
         self.assertEqual(d["window"]["rect"], [180, 100, 1560, 800])
-        self.assertEqual(d["zoom"], {"scale": 1.15, "dur": 1.10, "ease": [0.37, 0, 0.63, 1]})
+        self.assertEqual(d["zoom"], {"style": "camera", "scale": 1.8, "dur": 0.8, "ease": [0.22, 1, 0.36, 1], "blur": True})
         self.assertEqual(d["pill"]["center_y"], 962)
         self.assertEqual(d["audio"]["lufs"], -14.0)
 
@@ -248,10 +252,11 @@ class Merge(TemplateCase):
 
     def test_template_values_merge_over_defaults_without_touching_them(self):
         merged = looks.effective({"zoom": {"scale": 1.1}, "brand": {"background": {"base": "#000000"}}})
-        self.assertEqual(merged["zoom"], {"scale": 1.1, "dur": 1.10, "ease": [0.37, 0, 0.63, 1]})
+        self.assertEqual(merged["zoom"], {"style": "camera", "scale": 1.1, "dur": 0.8, "ease": [0.22, 1, 0.36, 1],
+                                          "blur": True})
         self.assertEqual(merged["brand"]["background"]["base"], "#000000")
         self.assertEqual(len(merged["brand"]["background"]["fields"]), 5)
-        self.assertEqual(looks.defaults()["zoom"]["scale"], 1.15)
+        self.assertEqual(looks.defaults()["zoom"]["scale"], 1.8)
 
     def test_demo_brand_wins_over_template_brand(self):
         template = {"brand": {"accent": "#112233", "ink": "#000000", "background": {"base": "#101010"}}}
@@ -283,9 +288,9 @@ class Merge(TemplateCase):
         self.assertAlmostEqual(zoom_progress(zoom, 1.4), 0.5, places=6)  # symmetric ease, half of 0.8 s
         looks.reset()
         self.assertEqual(spec.WINDOW_REST, spec.Rect(180, 100, 1560, 800))
-        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.15, 5.0, 7.9))
+        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.8, 5.0, 7.9))
         self.assertEqual((spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM), (150, 120, 220))
-        self.assertEqual((spec.WIDE_MOVE_SECONDS, spec.ZOOM_EDGE), (1.10, 40))
+        self.assertEqual((spec.WIDE_MOVE_SECONDS, spec.ZOOM_EDGE, spec.ZOOM_STYLE), (0.8, 40, "camera"))
 
 
 TODO = REPO / "examples" / "todo-sample"

@@ -78,7 +78,9 @@ class WindowMotion(unittest.TestCase):
         halfway = rise_offset(spec.ENTRY_SECONDS / 2)
         self.assertLess(halfway, 0.2 * (spec.ENTRY_FROM_TOP - 100))  # ease-out: most travel in the first half
 
-    def test_zoom_peaks_at_1_15_and_keeps_40_px_clear(self):
+    def test_window_style_zoom_peaks_at_1_15_and_keeps_40_px_clear(self):
+        spec.ZOOM_STYLE = "window"
+        self.addCleanup(setattr, spec, "ZOOM_STYLE", "camera")
         for focus in ((180, 100), (1740, 900), (960, 500), (1700, 150)):
             zoom = Zoom(1.0, 1.15, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
@@ -88,22 +90,38 @@ class WindowMotion(unittest.TestCase):
             self.assertLessEqual(frame.x + frame.w, 1880)
             self.assertLessEqual(frame.y + frame.h, 1040)
 
-    def test_pan_moves_the_centre_at_most_70_px_toward_the_target(self):
+    def test_window_style_pan_moves_the_centre_at_most_70_px_toward_the_target(self):
         zoom = Zoom(1.0, 1.15, (1700, 900), 3.0)
         cx, cy = zoom_center(zoom)
         self.assertLessEqual(((cx - 960) ** 2 + (cy - 500) ** 2) ** 0.5, 70.001)
         self.assertGreater(cx, 960)
         self.assertGreater(cy, 500)
 
-    def test_zoom_moves_take_1_1_s_and_are_symmetric(self):
-        zoom = Zoom(1.0, 1.15, (960, 500), 3.0)
+    def test_zoom_moves_take_0_8_s_and_cover_most_of_the_way_early(self):
+        zoom = Zoom(1.0, 1.8, (960, 500), 3.0)
         self.assertEqual(zoom_progress(zoom, 0.99), 0)
-        self.assertAlmostEqual(zoom_progress(zoom, 1.0 + 0.55), 0.5, places=4)
-        self.assertEqual(zoom_progress(zoom, 2.1 + 1.0), 1)
-        self.assertAlmostEqual(zoom_progress(zoom, zoom.out_start + 0.55), 0.5, places=4)
+        self.assertGreater(zoom_progress(zoom, 1.0 + 0.8 / 3), 0.85)  # fast off the mark
+        self.assertLess(zoom_progress(zoom, 1.0 + 0.6), 0.999)        # still settling late in the move
+        self.assertEqual(zoom_progress(zoom, 1.8), 1)
+        self.assertLess(zoom_progress(zoom, zoom.out_start + 0.8 / 3), 0.15)  # zooms back out just as fast
         self.assertEqual(zoom_progress(zoom, zoom.end), 0)
-        mid = window_rect(run_with(zoom), 1.55).w
-        self.assertAlmostEqual(mid, (1560 + 1794) / 2, delta=1)
+
+    def test_camera_zoom_pushes_deep_and_keeps_the_focus_on_screen(self):
+        for focus in ((300, 200), (1700, 850), (960, 500)):
+            zoom = Zoom(1.0, 1.8, focus, 3.0)
+            frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
+            self.assertEqual((frame.w, frame.h), (2808, 1440))
+            fx = frame.x + (focus[0] - 180) * 1.8
+            fy = frame.y + (focus[1] - 100) * 1.8
+            self.assertTrue(0 <= fx <= 1920 and 0 <= fy <= 1080, (focus, frame))
+            # at most a ZOOM_CAMERA_MARGIN sliver of background shows past the window edge
+            self.assertLessEqual(frame.x, 40 * 1.8 + 1)
+            self.assertGreaterEqual(frame.x + frame.w, 1920 - 40 * 1.8 - 1)
+
+    def test_camera_zoom_at_rest_and_at_full_zoom_match_the_ends_of_the_move(self):
+        zoom = Zoom(1.0, 1.8, (1200, 400), 3.0)
+        self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(180, 100, 1560, 800))
+        self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(180, 100, 1560, 800))
 
     def test_whole_window_scales_including_its_canvas(self):
         zoom = Zoom(1.0, 1.15, (960, 500), 3.0)
@@ -407,7 +425,7 @@ class Plans(unittest.TestCase):
                {"card": "b", "title": "Bye"}]
         plan = self.plan(old)
         self.assertEqual(len(plan.runs[0].zooms), 1)
-        self.assertEqual(plan.runs[0].zooms[0].scale, 1.15)
+        self.assertEqual(plan.runs[0].zooms[0].scale, 1.6)  # within the camera zoom's 1.8x
         self.assertEqual(plan.callouts[0].text, "It works.")
         self.assertTrue(any("old [factor" in w for w in plan.warnings))
 
@@ -835,6 +853,54 @@ class LookColoursFollowTheProduct(unittest.TestCase):
     def test_without_an_accent_the_look_keeps_its_own_colours(self):
         brand = load_brand(looks.brand_config(self.look, {}))
         self.assertEqual(list(brand.sweep), [c.upper() for c in self.look["brand"]["sweep"]])
+
+
+class MotionBlur(unittest.TestCase):
+    def test_the_window_blurs_only_while_it_moves_and_most_early_in_the_move(self):
+        from keynote.blur import window_speed
+        zoom = Zoom(1.0, 1.8, (960, 500), 3.0)
+        frames = run_frames(run_with(zoom, frames=240))
+        at = lambda t: window_speed(frames, round(t * spec.FPS))  # noqa: E731
+        self.assertEqual(at(0.9), 0)            # at rest before the zoom
+        self.assertEqual(at(zoom.landed + 1), 0)  # holding at full zoom
+        self.assertGreater(at(1.05), at(1.6))   # fast off the mark, slow settle
+        self.assertGreater(at(1.05) * spec.ZOOM_BLUR_PER_PX, 2)
+
+    def test_blur_stages_switch_on_only_for_their_frames(self):
+        from keynote.blur import stages
+        graph = stages([0, 0, 3.4, 3.6, 0.2, 9])
+        self.assertIn("gblur=sigma=3.5:steps=2:enable='between(n,2,3)'", graph)
+        self.assertIn("gblur=sigma=8:steps=2:enable='between(n,5,5)'", graph)
+        self.assertNotIn("between(n,4", graph)
+        self.assertEqual(stages([0, 0.3, 0]), "")
+
+    def test_a_look_can_turn_the_blur_off(self):
+        from keynote.blur import stages
+        spec.ZOOM_BLUR = False
+        self.addCleanup(setattr, spec, "ZOOM_BLUR", True)
+        self.assertEqual(stages([0, 5, 5]), "")
+
+
+class Clicks(unittest.TestCase):
+    def test_clicks_land_on_the_cut_where_their_shot_plays_them(self):
+        import importlib.util
+        import json
+        import tempfile
+        from types import SimpleNamespace
+        path = Path(__file__).resolve().parent.parent / "scripts" / "build-keynote.py"
+        module_spec = importlib.util.spec_from_file_location("build_keynote_clicks", path)
+        build = importlib.util.module_from_spec(module_spec)
+        module_spec.loader.exec_module(build)
+        with tempfile.TemporaryDirectory() as tmp:
+            take = Path(tmp) / "01-a-t1.mp4"
+            take.with_suffix(".clicks.json").write_text(json.dumps([0.5, 2.0, 3.0, 9.0]))
+            shot = SimpleNamespace(source=take, trim_in=1.0, trim_out=8.0, speed=2.0, start=90, frames=120)
+            plan = SimpleNamespace(shots=[shot])
+            # 0.5 is before the trim and 9.0 after it; 2.0 and 3.0 play at 3 s + (t - 1) / 2
+            self.assertEqual(build.cut_clicks(plan), [3.5, 4.0])
+            take.with_suffix(".clicks.json").write_text('["soon"]')
+            with self.assertRaises(SystemExit):
+                build.cut_clicks(plan)
 
 
 if __name__ == "__main__":

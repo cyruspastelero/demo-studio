@@ -188,7 +188,7 @@ Then fill:
 
 | Setting | Default | Change when |
 | --- | --- | --- |
-| `cursor` | `'hand'` | `'arrow'` for developer tools and terminals. Never a dot (reads as a screen recorder) |
+| `cursor` | `'auto'` | Arrow that turns into a hand over clickable things. `'arrow'` or `'hand'` forces one shape. Never a dot |
 | `maskPatterns` | `[]` | The product has its own token prefix (`'\\bwf_(live|test)_\\w{16,}'`) |
 | `maskLabels` | `[]` | A secret sits next to a label like "Ingest key" |
 | `clutter` | `[]` | Any banner or toast shows. Use its full wording, never a short word |
@@ -262,7 +262,7 @@ approval before recording.
 - [ ] RUN-SHEET.md has the exact typed text for every beat
 - [ ] VOICEOVER.md has every line with a word count
 - [ ] demo.json validates (`ok`) with crop, callouts, zooms, highlights, accents, voice and music;
-      `_project.js` has the masks, clutter and `cursor: 'hand'`
+      `_project.js` has the masks, clutter and `cursor: 'auto'`
 - [ ] `plan-lint.py` ran: every LOOK is fixed or explained in the plan
 - [ ] The user approved the plan, and README.md has the "Plan approved" and "Storyboard" lines (Step 8b)
 - [ ] Every PREP.md box is ticked

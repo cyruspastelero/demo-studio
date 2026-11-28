@@ -1,11 +1,11 @@
 # Paper
 
-Built-in look template `paper`, made by hand for demo-studio (no reference video). Editorial and calm: a small square-cornered window with wide paper margins, titles in Instrument Serif that simply appear, the caption above the window like a headline, gentle zooms and a plain end card.
+Built-in look template `paper`, made by hand for demo-studio (no reference video). Editorial and calm: a small square-cornered window with wide paper margins, titles in Instrument Serif that simply appear, the caption above the window like a headline, and a plain end card.
 
 - Frame: a small 1152x591 window at (384, 236) with wide cream margins, square corners, a hairline and a soft warm shadow
 - Type: Instrument Serif Regular 140 px titles, -2 tracking, one colour, no animation: they are simply there. Captions stay in Inter
 - Captions: above the window (centred at y 150), 56 px tall with 4 px corners
-- Motion: zooms to 1.12x over 1.4 s, ease-in-out sine; the window rises in over 0.9 s
+- Motion: the house camera zoom (1.8x in 0.8 s, ease-out quint, motion blur); the window rises in over 0.9 s
 - Ending: a plain 6 s end card, no sweep
 - Audio: as the house look (-14 LUFS, music 13 dB under the voice)
 

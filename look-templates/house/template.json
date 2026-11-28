@@ -1,7 +1,7 @@
 {
   "id": "house",
   "name": "House look",
-  "description": "The demo-studio default: a floating rounded window on soft warm greys with a faint ember glow, 1.15x whole-window zooms, product-coloured highlight boxes, white pills, one-colour Inter titles that blur in word by word, an ember sweep and logo outro.",
+  "description": "The demo-studio default: a floating rounded window on soft warm greys with a faint ember glow, deep camera zooms with motion blur, product-coloured highlight boxes, white pills, one-colour Inter titles that blur in word by word, an ember sweep and logo outro.",
   "best_for": [
     "default",
     "light ui",
@@ -45,14 +45,16 @@
       "shadow": "0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)"
     },
     "zoom": {
-      "scale": 1.15,
-      "dur": 1.1,
+      "style": "camera",
+      "scale": 1.8,
+      "dur": 0.8,
       "ease": [
-        0.37,
-        0,
-        0.63,
+        0.22,
+        1,
+        0.36,
         1
-      ]
+      ],
+      "blur": true
     },
     "highlight": {
       "stroke": 3,

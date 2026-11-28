@@ -5,9 +5,9 @@
 // VERIFY AFTER THE FIRST TAKE: the cursor style is right, no banner or toast shows, and any
 //   secret on screen is blurred (the scene's maskedSummary(p) lists its prefix).
 const PROJECT = {
-  // 'hand' (default): a pointing hand drawn into the page. 'arrow' for developer tools.
-  // Never a dot: it reads as a screen recorder.
-  cursor: 'hand',
+  // 'auto' (default): a big arrow drawn into the page that turns into a pointing hand over
+  // anything clickable. 'arrow' or 'hand' keeps one shape. Never a dot: it reads as a screen recorder.
+  cursor: 'auto',
   // Regex sources for the product's own token shapes. lib.js already masks common ones
   // (sk-..., ghp_..., JWTs, long hex). This example masks keys like wf_test_abc123...
   maskPatterns: ['\\bwf_(live|test)_\\w{16,}'],  // CHANGE: your product's key prefix, or []

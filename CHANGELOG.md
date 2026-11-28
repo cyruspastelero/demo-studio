@@ -4,6 +4,16 @@ Notable changes, newest first. Versions follow semver as described in CONTRIBUTI
 
 ## Unreleased
 
+- **Screen Studio-style motion by default**: zooms are now a camera push to 1.8x in 0.8 s on an
+  ease-out quint (most of the move in the first third, then a long soft settle), with motion blur
+  while the window zooms or pushes into a crop. Zoomed content is drawn at full zoom size, so the peak
+  stays sharp. All four built-in looks use it; `zoom.style: "window"` brings back the old 1.15x
+  whole-window zoom and `zoom.blur: false` turns the blur off.
+- **New cursor**: a big macOS-style arrow that turns into the pointing hand over anything clickable
+  (`cursor: 'auto'`, the new default), presses in on click and springs back.
+- **Click sounds**: `tap()`/`click()` log each press while a take records; the cut maps them onto
+  its timeline (`timing.json` `clicks`) and `narrate.py` plays a soft click at each one.
+
 - **Out-of-date installs say so**: when a `demo.json` or `handoff.json` has fields this copy does not
   know, the error now names the installed version and, in a git checkout, how many commits it is behind
   `origin/main`, with the fix (update, then restart the editor). Before, a file made with a newer

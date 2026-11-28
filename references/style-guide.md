@@ -40,10 +40,11 @@ The frame shows the product and nothing else.
 
 ## 3. Pointer
 
-- **A pointing hand by default** (K1): `PROJECT.cursor = 'hand'`, drawn into the page at record
-  time (fingertip is the hotspot), so it scales with the window in the edit and presses slightly
-  on click. Use `'arrow'` for developer tools and terminals. Never a dot or a click circle: they
-  read as a screen recorder, not a person.
+- **A big arrow that turns into a hand** (K1): `PROJECT.cursor = 'auto'` (the default), drawn into
+  the page at record time at about 1.5x the system size, so it scales with the window in the edit.
+  It becomes the pointing hand over anything clickable, presses in on click and springs back, and
+  the mix plays a soft click on every press (K4). `'arrow'` or `'hand'` keeps one shape. Never a
+  dot or a click circle: they read as a screen recorder, not a person.
 - **Glide, never teleport.** `glide`, `click` and `park` move on a slight eased arc (`moveHuman`).
   Never call `p.mouse.move(..., { steps })` on camera; constant speed looks robotic.
 - **Pause before every click,** 300 to 600ms. `click()` waits 350ms; add a `sleep` when the viewer
@@ -86,12 +87,13 @@ The frame shows the product and nothing else.
 
 ## 7. Zoom (bar 2.4)
 
-- **The whole window zooms,** frame, shadow and all, to **1.15x** (1560x800 to 1794x920), never
-  more; the window stays 40 px inside the frame and its centre moves at most 70 px toward the
-  target. Content never zooms inside a fixed frame.
-- **1.1 s in and 1.1 s out, ease-in-out sine**, held **2.4 to 4.5 s**.
+- **A camera push,** frame, shadow and all, to **1.8x** onto the target, which stays in view; at
+  most a sliver of window edge shows. Content never zooms inside a fixed frame. Record takes you
+  will zoom into with `OUT_SIZE=2880x1620` so the peak stays sharp.
+- **0.8 s in and 0.8 s out, ease-out quint** (most of the move in the first third, then a long
+  soft settle), **motion blur while it moves**, held **2.4 to 4.5 s**.
 - **About one zoom per 11 s of footage,** only to land a point the narration is making. Start it
-  about 1.1 s before the thing appears so it lands as it happens.
+  about 0.3 s before the thing appears: it covers most of the way that fast.
 - **How:** `zooms: [{"at": 5.2, "focus": [x, y], "dur": 3.0}]` on the scene in demo.json; `at` is
   seconds into the scene after trim and speed, `focus` is source px from the record step's scout.
 
@@ -181,7 +183,7 @@ The frame shows the product and nothing else.
 | 1 to 1.5s head, 2 to 3s tail on every take | Start moving on frame one |
 | Hide banners, toasts and personal history | Film a real or personal account |
 | Mask secrets in the page, check every frame | Blur them in post |
-| Whole-window zoom to 1.15x where the narration makes a point | Zoom inside a fixed frame, or past 1.15x |
+| Camera push to 1.8x where the narration makes a point | Zoom inside a fixed frame, or a slow linear zoom |
 | A 3 to 5 s pill: a person or a 6-word statement | A caption on screen for a whole scene |
 | Crop the window to the UI that matters | Show the whole viewport with empty sidebars |
 | Run `check-cut.py` until 0 FAIL | Call a cut finished from one look |

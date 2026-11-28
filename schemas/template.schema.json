@@ -91,7 +91,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "scale": { "type": "number", "minimum": 1, "maximum": 2 },
+        "style": { "enum": ["camera", "window"], "description": "camera (default): the view pushes deep into the target, fast off the mark with a long soft settle. window: the older keynote style, where the whole window grows a little and keeps zoom.edge px clear of the frame." },
+        "scale": { "type": "number", "minimum": 1, "maximum": 3 },
+        "blur": { "type": "boolean", "description": "Motion blur while the window zooms or pushes into a crop (default true)." },
         "dur": { "type": "number", "minimum": 0.2, "maximum": 4, "description": "Seconds of the move, in and out; the wide-first push into a crop (W9) moves at the same pace." },
         "edge": { "type": "number", "minimum": 0, "maximum": 200, "description": "Px the zoomed window keeps clear of every frame edge (Z3, default 40). 0 lets a near full-bleed window push in until it fills the frame." },
         "ease": {

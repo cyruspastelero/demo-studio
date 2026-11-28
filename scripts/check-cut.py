@@ -421,6 +421,9 @@ def check_windows(r: Report, cut: Path, plan: dict, save) -> None:
                 f"run {n} longest uninterrupted window shot {longest:.1f}s (bar: <= {shot_max:g})")
         for k, z in enumerate(run["zooms"]):
             peak_t = (z["landed"] + z["out"]) / 2
+            if zoom_look.get("style", "camera") == "camera":
+                check_camera_zoom(r, n, k, z, zoom_look, save)
+                continue
             peak = m.window_box(m.grab(cut, peak_t), edge_step, rest_box)
             save(f"20-run{n}-zoom{k}-peak", peak_t)
             clear = zoom_look.get("edge", spec.ZOOM_EDGE)  # the look's own margin (house 40)
@@ -438,6 +441,22 @@ def check_windows(r: Report, cut: Path, plan: dict, save) -> None:
                     f"{mid_w:.0f} +-10)")
             hold = z["out"] - z["landed"]
             r.check(2.4 <= hold <= 4.5, "Z5", f"zoom {k} holds {hold:.1f}s (bar: 2.4 to 4.5)")
+
+
+def check_camera_zoom(r: Report, n: int, k: int, z: dict, zoom_look: dict, save) -> None:
+    """Z2 to Z5 for a camera zoom: the window runs past the frame at full zoom, so there is no edge to
+    measure. The move length and hold come from the plan; the framing is checked by eye."""
+    peak_t = (z["landed"] + z["out"]) / 2
+    save(f"20-run{n}-zoom{k}-peak", peak_t)
+    save(f"21-run{n}-zoom{k}-moving", z["start"] + zoom_look["dur"] / 6)
+    r.add("LOOK", "Z2-Z3", f"zoom {k} camera push to {z['scale']:g}x: open 20-run{n}-zoom{k}-peak and check the "
+          "target is in view, sharp, and at most a sliver of background shows past the window edge")
+    move = z["landed"] - z["start"]
+    r.check(abs(move - zoom_look["dur"]) <= 0.1, "Z4", f"zoom {k} move {move:.2f}s (bar: {zoom_look['dur']:g} +-0.1 s)")
+    hold = z["out"] - z["landed"]
+    r.check(2.4 <= hold <= 4.5, "Z5", f"zoom {k} holds {hold:.1f}s (bar: 2.4 to 4.5)")
+    if zoom_look.get("blur", True):
+        r.add("LOOK", "Z8", f"open 21-run{n}-zoom{k}-moving: the frame is softly motion-blurred, the peak is sharp")
 
 
 def check_opening_shots(r: Report, plan: dict) -> None:

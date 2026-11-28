@@ -12,7 +12,7 @@ async function loadLib(project, recording = {}) {
   const recordingContext = { request: {}, pages: () => [], addInitScript: async () => {}, ...recording };
   const mcpContext = { browser: () => ({ contexts: () => [mcpContext, recordingContext] }) };
   const page = { context: () => mcpContext };
-  return new AsyncFunction('page', 'PROJECT', `${SOURCE}\nreturn { hideClutter, prep, record, scoutRects, CURSOR_STYLE, MASK_CFG };`)(page, project);
+  return new AsyncFunction('page', 'PROJECT', `${SOURCE}\nreturn { hideClutter, prep, record, scoutRects, tap, CURSOR_STYLE, MASK_CFG };`)(page, project);
 }
 
 // The page-side mask builds these two regexes from MASK_CFG (see MASK_FN in lib.js).
@@ -95,10 +95,26 @@ await test('a scout target that is not visible stops with its name', async () =>
   await assert.rejects(scoutRects({}, { missing: { boundingBox: async () => null } }), /missing is not visible/);
 });
 
-await test('the default cursor is the pointing hand, never a dot', async () => {
-  const { CURSOR_STYLE } = await loadLib({});
-  assert.equal(CURSOR_STYLE, 'hand');
+await test('the default cursor is the arrow that turns into a hand over clickable things, never a dot', async () => {
+  assert.equal((await loadLib({})).CURSOR_STYLE, 'auto');
+  assert.equal((await loadLib({ cursor: 'hand' })).CURSOR_STYLE, 'hand');
+  assert.equal((await loadLib({ cursor: 'arrow' })).CURSOR_STYLE, 'arrow');
+  assert.equal((await loadLib({ cursor: 'dot' })).CURSOR_STYLE, 'auto');
   assert.doesNotMatch(SOURCE, /#8FAFF5|ripple/);
+});
+
+await test('a press while a take records is logged for the click sound; outside a take it is not', async () => {
+  const rig = fakeRecorder([]);
+  const { record, tap } = await loadLib({ rxToken: 't' }, rig.recording);
+  const mouse = { down: async () => {}, up: async () => {} };
+  await tap({ mouse });
+  assert.equal(rig.posts.some((url) => url.endsWith('/click')), false);
+  const stop = await record(rig.tab, 'a-t1');
+  await tap({ mouse });
+  assert.equal(rig.posts.filter((url) => url.endsWith('/click')).length, 1);
+  await stop();
+  await tap({ mouse });
+  assert.equal(rig.posts.filter((url) => url.endsWith('/click')).length, 1);
 });
 
 await test('mask labels are literal text: regex characters neither throw nor stop the label matching itself', async () => {

@@ -9,6 +9,7 @@ from typing import Sequence
 import demolib as lib
 
 from . import spec
+from .blur import sigmas, stages
 from .model import Plan, Run
 from .window import WindowFrame, canvas_size
 
@@ -31,35 +32,49 @@ def piecewise(values: Sequence[int], start_frame: int) -> str:
     return tree(0, len(pieces) - 1)
 
 
-def shot_chain(label_in: str, shot, out: str) -> str:
+CONTENT_SCALE_MAX = 2.0  # the window content is drawn at most this many times its rest size
+
+
+def content_scale(run: Run) -> float:
+    """How much larger than the rest window the run's content is drawn: its deepest zoom, so a zoomed
+    window is scaled down to its frame size, never blown up from the rest size (Z2: sharp at peak)."""
+    return min(CONTENT_SCALE_MAX, max([1.0, *(z.scale for z in run.zooms)]))
+
+
+def content_size(k: float) -> tuple[int, int]:
+    return round(spec.WINDOW_REST.w * k), round(spec.WINDOW_REST.h * k)
+
+
+def shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
     if shot.wide is not None:
-        return wide_shot_chain(label_in, shot, out)
+        return wide_shot_chain(label_in, shot, out, k)
     crop = shot.crop
     w, h, x, y = (int(round(v)) for v in (crop.w, crop.h, crop.x, crop.y))
+    out_w, out_h = content_size(k)
     return (f"[{label_in}]setpts=(PTS-STARTPTS)/{shot.speed},fps={spec.FPS},crop={w}:{h}:{x}:{y},"
-            f"scale={int(spec.WINDOW_REST.w)}:{int(spec.WINDOW_REST.h)}:flags=lanczos,setsar=1,format=rgb24,"
+            f"scale={out_w}:{out_h}:flags=lanczos,setsar=1,format=rgb24,"
             f"tpad=stop_mode=clone:stop={spec.FPS * 2},trim=end_frame={shot.frames},setpts=PTS-STARTPTS[{out}]")
 
 
-def wide_frames(shot) -> list[tuple[int, int, int, int]]:
+def wide_frames(shot, k: float = 1.0) -> list[tuple[int, int, int, int]]:
     """(scaled width, scaled height, x, y) per frame: the whole take scaled so that this frame's
     crop_at() rect fills the rest window, and where it sits (negative, top left) inside it (W9)."""
     sw, sh = shot.source_size
     out = []
     for i in range(shot.frames):
         rect = shot.crop_at(i / spec.FPS)
-        k = spec.WINDOW_REST.w / rect.w
-        w, h = round(sw * k), round(sh * k)
+        fit = spec.WINDOW_REST.w * k / rect.w
+        w, h = round(sw * fit), round(sh * fit)
         out.append((w, h, -round(rect.x * w / sw), -round(rect.y * h / sh)))
     return out
 
 
-def wide_shot_chain(label_in: str, shot, out: str) -> str:
+def wide_shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
     """A shot that opens on the whole page and pushes into its crop: the take is scaled per frame and
     placed on a fixed rest-window canvas, so the window itself never moves (W7, W9)."""
-    frames = wide_frames(shot)
+    frames = wide_frames(shot, k)
     w, h, x, y = (piecewise([f[i] for f in frames], 0) for i in range(4))
-    rest_w, rest_h = int(spec.WINDOW_REST.w), int(spec.WINDOW_REST.h)
+    rest_w, rest_h = content_size(k)
     return (f"[{label_in}]setpts=(PTS-STARTPTS)/{shot.speed},fps={spec.FPS},"
             f"tpad=stop_mode=clone:stop={spec.FPS * 2},trim=end_frame={shot.frames},setpts=PTS-STARTPTS,"
             f"scale=w='{w}':h='{h}':eval=frame:flags=lanczos,setsar=1[{out}w];"
@@ -76,7 +91,7 @@ def render_run_content(n: int, run: Run, plan: Plan, out: Path) -> None:
     for k, shot_index in enumerate(run.shots):
         shot = plan.shots[shot_index]
         inputs += ["-ss", f"{shot.trim_in:.3f}", "-t", f"{shot.trim_out - shot.trim_in:.3f}", "-i", shot.source]
-        parts.append(shot_chain(f"{k}:v", shot, f"s{k}"))
+        parts.append(shot_chain(f"{k}:v", shot, f"s{k}", content_scale(run)))
     labels = "".join(f"[s{k}]" for k in range(len(run.shots)))
     graph = ";".join(parts) + f";{labels}concat=n={len(run.shots)}:v=1:a=0,trim=end_frame={run.frames}[out]"
     lib.run_progress(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", graph, "-map", "[out]",
@@ -88,16 +103,20 @@ def run_layer(n: int, run: Run, frames: list[WindowFrame], total: int, inputs: t
     """Window layer L{n} on the cut's clock: rounded content on the window card, transparent before the
     run starts, scaled per frame. inputs = (content, mask, card) input indexes."""
     content, mask, card = inputs
-    canvas_w, canvas_h = canvas_size()
+    k = content_scale(run)
+    canvas_w, canvas_h = (round(v * k) for v in canvas_size())
+    big = f"scale={canvas_w}:{canvas_h}:flags=lanczos," if k != 1 else ""
     w = piecewise([f.canvas_w for f in frames], run.start)
     h = piecewise([f.canvas_h for f in frames], run.start)
     # format=rgba first: a square-cornered window's mask is fully opaque, and its PNG then has no alpha
     # plane for alphaextract to read.
-    chain = [f"[{mask}:v]format=rgba,alphaextract[r{n}m]",
+    mask_w, mask_h = content_size(k)
+    mask_scale = f",scale={mask_w}:{mask_h}:flags=lanczos" if k != 1 else ""
+    chain = [f"[{mask}:v]format=rgba,alphaextract{mask_scale}[r{n}m]",
              f"[{content}:v]format=rgba,trim=end_frame={run.frames},setpts=PTS-STARTPTS[r{n}c]",
-             f"[r{n}c][r{n}m]alphamerge,pad={canvas_w}:{canvas_h}:{spec.CANVAS_PAD_SIDE}:{spec.CANVAS_PAD_TOP}:"
-             f"color=black@0[r{n}p]",
-             f"[{card}:v]format=rgba[r{n}k]",
+             f"[r{n}c][r{n}m]alphamerge,pad={canvas_w}:{canvas_h}:{round(spec.CANVAS_PAD_SIDE * k)}:"
+             f"{round(spec.CANVAS_PAD_TOP * k)}:color=black@0[r{n}p]",
+             f"[{card}:v]{big}format=rgba[r{n}k]",
              f"[r{n}k][r{n}p]overlay=0:0:format=auto:shortest=1,format=rgba,"
              f"tpad=start={run.start}:color=black@0,trim=end_frame={min(total, run.end)},"
              f"scale=w='{w}':h='{h}':eval=frame:flags=bicubic"]
@@ -125,7 +144,8 @@ def filter_graph(plan: Plan, windows: dict[int, list[WindowFrame]], run_inputs: 
         parts.append(f"[{base}][L{n}]overlay=x='{x}':y='{y}':eval=frame:eof_action=pass:format=gbrp[b{n}]")
         base = f"b{n}"
     parts.append("[1:v]format=rgba[over]")
-    parts.append(f"[{base}][over]overlay=0:0:format=gbrp:eof_action=pass,trim=end_frame={total},"
+    blur = stages(sigmas(plan, windows))  # Z8: motion blur on the frames where the window moves
+    parts.append(f"[{base}][over]overlay=0:0:format=gbrp:eof_action=pass,trim=end_frame={total}{blur},"
                  "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
                  "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[out]")
     return ";\n".join(parts) + "\n"

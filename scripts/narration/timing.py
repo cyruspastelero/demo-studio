@@ -89,3 +89,13 @@ def timing_outro(path: Path) -> float:
         return float(lib.load_sidecar(path, "timing").get("outro", 0))
     except lib.SidecarError:
         return 0.0
+
+
+def timing_clicks(path: Path) -> list[float]:
+    """Cut seconds of the recorded clicks (K4), [] for a timing file without them or none at all."""
+    if not path.exists():
+        return []
+    try:
+        return [float(t) for t in lib.load_sidecar(path, "timing").get("clicks", [])]
+    except lib.SidecarError as error:
+        raise NarrateError(f"timing file {path.name} is not usable: {error}", (REBUILD, "{cmd}")) from error

@@ -57,7 +57,7 @@ engine bakes in every look value; your job is the per-scene fields below, then S
 
    Times in a scene are seconds after `trim` and `speed`. Crop width rule of thumb: `w <= 1560 x
    (cap height of body text in the take, px) / 18`. A first-scene pill at `at: 0.76` enters just
-   after the window lands. Old fields still build (`zoom` becomes one 1.15x zoom, `caption` a pill)
+   after the window lands. Old fields still build (`zoom` becomes one zoom of up to 1.8x, `caption` a pill)
    but print `WARN`; switch them.
 
 2. Build it **in the background**, and never next to another build, render or test run:
@@ -119,7 +119,7 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `P2` shot over 8 s | Add a zoom or cut the scene with `trim` |
    | `W10` crop edge cuts through text | Move that edge of `crop` into a gap between lines or columns. The window widens a crop to its shape, so check the widened edges too |
    | `W9` scene opens straight on a tight crop | Start its first zoom later or lengthen `trim`, so the whole page shows first; `"wide": false` only for a part that continues the scene before it |
-   | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'hand'` (or `'arrow'` for developer tools) |
+   | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'auto'` |
    | `X2` / `X3` | The last item must be a card (`kind: end`, `outro` > 0) |
 
 ## Step 3: narrate (the built-in finish)

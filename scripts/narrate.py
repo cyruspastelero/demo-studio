@@ -43,7 +43,7 @@ from narration.providers import (check_voice_files, find_api_key, has_voice_file
 from narration.report import *  # noqa: E402,F401,F403
 from narration.report import drift_warnings, format_table, lines_manifest, overrun_advice, write_exports  # noqa: E402
 from narration.timing import *  # noqa: E402,F401,F403
-from narration.timing import derive_outro, derive_timing, load_timing, plan_lines, timing_outro  # noqa: E402
+from narration.timing import derive_outro, derive_timing, load_timing, plan_lines, timing_clicks, timing_outro  # noqa: E402
 
 
 def export_lines(manifest: dict, demo_dir: Path, args: argparse.Namespace) -> int:
@@ -279,7 +279,7 @@ def narrate(args: argparse.Namespace) -> int:
     out = cut.with_name(f"{cut.stem}-narrated.mp4")
     tail = narration_core.SILENT_TAIL if outro else 0.0
     fade_out = OUTRO_FADE if outro and not voice.fade_out_set else None
-    mux(cut, spoken, total, music, voice, out, tail=tail, fade_out=fade_out)
+    mux(cut, spoken, total, music, voice, out, tail=tail, fade_out=fade_out, clicks=timing_clicks(timing_file))
     if not music:
         print("narrate: no music bed. The quality bar wants one under the narration (A6). Make one with the\n"
               f"  ElevenLabs MCP compose_music (instrumental, music_length_ms {(int(total) + 2) * 1000}) or use your own\n"

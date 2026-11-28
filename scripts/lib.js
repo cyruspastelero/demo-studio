@@ -80,6 +80,7 @@ async function record(p, take) {
   let stopped = false;
   return async () => {
     if (stopped) return null; stopped = true;
+    ctx._recStart = null;
     await sleep(300);
     await cdp.send('Page.stopScreencast').catch(() => {});
     await chain; await cdp.detach().catch(() => {});
@@ -143,7 +144,14 @@ async function glide(p, loc, dx = 0.5, dy = 0.5, steps = 30) {
   await moveHuman(p, b.x + b.width * dx, b.y + b.height * dy, steps);
   return b;
 }
-async function tap(p) { await p.mouse.down(); await sleep(70); await p.mouse.up(); }
+// While a take records, every press is logged so the cut can play a click sound on it.
+async function tap(p) {
+  if (ctx._recStart) {
+    const res = await rxPost('/click', { t: Date.now() / 1000 });
+    if (!res.ok()) throw new Error(`frame receiver refused click: ${await res.text()}`);
+  }
+  await p.mouse.down(); await sleep(70); await p.mouse.up();
+}
 async function click(p, loc, dx, dy) { await glide(p, loc, dx, dy); await sleep(350); await tap(p); }
 async function typeHuman(p, text, delay = 55) { await p.keyboard.type(text, { delay }); }
 async function smoothScroll(p, dy, steps = 25) { for (let i = 0; i < steps; i++) { await p.mouse.wheel(0, dy / steps); await sleep(16); } }
@@ -158,29 +166,49 @@ async function park(p, x = W * 0.62, y = H * 0.4) { await moveHuman(p, x, y, 25)
 async function placeCursor(p, x = W * 0.62, y = H * 0.4) { await p.mouse.move(x, y); ctx._mouse = { x, y }; }
 
 // Visible cursor (headless screencasts have no OS cursor). PROJECT.cursor:
-//   'hand'  (default) a pointing hand whose fingertip is the hotspot: reads as a person clicking
-//   'arrow' a macOS-style arrow, tip is the hotspot, for developer tools and terminals
-// Never a dot or click circle: those read as a screen recorder, not a person.
-const CURSOR_STYLE = PROJECT.cursor === 'arrow' ? 'arrow' : 'hand';
+//   'auto'  (default) a large macOS-style arrow that turns into a pointing hand over anything
+//           clickable (computed `cursor: pointer`), the way a real pointer does
+//   'arrow' always the arrow (developer tools, terminals)
+//   'hand'  always the pointing hand
+// It is drawn about 1.5x the system size so it still reads once the cut zooms out to the whole
+// window, presses in on mousedown and springs back on mouseup. Never a dot or click circle: those
+// read as a screen recorder, not a person.
+const CURSOR_STYLE = ['arrow', 'hand'].includes(PROJECT.cursor) ? PROJECT.cursor : 'auto';
 const CURSOR_FN = style => {
   if (document.getElementById('demo-cursor')) return;
+  const ARROW = '<svg width="28" height="40" viewBox="0 0 16 23" xmlns="http://www.w3.org/2000/svg"><path transform="translate(1.5 1.5)" d="M0 0V16.5L4 12.7L6.6 18.9L9.2 17.8L6.6 11.7H12Z" fill="#000" stroke="#fff" stroke-width="1.25" stroke-linejoin="round"/></svg>';
+  const HAND = '<svg width="41" height="47" viewBox="0 0 24 28" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 13V3a1.5 1.5 0 0 1 3 0v8.5v-1a1.5 1.5 0 0 1 3 0V12v-.5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0V19c0 3-2 6-5 6h-4.5c-2 0-3-1-4-2.5L3.8 17.8a1.4 1.4 0 0 1 2-2L8.5 18Z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.5 15.5v4M14.5 15.5v4M17.5 15.5v4" stroke="#111" stroke-width="0.9" stroke-linecap="round"/></svg>';
+  // [svg, width, height, hotspot x, hotspot y]: the arrow's tip, the hand's fingertip.
+  const SHAPES = { arrow: [ARROW, 28, 40, 3.2, 3.2], hand: [HAND, 41, 47, 17.2, 2.7] };
   const c = document.createElement('div'); c.id = 'demo-cursor';
-  const base = { position: 'fixed', left: '-60px', top: '-60px', zIndex: 2147483647, pointerEvents: 'none', transition: 'transform 120ms ease' };
-  let down = 'scale(1.8)';
-  if (style === 'arrow') {
-    // macOS arrow proportions; the tip sits 1.5 units (1.8px) inside the box and is the hotspot.
-    c.innerHTML = '<svg width="19" height="27" viewBox="0 0 16 23" xmlns="http://www.w3.org/2000/svg"><path transform="translate(1.5 1.5)" d="M0 0V16.5L4 12.7L6.6 18.9L9.2 17.8L6.6 11.7H12Z" fill="#000" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
-    Object.assign(c.style, base, { width: '19px', height: '27px', marginLeft: '-1.8px', marginTop: '-1.8px', transformOrigin: '1.8px 1.8px', filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.3))' });
-    down = 'scale(0.92)';
-  } else {
-    c.innerHTML = '<svg width="34" height="39" viewBox="0 0 24 28" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 13V3a1.5 1.5 0 0 1 3 0v8.5v-1a1.5 1.5 0 0 1 3 0V12v-.5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0V19c0 3-2 6-5 6h-4.5c-2 0-3-1-4-2.5L3.8 17.8a1.4 1.4 0 0 1 2-2L8.5 18Z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.5 15.5v4M14.5 15.5v4M17.5 15.5v4" stroke="#111" stroke-width="0.9" stroke-linecap="round"/></svg>';
-    Object.assign(c.style, base, { width: '34px', height: '39px', marginLeft: '-14.2px', marginTop: '-2.2px', transformOrigin: '14.2px 2.2px', filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))' });
-    down = 'scale(0.86)';
-  }
+  Object.assign(c.style, { position: 'fixed', left: '-80px', top: '-80px', zIndex: 2147483647, pointerEvents: 'none',
+    filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.28)) drop-shadow(0 0 1px rgba(0,0,0,0.25))',
+    transition: 'transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1)' });
+  let shown = '';
+  const show = name => {
+    if (name === shown) return;
+    shown = name;
+    const [svg, w, h, hx, hy] = SHAPES[name];
+    c.innerHTML = svg;
+    Object.assign(c.style, { width: w + 'px', height: h + 'px', marginLeft: -hx + 'px', marginTop: -hy + 'px',
+      transformOrigin: `${hx}px ${hy}px` });
+  };
+  show(style === 'hand' ? 'hand' : 'arrow');
   document.body.appendChild(c);
-  document.addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true);
-  document.addEventListener('mousedown', e => { c.style.transform = down; }, true);
-  document.addEventListener('mouseup', () => { c.style.transform = 'scale(1)'; }, true);
+  const clickable = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    return !!el && getComputedStyle(el).cursor === 'pointer';
+  };
+  document.addEventListener('mousemove', e => {
+    c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px';
+    if (style === 'auto') show(clickable(e.clientX, e.clientY) ? 'hand' : 'arrow');
+  }, true);
+  document.addEventListener('mousedown', () => {
+    c.style.transition = 'transform 90ms ease-out'; c.style.transform = 'scale(0.82)';
+  }, true);
+  document.addEventListener('mouseup', () => {
+    c.style.transition = 'transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1)'; c.style.transform = 'scale(1)';
+  }, true);
 };
 
 // Blurs secrets inside the page itself, so the blur follows scrolling and animation.

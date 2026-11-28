@@ -84,6 +84,12 @@ try {
     const lines = readFileSync(join(dir, 'frames', '01-scene-t1', 'blur.jsonl'), 'utf8').trim().split('\n');
     assert.deepEqual(lines.map((l) => JSON.parse(l)), [{ x: 1, y: 2, w: 3, h: 4, t: 1000 }]);
   });
+  await test('clicks are logged as epoch seconds and must be numbers', async () => {
+    assert.equal((await post('/click', { headers: auth, body: JSON.stringify({ t: 1000.5 }) })).status, 200);
+    assert.equal((await post('/click', { headers: auth, body: JSON.stringify({ t: 'now' }) })).status, 400);
+    const lines = readFileSync(join(dir, 'frames', '01-scene-t1', 'clicks.jsonl'), 'utf8').trim().split('\n');
+    assert.deepEqual(lines.map((l) => JSON.parse(l)), [{ t: 1000.5 }]);
+  });
   await test('frames must be JPEG data', async () => {
     const bad = await post('/frame', { headers: auth, body: JSON.stringify({ ts: 2000, b64: Buffer.from('<html>').toString('base64') }) });
     assert.equal(bad.status, 400);

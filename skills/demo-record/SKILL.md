@@ -101,9 +101,10 @@ and list them under `windows` in `<demo>/demo.json`. Record with `rec.mjs` (Step
    ```
    Recipe list and when to use each: `$P/samples/README.md`. Also copy
    `$P/samples/scenes/_project.js` to `<demo>/recordings/scenes/_project.js` if it is still the template.
-   Keep `cursor: 'hand'` there (the pointing hand, hotspot at the fingertip; `'arrow'` is the
-   alternative for developer tools; never a dot): the cursor is drawn into the footage at record
-   time and cannot be changed in the edit.
+   Keep `cursor: 'auto'` there (a large arrow that turns into a pointing hand over clickable
+   things; `'arrow'` or `'hand'` keeps one shape; never a dot): the cursor is drawn into the footage
+   at record time and cannot be changed in the edit. Click with `click()`/`tap()`: they log each
+   press so the cut gets a click sound.
 2. **Scout, then adapt.** For an unfamiliar page, run the scout body from
    `$P/references/scene-patterns.md` ("Scout run") to get the real button names. Then change every
    line marked `// CHANGE:` in the copied file, and rename `'_tmpNN'` to this scene's number.
@@ -223,5 +224,5 @@ frames until the take is approved; re-encodes are cheap, re-shoots are not.
 - [ ] No password appears in any file in `<demo>` (only a gitignored `app/.env` the user asked for)
 - [ ] THROWAWAYS.md lists everything created on camera
 - [ ] Every scene has `recordings/scout/<NN-name>.json` with its crop region and highlight rects
-- [ ] `_project.js` has `cursor: 'hand'` (default; `'arrow'` for developer tools; a dot or click circle fails the bar)
+- [ ] `_project.js` has `cursor: 'auto'` (default; `'arrow'` or `'hand'` to force one shape; a dot or click circle fails the bar)
 - [ ] Next: skill `demo-edit`, Step 1 (review reel)
