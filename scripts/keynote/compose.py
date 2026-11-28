@@ -105,18 +105,19 @@ def run_layer(n: int, run: Run, frames: list[WindowFrame], total: int, inputs: t
     content, mask, card = inputs
     k = content_scale(run)
     canvas_w, canvas_h = (round(v * k) for v in canvas_size())
-    big = f"scale={canvas_w}:{canvas_h}:flags=lanczos," if k != 1 else ""
+    mask_w, mask_h = content_size(k)
+    # The card and mask PNGs are drawn at rest size; at a deeper zoom they are scaled up to the content.
+    card_scale = f"scale={canvas_w}:{canvas_h}:flags=lanczos," if k != 1 else ""
+    mask_scale = f",scale={mask_w}:{mask_h}:flags=lanczos" if k != 1 else ""
     w = piecewise([f.canvas_w for f in frames], run.start)
     h = piecewise([f.canvas_h for f in frames], run.start)
     # format=rgba first: a square-cornered window's mask is fully opaque, and its PNG then has no alpha
     # plane for alphaextract to read.
-    mask_w, mask_h = content_size(k)
-    mask_scale = f",scale={mask_w}:{mask_h}:flags=lanczos" if k != 1 else ""
     chain = [f"[{mask}:v]format=rgba,alphaextract{mask_scale}[r{n}m]",
              f"[{content}:v]format=rgba,trim=end_frame={run.frames},setpts=PTS-STARTPTS[r{n}c]",
              f"[r{n}c][r{n}m]alphamerge,pad={canvas_w}:{canvas_h}:{round(spec.CANVAS_PAD_SIDE * k)}:"
              f"{round(spec.CANVAS_PAD_TOP * k)}:color=black@0[r{n}p]",
-             f"[{card}:v]{big}format=rgba[r{n}k]",
+             f"[{card}:v]{card_scale}format=rgba[r{n}k]",
              f"[r{n}k][r{n}p]overlay=0:0:format=auto:shortest=1,format=rgba,"
              f"tpad=start={run.start}:color=black@0,trim=end_frame={min(total, run.end)},"
              f"scale=w='{w}':h='{h}':eval=frame:flags=bicubic"]

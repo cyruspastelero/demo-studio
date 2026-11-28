@@ -9,8 +9,8 @@ from typing import Callable
 
 from . import spec
 from .voice_sync import Measure, WordCues
-from .model import (rest_ui_scale, Callout, Card, Highlight, Plan, PlanError, Run, Shot, Zoom, _card_from, _shot_from,
-                    is_tight, source_to_rest, wide_rect)
+from .model import (Callout, Card, Highlight, Plan, PlanError, Run, Shot, Zoom, _card_from, _shot_from,
+                    is_tight, rest_ui_scale, source_to_rest, wide_rect)
 
 Probe = Callable[[Path], tuple[float, tuple[int, int]]]
 
