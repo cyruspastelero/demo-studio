@@ -61,6 +61,13 @@ Real apps, finished by the plugin. Click a preview to watch it in 1080p with sou
 | [![demo-studio launch ad](docs/img/sample-launch-ad.gif)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-launch-ad.mp4) | [![demo-studio walkthrough](docs/img/sample-launch-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-launch.mp4) | [![Switchyard launch ad](docs/img/sample-daylight-ad.gif)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-daylight-ad.mp4) |
 | `midnight-ad` style, made with `demo-motion`. [Its storyboard](examples/launch-ad) | Narrated. [Files](examples/demo-studio-launch) | `daylight` style, for [Switchyard](https://github.com/cyruspastelero/switchyard). [Files](examples/switchyard-launch) |
 
+**In the `papertrail` look**, measured frame by frame from a reference video with `demo-template`:
+
+| Concept Explainer film (1:39) | mindprint launch ad (1:03) |
+| --- | --- |
+| [![Concept Explainer film](docs/img/sample-papertrail-explainer-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-papertrail-explainer.mp4) | [![mindprint launch ad](docs/img/sample-papertrail-mindprint-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-papertrail-mindprint.mp4) |
+| For [Concept Explainer](https://github.com/cyruspastelero/concept-explainer): an agent window, pages that scroll and zoom, prompt versions, a wall of projects. [Its storyboard](examples/concept-explainer-launch) | For [mindprint](https://mindprint.pastelero.ph): typed captions, a prompt box, a counter and a chart. [Its storyboard](examples/mindprint-launch) |
+
 ## Quick start
 
 **The fast way: paste this into your coding agent** (Claude Code, Codex, Cursor, Gemini CLI, Copilot
@@ -192,7 +199,7 @@ Your coding agent still talks to its own AI provider. Limits and reporting: [SEC
   (`"template": "paper"`), or the agent picks one that suits the product and tells you which.
 - **Copy a look you like:** say "copy the look of launch.mp4" (a file or a YouTube link) and the agent
   saves it as a new template. Only copy looks from videos you're allowed to use.
-- **Launch-ad styles:** `airy`, `daylight`, `midnight-ad`, `nocturne` and `showroom` make short, music-driven ads from
+- **Launch-ad styles:** `airy`, `daylight`, `midnight-ad`, `nocturne`, `papertrail` and `showroom` make short, music-driven ads from
   the demo's real footage, in 16:9, 4:5 and 9:16.
 
 Your brand colours and logo always win. The studio's Templates page shows every look and style with
