@@ -1,0 +1,15 @@
+{
+  "source": "a light product explainer, 1920x1080, 30 fps, 203.2 s, stereo 48 kHz",
+  "cuts": { "hardCuts": 0, "maxSceneScore": 0.231, "softEvents": 58, "note": "one continuous camera; crossfades and camera glides" },
+  "colour": { "bg": "#fafaf8", "ink": "#1c1c19", "muted": "#6a6a68", "panel": "#ffffff", "panelLine": "#e6e6e3", "publicGreen": "#1e9d62" },
+  "type": { "family": "monospace", "captionCapPx": 30, "captionLinePx": 60, "emphasis": "bold weight, some words in a colour", "caret": "block" },
+  "typing": { "charsPer100ms": [1.5, 2.5], "charMs": 45 },
+  "panel": { "radiusPx": 20, "widthShare": 0.7, "tiltDeg": [0, 0, 0], "chromeDots": true },
+  "transition": { "crossfadeMs": 250 },
+  "audio": {
+    "music": "none; a very quiet room tone",
+    "swish": { "lengthS": 0.5, "peakHz": 1000, "shape": "rise then fall" },
+    "note": { "fundamentalHz": 290, "harmonicsHz": [580, 880], "decayS": [1.5, 4] },
+    "ticks": { "gapS": 0.165, "count": 12, "level": "well under the notes" }
+  }
+}

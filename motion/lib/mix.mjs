@@ -3,10 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 
 /**
- * Builds the filter graph. cues: [{t, name, gain}]; sfx: {name: path}. Returns {inputs, filter}.
+ * Builds the filter graph. cues: [{t, name, gain, len?}]; sfx: {name: path}. Returns {inputs, filter}.
  * Cues without a matching SFX file are skipped (listed in `missing`).
  */
-export function buildMixGraph({ music, musicStart = 0, musicGainDb = 0, duration, fadeOut = 1.5, cues = [], sfx = {}, sfxGainDb = -10, window = [0, duration] }) {
+export function buildMixGraph({ music, musicLoop = false, musicStart = 0, musicGainDb = 0, duration, fadeOut = 1.5, cues = [], sfx = {}, sfxGainDb = -10, window = [0, duration] }) {
   const inputs = [];
   const parts = [];
   const labels = [];
@@ -14,7 +14,8 @@ export function buildMixGraph({ music, musicStart = 0, musicGainDb = 0, duration
   const [from, to] = window;
   const len = to - from;
   if (music) {
-    inputs.push('-i', music);
+    // A style's bed is a short seamless loop: read it endlessly, the atrim below cuts it to length.
+    inputs.push(...(musicLoop ? ['-stream_loop', '-1'] : []), '-i', music);
     const fadeStart = Math.max(0, Math.min(len, duration - from) - fadeOut);
     // apad: a track shorter than musicStart + the window would otherwise end the mix (and, through
     // -shortest, the video) early.
@@ -35,7 +36,9 @@ export function buildMixGraph({ music, musicStart = 0, musicGainDb = 0, duration
   }
   used.filter((c) => sfx[c.name]).forEach((c, i) => {
     const delay = Math.max(0, Math.round((c.t - from) * 1000));
-    parts.push(`[${fileIndex.get(c.name)}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${sfxGainDb + (c.gain || 0)}dB,adelay=${delay}|${delay}[s${i}]`);
+    // A cue with a length (typing under a typed line) loops its sound and stops with a 60 ms fade.
+    const len = c.len > 0 ? `,aloop=loop=-1:size=${48000 * 30},atrim=duration=${c.len.toFixed(3)},afade=t=out:st=${Math.max(0, c.len - 0.06).toFixed(3)}:d=0.060` : '';
+    parts.push(`[${fileIndex.get(c.name)}:a]aformat=sample_rates=48000:channel_layouts=stereo${len},volume=${sfxGainDb + (c.gain || 0)}dB,adelay=${delay}|${delay}[s${i}]`);
     labels.push(`[s${i}]`);
   });
   parts.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=first,atrim=duration=${len.toFixed(3)}[mix]`);
@@ -62,7 +65,7 @@ export function renderMix(opts, rawFile, outFile, { loudness = -14, truePeak = -
   const m = lastJson(ff(['-i', rawFile, '-af', `loudnorm=${target}:print_format=json`, '-f', 'null', '-'], 'loudnorm pass 1'));
   // A silent mix measures -inf LUFS and pass 2 would fail: there is nothing to normalise, keep it as is.
   if (!Number.isFinite(Number(m.input_i))) { copyFileSync(rawFile, outFile); return { missing, firstPass: m }; }
-  ff(['-y', '-i', rawFile, '-af', `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`, '-ar', '48000', '-c:a', 'pcm_s24le', outFile], 'loudnorm pass 2');
+  ff(['-y', '-i', rawFile, '-af', `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=${(10 ** ((truePeak - 1.0) / 20)).toFixed(4)}:level=false:asc=true`, '-ar', '48000', '-c:a', 'pcm_s24le', outFile], 'loudnorm pass 2');
   return { missing, firstPass: m };
 }
 
@@ -73,4 +76,23 @@ export function loudnessReport(file) {
   const i = summary.match(/I:\s+(-?[\d.]+) LUFS/);
   const tp = summary.match(/Peak:\s+(-?[\d.]+) dBFS/);
   return { integrated: i ? Number(i[1]) : null, truePeak: tp ? Number(tp[1]) : null };
+}
+
+/**
+ * A cue may have a list of sounds (a melody, varied ticks): its nth occurrence plays item n mod length.
+ * Returns cues renamed to `<name>#<i>` where a list applies, and a flat {name: path} map.
+ */
+export function expandSoundLists(cues, sfx) {
+  const flat = {}, seen = {};
+  for (const [name, v] of Object.entries(sfx)) {
+    if (Array.isArray(v)) v.forEach((p, i) => { flat[`${name}#${i}`] = p; });
+    else flat[name] = v;
+  }
+  const out = cues.map((c) => {
+    const list = sfx[c.name];
+    if (!Array.isArray(list)) return c;
+    const n = seen[c.name] = (seen[c.name] ?? -1) + 1;
+    return { ...c, name: `${c.name}#${n % list.length}` };
+  });
+  return { cues: out, sfx: flat };
 }

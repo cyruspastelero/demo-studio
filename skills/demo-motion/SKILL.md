@@ -1,6 +1,6 @@
 ---
 name: demo-motion
-description: Make a short, beat-synced motion-graphics launch ad from a demo's real footage. Writes a storyboard.json (kinetic type, tilted UI panels, a typed prompt, progress tiles, a Done burst, aspect-ratio morphs, a logo lock-up) from the demo's plan or a short brief, picks a motion template (airy, daylight, midnight-ad, nocturne, showroom), gets music, renders 16:9, 4:5 and 9:16 at -14 LUFS and checks a contact sheet. Use when the user says "make a launch ad", "motion graphics", "make an ad", "a promo with music and no voice", or wants a teaser of a demo.
+description: Make a short, beat-synced motion-graphics launch ad from a demo's real footage. Writes a storyboard.json (kinetic type, tilted UI panels, a typed prompt, progress tiles, a Done burst, aspect-ratio morphs, a logo lock-up) from the demo's plan or a short brief, picks a motion template (airy, daylight, midnight-ad, nocturne, papertrail, showroom), gets music, renders 16:9, 4:5 and 9:16 at -14 LUFS and checks a contact sheet. Use when the user says "make a launch ad", "motion graphics", "make an ad", "a promo with music and no voice", or wants a teaser of a demo.
 ---
 
 # Demo motion (launch ads)
@@ -9,6 +9,8 @@ A launch ad is 20 to 45 seconds of words and real product UI cut to music, with 
 works muted. The engine is `$P/motion/` and the full reference is `$P/docs/motion.md`: storyboard
 format, the 16 scene types and their parameters, styles, beat sync. The demo-studio launch ad in
 `$P/examples/launch-ad/` is a complete, real example; read its `storyboard.json` before writing one.
+For an agent or developer tool in `papertrail` (a chat window, a page that scrolls and zooms, prompt
+versions, a wall of projects), start from `$P/examples/concept-explainer-launch/` instead.
 
 Do not ask the user anything here. Decide, and write each decision in `motion/README.md` in the demo
 folder. Stop only for the stops in skill `demo-studio`. Rules that always hold:
@@ -148,8 +150,9 @@ Expected: `{"ok":true,"style":"airy","duration":36,...}`.
 
 The styles are `airy` (light and friendly, the default), `daylight` (clean white, typed headlines,
 shape sweeps; everyday productivity tools), `midnight-ad` (neutral near-black, one-colour type;
-developer tools), `nocturne` (dark and premium) and `showroom` (grey and
-deep blue, devices, hard cuts). Each one's `$P/motion-templates/<name>/README.md` shows it.
+developer tools), `nocturne` (dark and premium), `papertrail` (paper white, typed mono captions, flat
+windows, soft piano notes; developer tools, agents, explainers) and `showroom` (grey and deep blue,
+devices, hard cuts). Each one's `$P/motion-templates/<name>/README.md` shows it.
 
 1. The user named a style ("use style nocturne", "make it dark like nocturne")? Use it and skip to 3.
 2. Otherwise let the script pick from the product's traits: the "Look traits" line of the demo's

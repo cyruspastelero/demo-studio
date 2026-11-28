@@ -1,0 +1,177 @@
+{
+  "name": "papertrail",
+  "description": "Warm paper-white stage, monospace captions typed in human bursts with a block caret that blinks then goes, bold accent words, flat app windows that fade up in place, 4-frame crossfades, camera pushes onto the action, bell and pluck notes in D over a quiet drone.",
+  "best_for": [
+    "developer tool",
+    "cli",
+    "agent",
+    "ai",
+    "open source",
+    "explainer",
+    "versioning",
+    "calm"
+  ],
+  "source": "ANALYSIS.md (measured from a 3:23 light product explainer); every value is traced in its section 8",
+  "tone": "light",
+  "palette": {
+    "light": {
+      "bg": "#fafaf8",
+      "bg2": "#f4f4f1",
+      "ink": "#1c1c19",
+      "muted": "#6a6a68",
+      "panel": "#ffffff",
+      "line": "#e6e6e3",
+      "shadowTint": "#1c1c19",
+      "glow": "#ffffff"
+    },
+    "dark": {
+      "bg": "#151512",
+      "bg2": "#1c1c19",
+      "ink": "#fafaf8",
+      "muted": "#a6a6a2",
+      "panel": "#21211e",
+      "line": "#30302c",
+      "shadowTint": "#000000",
+      "glow": "#2a2a27"
+    },
+    "confetti": [
+      "accent",
+      "accentLight",
+      "#1c1c19",
+      "#fafaf8"
+    ]
+  },
+  "fonts": {
+    "display": {
+      "family": "DejaVu Sans Mono",
+      "file": "DejaVuSansMono.ttf",
+      "boldFile": "DejaVuSansMono-Bold.ttf",
+      "weight": 400,
+      "accentWeight": 700
+    },
+    "body": {
+      "family": "DejaVu Sans Mono",
+      "file": "DejaVuSansMono.ttf",
+      "boldFile": "DejaVuSansMono-Bold.ttf",
+      "weight": 400
+    },
+    "accent": "color"
+  },
+  "type": {
+    "hero": 5.6,
+    "title": 4.1,
+    "body": 4.1,
+    "small": 3.4,
+    "minPx": 44,
+    "tracking": 0,
+    "lineHeight": 1.7
+  },
+  "text": {
+    "reveal": "type",
+    "wordMs": 300,
+    "staggerMs": 120,
+    "ease": [
+      0.25,
+      0.1,
+      0.25,
+      1
+    ],
+    "blurPx": 0,
+    "rise": 0,
+    "scaleFrom": 1,
+    "caret": {
+      "shape": "block",
+      "color": "ink",
+      "blinkMs": 700,
+      "holdMs": 800
+    },
+    "exitMs": 130,
+    "charMs": 33,
+    "burst": {
+      "cps": 33,
+      "min": 4,
+      "max": 9,
+      "pauseMs": [
+        50,
+        130
+      ],
+      "punctuationMs": 200
+    }
+  },
+  "motion": {
+    "enterMs": 133,
+    "enterEase": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "exitMs": 130,
+    "exitEase": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "exitScale": 1,
+    "transition": "fade",
+    "transitionMix": {
+      "morph": 3,
+      "whip": 0,
+      "blurZoom": 2,
+      "scaleDownBlur": 0,
+      "sparkle": 0,
+      "cut": 1
+    },
+    "drift": 0,
+    "popMs": 300,
+    "popEase": [
+      0,
+      0.54,
+      0.96,
+      1.12
+    ],
+    "clickMs": 240
+  },
+  "panel": {
+    "radius": 0.018,
+    "tilt": [
+      0,
+      0,
+      0
+    ],
+    "perspective": 2400,
+    "shadow": "0 1.6U 4.5U -1.5U TINT1a, 0 0.2U 0.8U TINT0d",
+    "border": "1px solid LINE",
+    "chromeBar": true
+  },
+  "background": {
+    "kind": "flat",
+    "tint": 0
+  },
+  "sfx": {
+    "swish": "sfx/swish.wav",
+    "whoosh": [
+      "sfx/note-d4.wav",
+      "sfx/note-fs4.wav",
+      "sfx/note-b3.wav",
+      "sfx/note-d4b.wav"
+    ],
+    "pop": [
+      "sfx/pluck-e4-g3.wav",
+      "sfx/pluck-e4.wav"
+    ],
+    "hit": "sfx/hit.wav",
+    "success": "sfx/success.wav",
+    "typing": "sfx/typing.wav",
+    "tick": "sfx/tick.wav",
+    "click": "sfx/click.wav"
+  },
+  "cursor": "arrow",
+  "doneVariant": "ring",
+  "deviceTone": "dark",
+  "bed": {
+    "file": "sfx/bed.mp3",
+    "gainDb": -22
+  }
+}

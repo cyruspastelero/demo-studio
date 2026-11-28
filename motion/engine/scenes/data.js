@@ -101,8 +101,10 @@ export const doneBurst = {
     check.innerHTML = CHECK(ctx.accent, variant === 'ring' ? 2.6 : 1.8);
     const circle = ring.querySelector('circle'), path = check.querySelector('path');
     const word = textBlock(ctx, root, p.label, { size: 'hero', maxWidth: ctx.W * 0.8, maxLines: 1 });
+    word.typeCue(0.1);
     word.node.style.left = px(cx - word.width / 2); word.node.style.top = px(cy - size / 2 - word.height - ctx.u * 3);
     const sub = p.sub ? textBlock(ctx, root, p.sub, { size: 'body', font: 'body', maxWidth: ctx.W * 0.8, maxLines: 2, color: ctx.pal.muted }) : null;
+    sub?.typeCue(0.6);
     if (sub) { sub.node.style.left = px(cx - sub.width / 2); sub.node.style.top = px(cy + size / 2 + ctx.u * 4); }
     const burstAt = 0.38;
     ctx.cue(burstAt, 'pop');
@@ -130,6 +132,7 @@ export const statCounter = {
     const track = p.bar ? el('div', { position: 'absolute', left: px(ctx.W / 2 - barW / 2), top: px(ctx.H * 0.5 + ctx.u * 3), width: px(barW), height: px(barH), borderRadius: px(barH), background: rgba(ctx.pal.ink, 0.08), overflow: 'hidden' }, root) : null;
     const bar = track ? el('div', { position: 'absolute', left: '0', top: '0', bottom: '0', width: '0', borderRadius: px(barH), background: `linear-gradient(90deg, ${mix(ctx.accent, '#ffffff', 0.5)}, ${ctx.accent})`, boxShadow: `0 0 ${px(ctx.u * 3)} ${rgba(ctx.accent, 0.4)}` }, track) : null;
     const lab = p.label ? textBlock(ctx, root, p.label, { size: 'body', font: 'body', maxWidth: ctx.W * 0.84, maxLines: 2, color: ctx.pal.muted }) : null;
+    lab?.typeCue(0.3);
     if (lab) { lab.node.style.left = px(ctx.W / 2 - lab.width / 2); lab.node.style.top = px(ctx.H * 0.5 + ctx.u * 10); }
     const countEnd = dur * 0.7;
     ctx.cue(countEnd, 'tick');
@@ -156,6 +159,7 @@ export const featureList = {
     const left = split ? ctx.W * 0.07 : ctx.W / 2 - colW / 2;
     const itemPx = minFont(ctx, ctx.style.type.body);
     const title = p.title ? textBlock(ctx, root, p.title, { size: 'title', maxWidth: colW, maxLines: 2, align: 'left' }) : null;
+    title?.typeCue(0.05);
     const rowH = itemPx * 1.9;
     const total = (title ? title.height + ctx.u * 4 : 0) + p.items.length * rowH;
     let y = (ctx.portrait && p.media ? ctx.H * 0.62 : ctx.H / 2) - total / 2;
@@ -199,6 +203,7 @@ export const notificationStack = {
     const h = titlePx * 1.3 + (p.items.some((i) => i.body) ? bodyPx * 1.35 : 0) + ctx.u * 5;
     const gap = ctx.u * 2;
     const head = p.headline ? textBlock(ctx, root, p.headline, { size: 'title', maxWidth: ctx.W * 0.86, maxLines: 2 }) : null;
+    head?.typeCue(0.05);
     const stackH = p.items.length * (h + gap);
     const top = ctx.H / 2 - stackH / 2 + (head ? ctx.u * 6 : 0);
     if (head) { head.node.style.left = px(ctx.W / 2 - head.width / 2); head.node.style.top = px(top - head.height - ctx.u * 6); }
@@ -246,6 +251,7 @@ export const chartReveal = {
     const gap = areaW * 0.04;
     const bw = (areaW - gap * (n - 1)) / n;
     const head = p.title ? textBlock(ctx, root, p.title, { size: 'title', maxWidth: ctx.W * 0.86, maxLines: 2 }) : null;
+    head?.typeCue(0.05);
     const base = ctx.H / 2 + areaH / 2 + (head ? ctx.u * 4 : 0);
     if (head) { head.node.style.left = px(ctx.W / 2 - head.width / 2); head.node.style.top = px(base - areaH - head.height - ctx.u * 10); }
     const hi = p.highlight ?? p.values.indexOf(max);

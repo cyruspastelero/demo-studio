@@ -315,7 +315,11 @@
             "chartReveal",
             "buttonPress",
             "sparkle",
-            "shapeSweep"
+            "shapeSweep",
+            "agentWindow",
+            "pageGlide",
+            "versionStory",
+            "cardWall"
           ]
         },
         "beats": {
@@ -502,6 +506,54 @@
           },
           "then": {
             "$ref": "#/$defs/featureList"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "agentWindow"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/agentWindow"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pageGlide"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/pageGlide"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "versionStory"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/versionStory"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cardWall"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/cardWall"
           }
         },
         {
@@ -939,6 +991,886 @@
             "left",
             "right",
             "center"
+          ]
+        }
+      },
+      "additionalPropertiesFrom": [
+        "common"
+      ]
+    },
+    "agentWindow": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sidebar": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pinned": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "label"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "recents": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        },
+        "typeFrom": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          ]
+        },
+        "typeTo": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          ]
+        },
+        "pasteAt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "push": {
+          "type": "object",
+          "required": [
+            "at",
+            "until"
+          ],
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "until": {
+              "type": "number",
+              "minimum": 0
+            },
+            "focus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "composer"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ]
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "center": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "dim": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "sendAt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cursor": {
+          "type": "boolean"
+        },
+        "enter": {
+          "type": "boolean"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "string"
+              },
+              "metaColor": {
+                "type": "string",
+                "enum": [
+                  "muted",
+                  "accent"
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "progress": {
+          "type": "object",
+          "required": [
+            "label",
+            "to"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "suffix": {
+              "type": "string"
+            },
+            "meta": {
+              "type": "string"
+            },
+            "metaColor": {
+              "type": "string",
+              "enum": [
+                "muted",
+                "accent"
+              ]
+            },
+            "at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "until": {
+              "type": "number",
+              "minimum": 0
+            },
+            "doneLabel": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "at": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "footer": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "string"
+            },
+            "right": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalPropertiesFrom": [
+        "common"
+      ]
+    },
+    "pageGlide": {
+      "description": "A tall page screenshot in a flat window under an optional typed caption; the page scrolls inside the window in stops, a stop can push the camera in onto a region (stage dimmed), hold and pull back; optional accent outline rings, sticky regions and a cursor.",
+      "required": [
+        "media"
+      ],
+      "properties": {
+        "media": {
+          "$ref": "#/$defs/media",
+          "description": "The tall page (image or clip). It shows at the window width; give it enough pixels for the zoom (window width x zoom)."
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          ],
+          "description": "Typed caption above the window (*accent* words). The window sits at x 0.15-0.85, y 0.22-0.96 under it; without it, centred."
+        },
+        "chrome": {
+          "enum": [
+            "plain",
+            "window"
+          ],
+          "description": "plain (default): the page brings its own header; window: adds a bar with three dots."
+        },
+        "scroll": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Starting scroll: 0..1 is a share of the scroll range, larger numbers are source pixels from the top."
+        },
+        "enterAt": {
+          "type": "number",
+          "minimum": 0,
+          "description": "When the window fades up in place (4 frames). Default 0."
+        },
+        "scrollMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Scroll length per stop, default 600."
+        },
+        "pushMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Camera push and pull-back length, default 700."
+        },
+        "stops": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "description": "When the scroll starts; a push starts when the scroll ends (or at `at` without a scroll)."
+              },
+              "scroll": {
+                "type": "number",
+                "minimum": 0,
+                "description": "0..1 share of the scroll range, or source pixels from the top."
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 3,
+                "description": "Camera push, e.g. 1.4. 1 pulls back."
+              },
+              "focus": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "[x, y, w, h] in fractions of the page source; its centre goes to the frame centre. Required when zoom > 1."
+              },
+              "dim": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "How much the stage around the window darkens during the push (1 = about #bdbbb7 on papertrail). Default 0."
+              },
+              "hold": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Hold after the push, then pull back. Absent: stay pushed until a later stop."
+              }
+            }
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "rect"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "until": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rect": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "[x, y, w, h] in fractions of the page source."
+              }
+            }
+          },
+          "description": "Accent outline rings (2.5 px, rounded) that fade in over 4 frames; they scroll with the page unless inside a sticky region."
+        },
+        "sticky": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "[x, y, w, h] page regions (fractions of the source) that stay put while the page scrolls, such as a sidebar or top bar."
+        },
+        "cursor": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "point": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                },
+                "description": "[x, y] in fractions of the visible window."
+              },
+              "click": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "additionalPropertiesFrom": [
+        "common"
+      ]
+    },
+    "versionStory": {
+      "description": "Prompt cards with connected version thumbnails (layout cards), or a version graph with nodes, forks, a repo label and an optional glide (layout graph).",
+      "required": [
+        "layout"
+      ],
+      "properties": {
+        "layout": {
+          "enum": [
+            "cards",
+            "graph"
+          ]
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "prompt",
+              "media"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "media": {
+                "$ref": "#/$defs/media"
+              },
+              "label": {
+                "type": "string",
+                "description": "Header above the card. Default \"Prompt for Version N\"."
+              },
+              "version": {
+                "description": "N in the header and the thumbnail pill. Default the card's position.",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "description": "When the card fades in. Default 0.1 s + 2.1 s per card."
+              },
+              "selected": {
+                "type": "boolean",
+                "description": "Accent border and pill on its thumbnail."
+              }
+            }
+          }
+        },
+        "footer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            }
+          }
+        },
+        "cps": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Prompt typing speed, characters per second (default 38)."
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Line draws from the previous node at this time, the node pops 0.27 s later. 0 or absent: shown from the start."
+              },
+              "current": {
+                "type": "boolean",
+                "description": "Filled accent while it is the latest shown current node."
+              }
+            }
+          }
+        },
+        "forks": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "from"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "description": "Parent node index or label.",
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "Fork node label (default V1)."
+              },
+              "handle": {
+                "type": "string",
+                "description": "Small accent label under the fork node."
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Curve starts drawing (0.63 s); node pops at its end. Default 0.6 s + 1.2 s per fork."
+              },
+              "drop": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 0.5,
+                "description": "How far below the row the fork node sits, fraction of height (default 0.23)."
+              }
+            }
+          }
+        },
+        "repoLabel": {
+          "type": "string",
+          "description": "Small muted label above the first node."
+        },
+        "caption": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          ],
+          "description": "Graph layout: typed caption above the graph."
+        },
+        "pitch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.3,
+          "description": "Node spacing, fraction of width (default 0.104)."
+        },
+        "tail": {
+          "type": "boolean",
+          "description": "Dashed tail after the last node (default true)."
+        },
+        "anchor": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "First node centre [x, y] in frame fractions. Default: row centred."
+        },
+        "glide": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "from": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            "to": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Seconds (default 0.73)."
+            }
+          },
+          "description": "Slide the whole graph (first node centre, frame fractions) from one place to another."
+        }
+      },
+      "additionalPropertiesFrom": [
+        "common"
+      ]
+    },
+    "cardWall": {
+      "required": [
+        "images",
+        "labels"
+      ],
+      "properties": {
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/media"
+          }
+        },
+        "labels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tagShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "badges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "focus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "focusImage": {
+          "$ref": "#/$defs/media"
+        },
+        "focusLabel": {
+          "type": "string"
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "startPitch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2
+        },
+        "endPitch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "revealAt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pullFrom": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pullTo": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fadeAt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wallOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "title": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "subtitle": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
           ]
         }
       },

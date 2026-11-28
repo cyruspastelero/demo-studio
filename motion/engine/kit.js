@@ -1,6 +1,7 @@
 // Shared building blocks for scenes: elements, text blocks, media, panels, cursor, confetti, stars.
 // Every update is a pure function of time so any frame can be rendered on its own.
 import { prog, lerp, clamp01, ease } from '../lib/easing.mjs';
+import { typeSchedule } from './typing.js';
 import { fitText, parseAccent } from '../lib/fit.mjs';
 
 export { prog, lerp, clamp01, ease };
@@ -92,6 +93,11 @@ export function textBlock(ctx, parent, text, { size = 'title', maxWidth, maxHeig
     node, words: out, size: fitted.size, height, width: maxWidth,
     /** Reveal words from `start` (seconds, local time); `mode` overrides the style reveal. */
     reveal(t, start, mode, within) { revealWords(ctx, out, t, start, mode, fitted.size, within); },
+    /** When this block types out (style or `mode` reveal "type"), cue the typing sound for as long as it types. */
+    typeCue(start, mode, within) {
+      const seconds = typeSeconds(ctx, out, mode, within);
+      if (seconds > 0) ctx.cue(start, 'typing', -2, seconds);
+    },
     hide(t, start, dur) {
       const p = prog(t, start, dur, 'in');
       node.style.opacity = String(1 - p);
@@ -100,27 +106,48 @@ export function textBlock(ctx, parent, text, { size = 'title', maxWidth, maxHeig
   };
 }
 
+/** Seconds a typed reveal of `words` takes (0 when the reveal is not a typewriter). Same pace as revealWords. */
+/** Seconds a typed reveal of `words` takes (0 when the reveal is not a typewriter). Same pace as revealWords. */
+/** Seconds a typed reveal of `words` takes (0 when the reveal is not a typewriter). Same pace as revealWords. */
+export function typeSeconds(ctx, words, mode, within = Infinity) {
+  const st = ctx.style.text;
+  if ((!mode || mode === 'style' ? st.reveal : mode) !== 'type') return 0;
+  if (!st.burst && !st.charMs) {
+    const total = words.reduce((s, w, i) => s + w.text.length + (i < words.length - 1 ? 1 : 0), 0);
+    return total * Math.min(Math.max(0.02, ((st.staggerMs / 1000) * words.length) / (total || 1)), ((within ?? Infinity) * 0.85) / (total || 1));
+  }
+  return typeSchedule(st, words.map((w) => w.text).join(' '), within).total;
+}
+
 export function revealWords(ctx, words, t, start, mode, size, within = Infinity) {
   const st = ctx.style.text;
   const reveal = !mode || mode === 'style' ? st.reveal : mode;
   const wordSec = st.wordMs / 1000;
   const stagger = st.staggerMs / 1000;
   if (reveal === 'type') {
+    const line = words.map((w) => w.text).join(' ');
+    const legacy = !st.burst && !st.charMs;
     const total = words.reduce((s, w) => s + w.text.length, 0) || 1;
-    const perChar = Math.min(st.charMs ? st.charMs / 1000 : Math.max(0.02, (stagger * words.length) / total), (within * 0.85) / total);
-    let charsBefore = 0, allDone = true, prevEnd = -Infinity;
+    const per = legacy ? Math.min(Math.max(0.02, (stagger * words.length) / total), (within * 0.85) / total) : null;
+    const sched = legacy ? null : typeSchedule(st, line, within);
+    const at = (k) => (legacy ? k * per : sched.times[Math.min(k, sched.times.length - 1)]);
+    const step = legacy ? per : 1 / (st.burst?.cps ?? 1000 / (st.charMs || 50));
+    let k0 = 0, allDone = true, prevEnd = -Infinity, doneAt = -Infinity;
     words.forEach((w, i) => {
       const full = w.text + (i < words.length - 1 ? ' ' : '');
-      const wordStart = Array.isArray(start) ? Math.max(start[i], prevEnd) : start + charsBefore * perChar;
-      prevEnd = wordStart + full.length * perChar;
-      const shown = Math.max(0, Math.min(full.length, Math.floor((t - wordStart) / perChar + 1e-6)));
+      // Build mode passes a start per word: the word waits for its own start and for the word before it.
+      const wordStart = Array.isArray(start) ? Math.max(start[i], prevEnd) : start + at(k0);
+      let shown = 0;
+      for (let c = 0; c < full.length; c++) if (t + 1e-6 >= wordStart + at(k0 + c) - at(k0)) shown = c + 1;
+      prevEnd = wordStart + at(k0 + full.length - 1) - at(k0) + step;
+      doneAt = Math.max(doneAt, wordStart + at(k0 + w.text.length - 1) - at(k0) + step);
       w.node.textContent = full.slice(0, shown) || '\u200b';
       w.node.style.opacity = shown > 0 ? '1' : '0';
       w.node.style.filter = 'none';
       if (shown < full.trimEnd().length) allDone = false;
-      charsBefore += full.length;
+      k0 += full.length;
     });
-    if (st.caret) caret(ctx, words, t, allDone, size);
+    if (st.caret) caret(ctx, words, t, allDone, size, doneAt);
     return;
   }
   const startOf = (i) => (Array.isArray(start) ? start[i] : start + i * stagger);
@@ -163,16 +190,27 @@ function centreVisible(words, progress) {
   }
 }
 
-function caret(ctx, words, t, typedAll, size) {
+/**
+ * The typing caret. style.text.caret: true (a thin accent bar that blinks forever), or
+ * {shape: 'block'|'bar', color: 'ink'|'accent'|hex, blinkMs, holdMs}: after the last character it blinks
+ * for holdMs, then goes (holdMs omitted: it stays and blinks).
+ */
+function caret(ctx, words, t, typedAll, size, doneAt = -Infinity) {
+  const o = typeof ctx.style.text.caret === 'object' ? ctx.style.text.caret : {};
   const last = [...words].reverse().find((w) => w.node.style.opacity === '1') || words[0];
   if (!last) return;
   let c = last.node.querySelector('.caret');
   words.forEach((w) => { const k = w.node.querySelector('.caret'); if (k && w !== last) k.remove(); });
   if (!c) {
-    c = el('span', { display: 'inline-block', width: px(Math.max(2, size * 0.06)), height: px(size * 0.9), marginLeft: px(size * 0.04), verticalAlign: '-0.1em', background: ctx.accent }, null, 'caret');
+    const block = o.shape === 'block';
+    const color = o.color === 'ink' ? ctx.pal.ink : o.color && o.color !== 'accent' ? o.color : ctx.accent;
+    c = el('span', { display: 'inline-block', width: px(block ? size * 0.55 : Math.max(2, size * 0.06)), height: px(block ? size * 1.0 : size * 0.9), marginLeft: px(block ? 0 : size * 0.04), verticalAlign: block ? '-0.18em' : '-0.1em', background: color, opacity: block ? '0.85' : '1' }, null, 'caret');
     last.node.appendChild(c);
   }
-  c.style.opacity = !typedAll || Math.floor(t * 2.2) % 2 === 0 ? '1' : '0';
+  const since = t - doneAt, blink = (o.blinkMs ?? 455) / 1000;
+  const gone = typedAll && o.holdMs != null && since > o.holdMs / 1000;
+  c.style.display = gone ? 'none' : 'inline-block';
+  c.style.visibility = !typedAll || Math.floor(Math.max(0, since) / (blink / 2)) % 2 === 0 ? 'visible' : 'hidden';
 }
 
 // ---------- media ----------

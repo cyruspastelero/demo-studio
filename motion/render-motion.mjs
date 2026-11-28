@@ -14,7 +14,7 @@ import { validateStoryboard, validateStyle, repetitionWarnings } from './lib/val
 import { resolveScenes, totalDuration } from './lib/timing.mjs';
 import { planZoomSources, prepareMedia } from './lib/assets.mjs';
 import { startServer, fileUrl } from './lib/server.mjs';
-import { renderMix, loudnessReport } from './lib/mix.mjs';
+import { renderMix, loudnessReport, expandSoundLists } from './lib/mix.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SIZES = { '16x9': [1920, 1080], '4x5': [1080, 1350], '9x16': [1080, 1920], '1x1': [1080, 1080] };
@@ -68,7 +68,7 @@ export function loadProject(storyboardPath, styleOverride) {
   const fps = board.fps || 30;
   const timeline = resolveScenes(board.scenes, timing, fps);
   const duration = totalDuration(timeline, timing.tail ?? 0);
-  return { board, style, styleName, timing, fps, timeline, duration, base };
+  return { board, style, styleName, styleDir: dirname(stylePath), timing, fps, timeline, duration, base };
 }
 
 async function openRuntime(project, size, cacheDir) {
@@ -196,23 +196,42 @@ export async function render(storyboardPath, opts) {
     }
     await enc.end();
     if (logs.length) process.stderr.write(`runtime messages:\n  ${logs.join('\n  ')}\n`);
-    const cues = result.cues;
-    writeFileSync(out.replace(/\.mp4$/, '.timeline.json'), JSON.stringify({ duration: project.duration, bpm: project.timing.bpm, offset: project.timing.offset, scenes: project.timeline.map((s, i) => ({ ...s, type: project.board.scenes[i].type })), cues }, null, 2));
+    writeFileSync(out.replace(/\.mp4$/, '.timeline.json'), JSON.stringify({ duration: project.duration, bpm: project.timing.bpm, offset: project.timing.offset, scenes: project.timeline.map((s, i) => ({ ...s, type: project.board.scenes[i].type })), cues: result.cues }, null, 2));
     if (opts['no-audio']) return { project, out };
     const audio = project.board.audio || {};
     const base = project.base;
-    const sfx = { ...builtinSfx(audio.sfxKit), ...Object.fromEntries(Object.entries(audio.sfx || {}).map(([k, v]) => [k, resolve(base, v)])) };
+    // Built-in kit, then the style's own sounds (paths relative to its folder), then the storyboard's.
+    const styleSfx = Object.fromEntries(Object.entries(project.style.sfx || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map((p) => resolve(project.styleDir, p)) : resolve(project.styleDir, v)]));
+    const expanded = expandSoundLists(result.cues, { ...builtinSfx(audio.sfxKit), ...styleSfx, ...Object.fromEntries(Object.entries(audio.sfx || {}).map(([k, v]) => [k, resolve(base, v)])) });
+    const cues = expanded.cues, sfx = expanded.sfx;
     const raw = out.replace(/\.mp4$/, '.raw.wav'), norm = out.replace(/\.mp4$/, '.mix.wav');
     temps.push(raw, norm);
-    const mix = renderMix({ music: audio.music ? resolve(base, audio.music) : null, musicStart: audio.musicStart || 0, musicGainDb: audio.musicGainDb || 0, duration: project.duration, fadeOut: audio.fadeOut ?? 1.5, cues, sfx, sfxGainDb: audio.sfxGainDb ?? -10, window: [from, to] }, raw, norm, { loudness: audio.loudness ?? -14, truePeak: audio.truePeak ?? -1.5 });
+    // No music in the storyboard: the style's own bed (a short loop), if it has one.
+    const bed = !audio.music && project.style.bed ? project.style.bed : null;
+    const mix = renderMix({ music: audio.music ? resolve(base, audio.music) : bed ? resolve(project.styleDir, bed.file) : null, musicLoop: Boolean(bed), musicStart: audio.musicStart || 0, musicGainDb: audio.musicGainDb ?? bed?.gainDb ?? 0, duration: project.duration, fadeOut: audio.fadeOut ?? 1.5, cues, sfx, sfxGainDb: audio.sfxGainDb ?? -10, window: [from, to] }, raw, norm, { loudness: audio.loudness ?? -14, truePeak: audio.truePeak ?? -1.5 });
     if (mix.missing.length) process.stderr.write(`no SFX file for cue(s): ${mix.missing.join(', ')} (skipped)\n`);
-    const mux = spawn('ffmpeg', ['-hide_banner', '-v', 'error', '-y', '-i', videoOnly, '-i', norm, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
-    await new Promise((ok, fail) => mux.on('close', (c) => (c === 0 ? ok() : fail(new Error(`mux exited ${c}`)))));
-    return { project, out, loudness: loudnessReport(out) };
+    const ceiling = audio.truePeak ?? -1.5;
+    let loudness, gainDb = 0;
+    // The AAC encode can overshoot the limited mix by a few dB on sharp, bright sounds (typing, ticks):
+    // measure the encoded file and, while it is over the ceiling, encode again a little quieter.
+    for (let pass = 0; pass < 3; pass++) {
+      await mux(videoOnly, norm, out, gainDb);
+      loudness = loudnessReport(out);
+      if (loudness.truePeak == null || loudness.truePeak <= ceiling) break;
+      gainDb += ceiling - loudness.truePeak - 0.3;
+    }
+    return { project, out, loudness };
   } finally {
     for (const f of temps) rmSync(f, { force: true });
     await close();
   }
+}
+
+/** Mux the finished video with the mixed audio as AAC, `gainDb` applied to the audio. */
+function mux(videoOnly, audioFile, out, gainDb) {
+  const gain = gainDb ? ['-af', `volume=${gainDb.toFixed(2)}dB`] : [];
+  const child = spawn('ffmpeg', ['-hide_banner', '-v', 'error', '-y', '-i', videoOnly, '-i', audioFile, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...gain, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
+  return new Promise((ok, fail) => child.on('close', (c) => (c === 0 ? ok() : fail(new Error(`mux exited ${c}`)))));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
