@@ -28,6 +28,9 @@ body { width: 1920px; height: 1080px; -webkit-font-smoothing: antialiased;
   font-size: ${k.pill.fontSize}px; font-weight: 500; letter-spacing: -0.3px; transform-origin: 50% 50%; } /* C5 */
 #pill.person { padding: 9px 30px 9px 9px; } /* C3 */
 #pill.statement { padding: 16px 32px; } /* C4 */
+#pill.keys { padding: 0 26px; border-radius: 18px; background: rgba(24,24,26,0.92); letter-spacing: 0;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 16px 40px rgba(0,0,0,0.45); } /* shortcut keycap */
+#pill.keys .w { margin: 0 5px; } .keys { color: #F2F2F2; }
 #avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; display: none; flex: none; }
 #pilltext { line-height: 1; }
 .box { position: absolute; box-sizing: border-box; border: ${k.box.stroke}px solid ${c.highlight}; border-radius: ${k.box.radius}px; /* H1-H3: product colour */

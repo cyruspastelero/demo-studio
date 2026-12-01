@@ -225,6 +225,14 @@ class Pills(unittest.TestCase):
         self.assertEqual([w[1] for w in state["words"]], ["ink", "ink", "role", "role"])
         self.assertEqual(state["avatar"], "people/ana.png")
 
+    def test_keys_pill_shows_every_key_at_once_in_the_keycap_colour(self):
+        keys = Callout(0, 2, "keys", "⌥ ⌘ ↑")
+        state = pill_state(keys, 0.05)
+        self.assertEqual([w[0] for w in state["words"]], ["⌥", "⌘", "↑"])
+        self.assertEqual({w[1] for w in state["words"]}, {"keys"})
+        self.assertEqual(len({w[2] for w in state["words"]}), 1)  # no stagger: a shortcut is one press
+        self.assertEqual(state["variant"], "keys")
+
 
 class Titles(unittest.TestCase):
     CARD = Card(0, "card-intro", "hero", "Meet the team today", "Who builds it.", "team", "", False, 0, 90, 0, "")
@@ -464,6 +472,16 @@ class Plans(unittest.TestCase):
         with self.assertRaises(PlanError) as caught:
             self.plan(bad)
         self.assertIn("sequence[1] (scene 01).crop", str(caught.exception))
+
+    def test_opening_on_footage_warns_only_when_the_window_rises_in(self):
+        shots_only = self.SEQUENCE[1:3]
+        self.assertTrue(any("(bar O1)" in w for w in self.plan(shots_only).warnings))
+        saved = spec.ENTRY_SECONDS
+        spec.ENTRY_SECONDS = 0.0  # a look with window_in 0 shows the window on frame 0
+        try:
+            self.assertFalse(any("(bar O1)" in w for w in self.plan(shots_only).warnings))
+        finally:
+            spec.ENTRY_SECONDS = saved
 
     def test_warnings_name_bar_rows(self):
         long_pill = json.loads(json.dumps(self.SEQUENCE))

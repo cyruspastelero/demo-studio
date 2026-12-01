@@ -589,9 +589,10 @@
         "kind": {
           "enum": [
             "person",
-            "statement"
+            "statement",
+            "keys"
           ],
-          "description": "statement (default): accent text, at most 6 words. person: avatar + \"Name,\" + role."
+          "description": "statement (default): accent text, at most 6 words. person: avatar + \"Name,\" + role. keys: a keyboard shortcut on a dark keycap, one key per word (\"⌥ ⌘ ↑\")."
         },
         "text": {
           "type": "string",

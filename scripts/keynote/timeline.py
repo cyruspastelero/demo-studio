@@ -42,7 +42,7 @@ def build_plan(cfg: dict, raw_dir: Path, probe: Probe, measure: Measure | None =
     zoom_spans = [(r.start / spec.FPS + z.at, r.start / spec.FPS + z.end) for r in runs for z in r.zooms]
     callouts = _callouts(sequence, shots, runs, zoom_spans, warn, cues)
     highlights = _highlights(sequence, shots, runs, warn, cues)
-    if items and isinstance(items[0], Shot):
+    if items and isinstance(items[0], Shot) and spec.ENTRY_SECONDS > 0:  # window_in 0: already there
         warn.append("sequence[0]: the cut opens on footage, so frame 0 is an empty background; "
                     "start with a title card (bar O1)")
     first_ui = next((s.start / spec.FPS for s in shots), None)
@@ -207,7 +207,7 @@ def _callouts(sequence: list[dict], shots: tuple[Shot, ...], runs: tuple[Run, ..
                               (float(c["pos"][0]), float(c["pos"][1])) if "pos" in c else None, c.get("font"))
             out.append((callout, f"{where}.callouts[{n}]" if "callouts" in item else f"{where}.caption"))
             lo, hi = spec.PILL_SECONDS_RANGE
-            if not lo <= dur <= hi:
+            if kind != "keys" and not lo <= dur <= hi:  # a keycap shows for the press, about 1 s
                 warn.append(f"{out[-1][1]}: on screen {dur:.1f}s; the bar wants {lo} to {hi}s (C8)")
             if kind == "statement" and len(callout.text.split()) > spec.PILL_STATEMENT_MAX_WORDS:
                 warn.append(f"{out[-1][1]}: {len(callout.text.split())} words; a statement pill holds at most "

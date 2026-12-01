@@ -112,7 +112,7 @@ export interface DemoCallout {
   at: number | WordCue;
   text: string;
   dur?: number;
-  kind?: 'person' | 'statement';
+  kind?: 'person' | 'statement' | 'keys';
   role?: string;
   avatar?: string;
   pos?: [number, number];

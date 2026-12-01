@@ -137,9 +137,12 @@ def pill_state(callout: Callout, t: float) -> dict | None:
     if callout.kind == "person":
         name = callout.text if callout.text.endswith(",") else callout.text + ","
         parts = [(w, "ink") for w in name.split()] + [(w, "role") for w in callout.role.split()]
+    elif callout.kind == "keys":
+        parts = [(w, "keys") for w in callout.text.split()]  # one keycap per word: "⌥ ⌘ ↑"
     else:
         parts = [(w, "pill") for w in callout.text.split()]  # C4: brand-derived, readable on white
-    words = [word_state(w, role, t, callout.start + i * spec.PILL_WORD_STAGGER, spec.PILL_WORD_SECONDS,
+    stagger = 0.0 if callout.kind == "keys" else spec.PILL_WORD_STAGGER  # a shortcut is one press
+    words = [word_state(w, role, t, callout.start + i * stagger, spec.PILL_WORD_SECONDS,
                         spec.PILL_WORD_BLUR, spec.PILL_WORD_SHIFT) for i, (w, role) in enumerate(parts)]
     where = {"x": r(callout.pos[0] * spec.FRAME_W, 1), "y": r(callout.pos[1] * spec.FRAME_H, 1)} if callout.pos else {}
     if callout.font:  # loaded by keynote-render.mjs under this name (fontFamily in app/shared/text-style.mjs)

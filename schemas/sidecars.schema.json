@@ -141,7 +141,7 @@
             "properties": {
               "start": { "$ref": "#/$defs/seconds" },
               "end": { "$ref": "#/$defs/seconds" },
-              "kind": { "enum": ["statement", "person"] },
+              "kind": { "enum": ["statement", "person", "keys"] },
               "text": { "$ref": "#/$defs/line" },
               "pos": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
             }
