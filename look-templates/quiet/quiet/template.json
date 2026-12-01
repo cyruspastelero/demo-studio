@@ -1,0 +1,77 @@
+{
+  "id": "quiet",
+  "name": "Quiet",
+  "description": "Silent and to the point: one continuous take of a mid-size window on a dark graphite field, the camera drifting in on what the cursor does, shortcut keycaps under the window, no titles, no voice, no end card.",
+  "best_for": [
+    "dark ui",
+    "developer tool",
+    "launcher",
+    "productivity",
+    "extension",
+    "minimal"
+  ],
+  "created": "2026-12-01",
+  "source": "copied",
+  "_comment": "Measured by eye from a reference video (pace, framing, keycap pills only). Its wallpaper, product and words were not kept.",
+  "look": {
+    "brand": {
+      "font": "geist",
+      "ink": "#F2F2F2",
+      "secondary": "#8E8E93",
+      "background": {
+        "base": "#050505",
+        "fields": ["#1C1C1E", "#2A2A2DCC", "#38383C99", "#141416", "#0B0B0CCC"]
+      },
+      "sweep": ["#2A2A2D", "#5A5A60"],
+      "dark": "#050505",
+      "highlight": "#F2F2F2"
+    },
+    "window": {
+      "rect": [500, 262, 920, 582],
+      "radius": 18,
+      "shadow": "0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.10)"
+    },
+    "zoom": {
+      "style": "camera",
+      "scale": 1.6,
+      "dur": 0.9,
+      "ease": [0.45, 0, 0.2, 1],
+      "blur": false
+    },
+    "highlight": {
+      "stroke": 2,
+      "radius": 12,
+      "pad": [8, 8],
+      "delay": 0.1,
+      "fill_alpha": 0,
+      "halo_alpha": 0
+    },
+    "pill": {
+      "center_y": 995,
+      "height": 72,
+      "radius": 18,
+      "font_size": 32,
+      "kinds": ["keys", "statement"]
+    },
+    "title": {
+      "font": "geist",
+      "size": 120,
+      "weight": 500,
+      "tracking": -3,
+      "reveal": "fade",
+      "accent_word": false
+    },
+    "transitions": {
+      "window_in": 0,
+      "cut": "inside-window"
+    },
+    "end": {
+      "kind": "none",
+      "seconds": 1
+    },
+    "pacing": {
+      "shot_max": 25,
+      "zoom_every": 12
+    }
+  }
+}

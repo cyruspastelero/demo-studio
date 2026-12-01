@@ -64,6 +64,7 @@ and the rise against `window_in`. The title's cap height (T2) is measured in Chr
 | `house` | The default: 1560x800 window with 22 px corners on soft drifting warm greys with a faint glow in the product's accent, 1.8x camera zooms in 0.8 s (ease-out quint) with motion blur, product-coloured highlight boxes, white pills under the window, one-colour Inter titles that blur in word by word, an ember sweep and logo outro, -14 LUFS |
 | `midnight` | Cinematic and dark: a near full-bleed window with a thin graphite margin, the house camera zooms, big Geist titles that blur in, a 1.2 s rise-in and a plain end card. Tags: dark ui, developer tool, ai, premium, cinematic |
 | `paper` | Editorial and calm: a small square-cornered window with wide paper margins, Instrument Serif titles that simply appear, the caption above the window and a plain end card. Tags: light ui, friendly, consumer, education, creative, docs |
+| `quiet` | Silent and to the point: one continuous take of a mid-size window on dark graphite, smooth 1.5x zooms onto what the cursor does, dark keycap pills for shortcuts (`kind: "keys"`), no titles, voice or end card. Tags: dark ui, developer tool, launcher, productivity, extension, minimal |
 | `mono` | Flat and technical: one even grey with no glow (a product accent never tints it), a square hairline window, Geist Mono titles and captions, square tags, titles that fade in and a short end card. Tags: light ui, fintech, b2b, dashboard, dense ui, minimal |
 
 ## Where templates live

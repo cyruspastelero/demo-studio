@@ -225,7 +225,7 @@ class Schema(TemplateCase):
         self.assertEqual(looks.problems(looks.effective(look)), [])
 
     def test_every_built_in_look_validates_and_can_be_drawn(self):
-        for template_id in ("house", "midnight", "paper", "mono"):
+        for template_id in ("house", "midnight", "paper", "mono", "quiet"):
             data = json.loads((REPO / "look-templates" / template_id / "template.json").read_text())
             self.assertEqual(lib.validate(data, "template"), [], template_id)
             self.assertEqual(looks.problems(looks.effective(data["look"])), [], template_id)
