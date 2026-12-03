@@ -119,7 +119,8 @@ def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int 
                music_volume: float, measured: dict | None = None,
                fade_in: float = 0.0, fade_out: float = MUSIC_FADE, tail: float = 0.0,
                dips: tuple[tuple[float, float], ...] = (), clicks: list[float] = (),
-               click_input: int | None = None) -> str:
+               click_input: int | None = None, outro_input: int | None = None,
+               outro_at: float = 0.0, outro_from: float = 0.0) -> str:
     """Filter graph: line i (spoken over spans[i] = (start, end) cut seconds) is input i+1. Ends in
     [out], exactly `total` seconds long. The bed plays at music_volume in real pauses, is ducked by a
     volume envelope under speech, and stops `tail` seconds before the end (silent outro)."""
@@ -138,6 +139,12 @@ def mix_filter(spans: list[tuple[float, float]], total: float, music_input: int 
     if clicks and click_input is not None:
         graph += click_chain(click_input, list(clicks)) + f"[{final}][clicks]amix=inputs=2:normalize=0:duration=first[clicked];"
         final = "clicked"
+    if outro_input is not None:  # a supplied outro clip's own sound, from `outro_from` in it, at `outro_at`
+        ms = int(round(outro_at * 1000))
+        graph += (f"[{outro_input}:a]atrim=start={outro_from:.3f},asetpts=PTS-STARTPTS,aresample={SAMPLE_RATE},"
+                  f"aformat=sample_fmts=fltp:channel_layouts=stereo,adelay={ms}|{ms}[outroa];"
+                  f"[{final}][outroa]amix=inputs=2:normalize=0:duration=first[withoutro];")
+        final = "withoutro"
     return graph + f"[{final}]{loudnorm(measured)},aresample={SAMPLE_RATE}[out]"
 
 
@@ -176,7 +183,10 @@ def spans_of(spoken: list[Spoken]) -> list[tuple[float, float]]:
 
 
 def mux(cut: Path, spoken: list[Spoken], total: float, music: Path | None, voice: Voice, out: Path,
-        tail: float = 0.0, fade_out: float | None = None, clicks: list[float] = ()) -> None:
+        tail: float = 0.0, fade_out: float | None = None, clicks: list[float] = (),
+        outro_audio: tuple[Path, float, float] | None = None) -> None:
+    """outro_audio: (supplied outro clip, cut second it starts at, seconds skipped at its head); its
+    own sound is kept under nothing else."""
     inputs = [arg for s in spoken for arg in ("-i", s.audio)]
     music_input, volume = None, voice.music_volume or 0.0
     if music:
@@ -189,10 +199,15 @@ def mux(cut: Path, spoken: list[Spoken], total: float, music: Path | None, voice
     if clicks:
         inputs += ["-i", CLICK_SOUND]
         click_input = len(spoken) + (2 if music else 1)
+    outro_options = {}
+    if outro_audio:
+        inputs += ["-i", outro_audio[0]]
+        outro_options = {"outro_input": len(spoken) + 1 + bool(music) + bool(clicks),
+                         "outro_at": outro_audio[1], "outro_from": outro_audio[2]}
     spans = spans_of(spoken)
     # Pass one: measure the mix's loudness (audio only, fast). Pass two applies it linearly.
     options = {"fade_in": voice.music_fade_in, "fade_out": voice.music_fade_out if fade_out is None else fade_out,
-               "tail": tail, "dips": voice.music_dips, "clicks": clicks, "click_input": click_input}
+               "tail": tail, "dips": voice.music_dips, "clicks": clicks, "click_input": click_input, **outro_options}
     probe = mix_filter(spans, total, music_input, volume, **options)
     measured = measure(["-i", cut, *inputs], probe, "loudness")
     graph = mix_filter(spans, total, music_input, volume, measured, **options)

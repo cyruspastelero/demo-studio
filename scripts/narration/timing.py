@@ -91,6 +91,14 @@ def timing_outro(path: Path) -> float:
         return 0.0
 
 
+def timing_outro_clip(path: Path) -> dict | None:
+    """The supplied outro clip the cut ends on ({at, start, duration, audio}), or None."""
+    try:
+        return lib.load_sidecar(path, "timing").get("outro_clip")
+    except lib.SidecarError:
+        return None
+
+
 def timing_clicks(path: Path) -> list[float]:
     """Cut seconds of the recorded clicks (K4), [] for a timing file without them or none at all."""
     if not path.exists():

@@ -135,6 +135,8 @@ export type DemoItem = DemoCardItem | DemoSceneItem;
 export interface DemoDoc {
   title: string;
   logo?: string;
+  // The product's own outro video, played after the last item exactly as given.
+  outro_clip?: { file: string; start?: number };
   sequence: DemoItem[];
   voice?: { rate_wpm?: number; lead_in?: number };
   [key: string]: unknown;

@@ -148,6 +148,7 @@ numbers in brackets.
 | X1 | End card | Brand mark about 128 px wide at top=330. Title 104 px with words revealed **about 0.1 s before narration says them**, then a 40 px tagline revealed the same way. About 5 s (the reference's 7.9 s led into its sweep). |
 | X2 | Sweep | Only in a look with `end.kind: "sweep-logo"` (the house ends on the end card): a brand-gradient band (`linear-gradient(100deg, #FF7A2E, #FFB48A)`), skewed −4°, sweeps up over 0.8 s ease-in-out cubic and reveals a dark field `#121212` |
 | X3 | Logo outro | `sweep-logo` only: the mark animates into a centred lockup (measured 700x100 at centre) and holds ≥ 3 s. Music fades out by the last 3 s, which are silent. |
+| X5 | Their own outro | A demo with its own outro video (`outro_clip`) ends on it instead of X2 and X3, and the X1 end card shows no mark. The clip plays as given: every pixel of it, fitted inside the frame, with its own sound. Nothing is drawn on it and its logo is never altered. |
 | X4 | Tail | From the last UI frame to the end ≈ 13 s (reference 82.6 → 95.9) |
 
 ### 2.11 Pacing

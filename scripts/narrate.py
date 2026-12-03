@@ -43,7 +43,7 @@ from narration.providers import (check_voice_files, find_api_key, has_voice_file
 from narration.report import *  # noqa: E402,F401,F403
 from narration.report import drift_warnings, format_table, lines_manifest, overrun_advice, write_exports  # noqa: E402
 from narration.timing import *  # noqa: E402,F401,F403
-from narration.timing import derive_outro, derive_timing, load_timing, plan_lines, timing_clicks, timing_outro  # noqa: E402
+from narration.timing import derive_outro, derive_timing, load_timing, plan_lines, timing_clicks, timing_outro, timing_outro_clip  # noqa: E402
 
 
 def export_lines(manifest: dict, demo_dir: Path, args: argparse.Namespace) -> int:
@@ -232,8 +232,11 @@ def narrate(args: argparse.Namespace) -> int:
     if not cut.exists():
         raise NarrateError(f"the keynote cut {cut} does not exist yet. Build it first, then narrate:",
                            (REBUILD, "{cmd}"))
-    timings, total = timeline(cfg, cut, rec / "raw", keynote_command(args))
     timing_file = cut.with_suffix(".timing.json")
+    if cfg.get("outro_clip") and not timing_file.exists():
+        raise NarrateError(f"{cfg_path.name} has its own outro clip, and {timing_file.name} (where it starts in "
+                           "the cut) is missing. Build the cut again, then narrate:", (REBUILD, "{cmd}"))
+    timings, total = timeline(cfg, cut, rec / "raw", keynote_command(args))
     outro = timing_outro(timing_file) if timing_file.exists() else derive_outro(cfg["sequence"])
     lines = plan_lines(cfg["sequence"], timings, total - outro, voice.lead_in)
     if not lines:
@@ -279,7 +282,11 @@ def narrate(args: argparse.Namespace) -> int:
     out = cut.with_name(f"{cut.stem}-narrated.mp4")
     tail = narration_core.SILENT_TAIL if outro else 0.0
     fade_out = OUTRO_FADE if outro and not voice.fade_out_set else None
-    mux(cut, spoken, total, music, voice, out, tail=tail, fade_out=fade_out, clicks=timing_clicks(timing_file))
+    outro_audio = supplied_outro_audio(cfg, demo_dir, timing_file)
+    if outro_audio:  # the clip brings its own sound: the bed is gone before it starts
+        tail = outro
+    mux(cut, spoken, total, music, voice, out, tail=tail, fade_out=fade_out, clicks=timing_clicks(timing_file),
+        outro_audio=outro_audio)
     if not music:
         print("narrate: no music bed. The quality bar wants one under the narration (A6). Make one with the\n"
               f"  ElevenLabs MCP compose_music (instrumental, music_length_ms {(int(total) + 2) * 1000}) or use your own\n"
@@ -302,6 +309,21 @@ def narrate(args: argparse.Namespace) -> int:
     print(f"Watch it:\n  {'open' if sys.platform == 'darwin' else 'xdg-open'} {shlex.quote(str(out))}")
     lib.output(out)
     return 0
+
+
+def supplied_outro_audio(cfg: dict, demo_dir: Path, timing_file: Path) -> tuple[Path, float, float] | None:
+    """(clip, cut second it starts at, seconds skipped at its head) when the demo's own outro clip has
+    sound, else None. The path comes from demo.json and must stay inside the demo folder."""
+    entry, built = cfg.get("outro_clip"), timing_outro_clip(timing_file)
+    if not entry or not built or not built.get("audio"):
+        return None
+    try:
+        clip = lib.safe_join(demo_dir, entry["file"], "outro_clip.file")
+    except lib.UnsafePath as error:
+        raise NarrateError(str(error), ("Put the clip inside the demo folder, then: {cmd}",)) from error
+    if not clip.is_file():
+        raise NarrateError(f"outro_clip.file: video not found: {entry['file']}", ("Put it back, then: {cmd}",))
+    return clip, float(built["at"]), float(built.get("start", 0.0))
 
 
 def report_overrun(advice: list[str], args: argparse.Namespace) -> None:

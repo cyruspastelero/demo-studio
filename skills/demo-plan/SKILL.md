@@ -199,6 +199,21 @@ Then fill:
   the same files in `brand.fonts`. Save the product's own logo: the header's inline `<svg>` or its
   image file, else the largest `apple-touch-icon` or favicon. Put it in `assets/` and point
   `logo` at it, plus `logo_on_dark` when the product ships a light version. Never redraw a logo.
+- **Their own outro.** Ask once whether the product has its own outro (a logo reveal or end screen,
+  already recorded or exported as a video). If the user hands one over, it is the ending, exactly as
+  given:
+  1. Copy the file, unchanged, to `<demo>/assets/outro/`. Do not re-export or convert it.
+  2. Set `"outro_clip": {"file": "assets/outro/<file>"}` in demo.json. Add `"start": <seconds>` only
+     to skip an empty or fully see-through lead-in.
+  3. End the sequence on the end card (title and tagline, no `logo`, no `outro`) or on the last scene.
+
+  The build then plays the clip after the last item with its own sound, fitted inside the frame,
+  and draws no sweep, no lockup and no logo of its own, so their logo is seen only the way they
+  made it. **Never change their logo or their outro in any way:** no redraw, recolour, invert, crop,
+  resize of the logo inside it, new animation, blur, glow, shadow, text or shape on top, speed
+  change, or a pass through an image or video generator. Never rebuild it as an engine card or a
+  motion scene "in their style". If the file cannot be used as it is (wrong shape for a vertical
+  cut, over 60 s, will not open), stop and ask the user; do not fix it yourself.
 - `recordings/scenes/_project.js`: start from `$P/samples/scenes/_project.js`:
 
 | Setting | Default | Change when |
@@ -268,6 +283,7 @@ changed), then go straight on to skill `demo-record` in the same turn. **Do not 
 - [ ] BRIEF.md has "Our reading" filled (what the product does, who it is for, which videos and why,
       Look traits) and a claims list
 - [ ] `brand.accent`, `brand.font` and the logo come from the product itself
+- [ ] An outro the user handed over is in `outro_clip`, the file unchanged, their logo untouched
 - [ ] demo.json has `template` set, and the look line is under "Decisions" and in the progress note
 - [ ] SHOT-LIST.md has every scene with caption, length, depends on and recipe
 - [ ] The Edit plan table has a window region, pill, zoom target, highlight selector and music

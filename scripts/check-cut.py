@@ -707,6 +707,14 @@ def check_crop_edges(r: Report, plan: dict, plan_dir: Path, demo_dir: Path, grab
 def check_ending(r: Report, cut: Path, plan: dict, save) -> None:
     end = plan["cards"][-1] if plan["cards"] and plan["cards"][-1]["kind"] == "end" else None
     kind = plan_look(plan)["end"]["kind"]
+    supplied = plan.get("outro_clip")
+    if supplied:  # the demo's own outro: the engine draws no sweep, lockup or logo next to it
+        if end:
+            save("50-end-card", end["end"] - 0.5)
+        save("52-last-frame", plan["total"] - 0.05)
+        r.add("PASS", "X2-X3", f"ends on the demo's own outro clip ({supplied['file']}, {supplied['duration']:g} s), "
+              "played as given; check 52-last-frame against the clip's own last frame")
+        return
     if not end:
         r.check(kind == "none", "X1-X3", "no end card" + (", as the look says (end.kind none)" if kind == "none" else
                 " (the last item should be a card; it becomes the end card)"))

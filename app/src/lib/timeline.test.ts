@@ -107,6 +107,8 @@ describe('demo.json timeline', () => {
     expect(buildDemoTimeline(doc).shots.map((s) => Number(s.length.toFixed(4)))).toEqual([3, 2.4, 2.4, 5]);
     const withOutro = { ...doc, sequence: [...doc.sequence.slice(0, 3), { card: 'end', title: 'The end', outro: 4 }] };
     expect(buildDemoTimeline(withOutro).total).toBeCloseTo(3 + 2.4 + 2.4 + 5 + 4);
+    // A demo with its own outro clip gets no sweep or logo outro from the engine, whatever the card says.
+    expect(buildDemoTimeline({ ...withOutro, outro_clip: { file: 'assets/outro.mov' } }).total).toBeCloseTo(3 + 2.4 + 2.4 + 5);
     // A one-item sequence has no end card (build_plan's index > 0).
     expect(buildDemoTimeline({ title: 'T', sequence: [{ card: 'only', title: 'Only' }] }).total).toBe(2.4);
   });

@@ -2,7 +2,8 @@
 """Keynote cut from demo.json, built to docs/quality-bar.md: the product in one large rounded
 window cropped to the UI that matters, rising in once and staying put while clips cut inside it;
 zooms inside the window (1.5x, ease-out quint); highlight boxes glued to the UI; dark caption pills
-on the window; word-by-word title cards in bundled Inter; a timed end card; one flat background. Video only: run narrate.py next for voice and music.
+on the window; word-by-word title cards in bundled Inter; a timed end card, or the demo's own outro clip
+played exactly as given (demo.json `outro_clip`); one flat background. Video only: run narrate.py next for voice and music.
 
 A look template (demo.json `"template": "<id>"`, docs/templates.md) swaps in its measured look
 under demo.json's own brand; without one the house look in keynote/spec.py is used.
@@ -32,6 +33,7 @@ import demolib as lib  # noqa: E402
 from keynote import look as looks  # noqa: E402
 from keynote import spec  # noqa: E402
 from keynote import measure  # noqa: E402
+from keynote import outro_clip as outro_clips  # noqa: E402
 from keynote.templates import TemplateError, find as find_template  # noqa: E402
 from keynote.brand import background_keyframes, check_font_files, load_brand  # noqa: E402
 from keynote.compose import composite, encode  # noqa: E402
@@ -93,12 +95,14 @@ def font_probe(plan) -> dict:
 def render_graphics(plan, brand, cfg, demo_dir: Path, work: Path) -> tuple[Path, tuple[Path, Path], dict, list[str], dict]:
     images = collect_images(cfg, demo_dir, plan)
     text_fonts = tuple(sorted({c.font for c in plan.callouts if c.font}))
-    renderer = Renderer(work, brand, images, has_logo="logo" in images, demo_dir=demo_dir, text_fonts=text_fonts)
+    # With a supplied outro the engine draws no logo of its own: the clip shows it as its owner made it.
+    has_logo = "logo" in images and not cfg.get("outro_clip")
+    renderer = Renderer(work, brand, images, has_logo=has_logo, demo_dir=demo_dir, text_fonts=text_fonts)
     windows = {n: run_frames(run) for n, run in enumerate(plan.runs)}
     by_frame = {run.start + i: f for n, run in enumerate(plan.runs) for i, f in enumerate(windows[n])}
     end_card = plan.cards[-1] if plan.cards and plan.cards[-1].kind == "end" else None
     timeline = OverlayTimeline(plan, by_frame, cfg["title"], sync_end_card(end_card, demo_dir, cfg),
-                               has_logo="logo" in images)
+                               has_logo=has_logo)
     bg_keys = [renderer.add({"background": state}) for state in background_keyframes(brand, plan.seconds)]
     statics = {s["name"]: renderer.add(s["state"], tuple(s["size"])) for s in window_statics()}
     layers = [timeline.layers(f) for f in range(plan.total_frames)]
@@ -229,23 +233,26 @@ def zoom_sidecar(plan, run) -> list[dict]:
     return out
 
 
-def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict) -> Path:
-    """timing.json (narrate.py) and plan.json (check-cut.py)."""
+def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict, clip=None) -> Path:
+    """timing.json (narrate.py) and plan.json (check-cut.py). `clip`: the supplied outro played after
+    the plan's last frame; it counts in the totals and is the cut's narration-free outro."""
+    total = round(plan.seconds + (clip.seconds if clip else 0.0), 3)
+    supplied = {"outro_clip": outro_clips.sidecar(clip, plan.seconds)} if clip else {}
     items = []
     for n, item in enumerate(plan.items):
         frames = item.frames + (item.outro_frames if isinstance(item, Card) else 0)
         items.append({"index": n, "key": item.key, "start": round(item.start / spec.FPS, 3),
                       "duration": round(frames / spec.FPS, 3)})
     timing = final.with_suffix(".timing.json")
-    timing.write_text(json.dumps({"video": final.name, "total": round(plan.seconds, 3),
-                                  "outro": round(plan.outro_frames / spec.FPS, 3), "clicks": cut_clicks(plan),
-                                  "items": items}, indent=2) + "\n")
+    timing.write_text(json.dumps({"video": final.name, "total": total,
+                                  "outro": round(clip.seconds if clip else plan.outro_frames / spec.FPS, 3),
+                                  "clicks": cut_clicks(plan), "items": items, **supplied}, indent=2) + "\n")
     runs = []
     for run in plan.runs:
         runs.append({"start": round(run.start / spec.FPS, 3), "end": round(run.end / spec.FPS, 3),
                      "zooms": zoom_sidecar(plan, run),
                      "cuts": [round(plan.shots[s].start / spec.FPS, 3) for s in run.shots[1:]]})
-    sidecar = {"video": final.name, "total": round(plan.seconds, 3), "runs": runs, "shots": shot_sidecar(plan, final.parent),
+    sidecar = {"video": final.name, "total": total, **supplied, "runs": runs, "shots": shot_sidecar(plan, final.parent),
                "cards": [{"key": c.key, "kind": c.kind, "start": round(c.start / spec.FPS, 3),
                           "end": round((c.start + c.frames) / spec.FPS, 3), "accent": c.accent,
                           "outro": round(c.outro_frames / spec.FPS, 3)} for c in plan.cards],
@@ -285,8 +292,9 @@ def main() -> None:
     try:
         brand = load_brand(brand_cfg)
         check_font_files(brand, demo_dir)
+        clip = outro_clips.load(cfg, demo_dir)
         plan = build_plan(cfg, rec / "raw", probe, lambda text, number: measure_line(demo_dir, cfg, text, number))
-    except (PlanError, lib.UnsafePath) as error:
+    except (PlanError, outro_clips.OutroClipError, lib.UnsafePath) as error:
         fail(f"{error}\nFix {cfg_path.name}, then run: python3 -I {Path(__file__).resolve()} {args.config}")
     extra = list(highlight_warnings(plan))
     if look["transitions"]["cut"] != "inside-window":
@@ -312,8 +320,14 @@ def main() -> None:
     final = rec / "exports" / f"{lib.slugify(cfg['title'])}-keynote-cut.mp4"
     intermediate = work / "composite.mkv"
     composite(plan, windows, work, bg_dir, overlays, intermediate)
-    encode(intermediate, final, work, plan.total_frames)
+    joined = intermediate
+    if clip:  # the demo's own outro, as given, after the last frame the engine drew
+        print(f"outro clip: {clip.value}, {clip.seconds:.1f}s, shown as given"
+              + (" over the last frame (it has transparency)" if clip.alpha else ""), flush=True)
+        joined = outro_clips.append(clip, intermediate, plan.total_frames, work)
+    encode(joined, final, work, plan.total_frames + (clip.frames if clip else 0))
     if not args.keep_work:
+        joined.unlink(missing_ok=True)
         intermediate.unlink(missing_ok=True)
         for folder in ("seq-bg", "seq-under", "seq-over"):
             lib.safe_rmtree(work, work / folder, f".keynote/{folder}")
@@ -325,7 +339,7 @@ def main() -> None:
         look_info["title_cap"] = samples["title_cap"]
     if template_id:
         look_info["template"] = template_id
-    timing = write_sidecars(final, cfg, plan, fonts, brand, look_info)
+    timing = write_sidecars(final, cfg, plan, fonts, brand, look_info, clip)
     card_stills(final, plan, work)
     print(f"{final} ({lib.duration(final):.1f}s)\ntiming: {timing}\n"
           f"Next: narrate it (voice + music):  python3 -I {Path(__file__).resolve().parent / 'narrate.py'} "

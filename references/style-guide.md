@@ -126,6 +126,9 @@ The frame shows the product and nothing else.
   the narration says them, a 40 px tagline, about 7.9 s; then a brand-gradient sweep into a dark
   field and a logo lockup held 3 s or more, silent at the very end. The tagline says where to get
   the product, with a URL that works (checked in the test sweep).
+- **Their own outro** (`outro_clip`): when the product has its own outro video, it replaces the
+  sweep and the lockup and plays exactly as given, sound included. The end card then shows no logo.
+  A supplied logo or outro is never redrawn, recoloured, cropped, re-animated or drawn over.
 
 ## 10. Colour, type and brand (bar 2.2, 2.7)
 

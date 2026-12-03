@@ -244,6 +244,11 @@ geometry in the product's own accent, such as `shapeSweep`. Music from the refer
 else's recording: never use it, even in a draft. Match its tempo and feel with a track you have the
 rights to (Step 4).
 
+The product's own logo is the opposite case: use the file the user gave, as it is. Never redraw,
+recolour, crop or restyle it, and never recreate their outro as a `logoLockup` scene. If they have
+their own outro video, cut the ad to end before it and tell them to add the clip after the ad
+unchanged (the keynote cut does this itself with `outro_clip`).
+
 To make the ad look like a reference the user may use as a reference, follow "Adding a style" in
 `$P/docs/motion.md`: measure it with the scripts in `$P/motion/analysis/` (cuts, colours, type,
 easing, panels, tempo), write `ANALYSIS.md` and a new `style.json` in

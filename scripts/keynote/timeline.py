@@ -21,10 +21,12 @@ def build_plan(cfg: dict, raw_dir: Path, probe: Probe, measure: Measure | None =
     warn: list[str] = []
     cues = WordCues(cfg, warn, measure)
     sequence = cfg["sequence"]
+    supplied_outro = bool(cfg.get("outro_clip"))
     items, clock = [], 0
     for index, item in enumerate(sequence):
         if "card" in item:
-            card = _card_from(item, index, clock, index == len(sequence) - 1 and index > 0, warn)
+            card = _card_from(item, index, clock, index == len(sequence) - 1 and index > 0, warn,
+                              supplied_outro)
             items.append(card)
             clock += card.frames + card.outro_frames
         else:

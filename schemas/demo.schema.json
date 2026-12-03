@@ -28,6 +28,25 @@
       "pattern": "^$|^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
       "description": "Logo path relative to demo.json (PNG or SVG). Empty for none."
     },
+    "outro_clip": {
+      "type": "object",
+      "required": ["file"],
+      "additionalProperties": false,
+      "description": "The product's own outro video, played after the last item exactly as given: fitted inside the frame, never cropped, stretched, recoloured, drawn on or re-timed. It replaces the engine's brand sweep and logo outro, and the end card shows no logo, so the logo is seen only as its owner made it. A clip with transparency is laid over the cut's last frame. Its sound is kept.",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
+          "description": "Video path relative to demo.json (.mp4, .mov, .m4v, .webm or .mkv); must stay inside the demo folder."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600,
+          "description": "Seconds to skip at the head of the clip (for example a fully transparent lead-in). Default 0."
+        }
+      }
+    },
     "browser": {
       "type": "object",
       "additionalProperties": false,

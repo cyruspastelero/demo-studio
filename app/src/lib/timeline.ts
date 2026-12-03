@@ -95,7 +95,9 @@ export function demoCardTiming(doc: DemoDoc, index: number): { seconds: number; 
   const item = doc.sequence[index] as DemoCardItem;
   const isLast = index === doc.sequence.length - 1 && index > 0;
   const kind = item.kind ?? (isLast ? 'end' : item.subtitle ? 'hero' : 'section');
-  return { seconds: item.duration ?? KEYNOTE_CARD_SECONDS[kind], outro: kind === 'end' ? item.outro ?? KEYNOTE_OUTRO : 0 };
+  // A demo with its own outro clip gets no sweep or logo outro from the engine (the clip follows as given).
+  const ownOutro = kind === 'end' && !doc.outro_clip;
+  return { seconds: item.duration ?? KEYNOTE_CARD_SECONDS[kind], outro: ownOutro ? item.outro ?? KEYNOTE_OUTRO : 0 };
 }
 
 export function demoTakeFile(item: DemoSceneItem): string {

@@ -333,11 +333,17 @@ def _shot_from(item: dict, index: int, start: int, raw_dir: Path,
     return Shot(index, item["scene"], source, trim_in, trim_out, speed, start, frames, crop, size)
 
 
-def _card_from(item: dict, index: int, start: int, is_last: bool, warn: list[str]) -> Card:
+def _card_from(item: dict, index: int, start: int, is_last: bool, warn: list[str],
+               supplied_outro: bool = False) -> Card:
+    """supplied_outro: the demo brings its own outro clip (demo.json `outro_clip`), so the engine adds
+    no sweep, no lockup and no logo of its own: the logo is seen only as its owner made it."""
     kind = card_kind(item, is_last)
     seconds = float(item.get("duration", spec.CARD_SECONDS[kind]))
-    outro = float(item.get("outro", spec.OUTRO_SECONDS)) if kind == "end" else 0.0
+    outro = float(item.get("outro", spec.OUTRO_SECONDS)) if kind == "end" and not supplied_outro else 0.0
     where = f"sequence[{index}] (card {item['card']})"
+    if supplied_outro and (item.get("outro") or item.get("logo")):
+        warn.append(f"{where}: `outro` and `logo` are ignored because the demo has its own `outro_clip`; "
+                    "the clip is the only ending and the only place its logo shows")
     for name, text, accent in (("accent", item["title"], item.get("accent", "")),
                                ("subtitle_accent", item.get("subtitle", ""), item.get("subtitle_accent", ""))):
         if accent and accent_index(text, accent) < 0:
@@ -345,7 +351,7 @@ def _card_from(item: dict, index: int, start: int, is_last: bool, warn: list[str
     if not item.get("accent") and spec.ACCENT_WORD:
         warn.append(f"{where}: no `accent` word; the bar wants exactly one key word in the accent colour (T9)")
     return Card(index, item_key(item), kind, item["title"], item.get("subtitle", ""), item.get("accent", ""),
-                item.get("subtitle_accent", ""), bool(item.get("logo", kind == "end")), start,
+                item.get("subtitle_accent", ""), bool(item.get("logo", kind == "end")) and not supplied_outro, start,
                 frames_for(seconds), frames_for(outro) if outro > 0 else 0, item.get("voiceover", ""))
 
 

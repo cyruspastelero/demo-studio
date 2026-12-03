@@ -40,6 +40,7 @@ sys.path.insert(0, str(HERE))
 
 import demolib as lib  # noqa: E402
 from keynote import spec  # noqa: E402
+from keynote import outro_clip as outro_clips  # noqa: E402
 from keynote.brand import check_font_files, load_brand  # noqa: E402
 from keynote.compose import composite  # noqa: E402
 from keynote.model import Card, PlanError, Shot, is_tight  # noqa: E402
@@ -330,7 +331,8 @@ def sample_config(cfg: dict, template_id: str, with_card: bool) -> dict:
     scene = next((i for i in scenes if i.get("zooms")), scenes[0])
     scene = {k: v for k, v in scene.items() if k != "wide"}  # alone in its window: it opens wide
     cards = [i for i in cfg["sequence"] if "card" in i and i.get("kind", "section") != "end"][:1] if with_card else []
-    return {**cfg, "template": template_id, "sequence": [*cards, scene]}
+    sample = {k: v for k, v in cfg.items() if k != "outro_clip"}  # a look sample shows the look, not the ending
+    return {**sample, "template": template_id, "sequence": [*cards, scene]}
 
 
 def sample_key(sample: dict, template_file: Path, demo_dir: Path) -> str:
@@ -423,7 +425,8 @@ def draw(cfg: dict, demo_dir: Path, work: Path, frames_dir: Path, config_name: s
         check_font_files(brand, demo_dir)
         raw, sources = prepare_takes(cfg, demo_dir, work)
         plan = build_plan(cfg, raw, keynote.probe, lambda text, number: measure_line(demo_dir, cfg, text, number))
-    except (PlanError, lib.UnsafePath) as error:
+        clip = outro_clips.load(cfg, demo_dir)
+    except (PlanError, outro_clips.OutroClipError, lib.UnsafePath) as error:
         fail(f"{error}\nFix {config_name}, then run: python3 -I {Path(__file__).resolve()} {config_name}")
     render = work / "keynote"
     render.mkdir()
@@ -434,6 +437,12 @@ def draw(cfg: dict, demo_dir: Path, work: Path, frames_dir: Path, config_name: s
     pngs = grab(video, wanted, frames_dir)
     video.unlink()
     frames = [Frame(item, kind, caption, t, png, marks) for (item, kind, caption, t, marks), png in zip(wanted, pngs)]
+    if clip and plan.items:  # the demo's own outro, shown as it is: nothing of the engine's is drawn on it
+        last = plan.items[-1]
+        png = frames_dir / f"{len(frames) + 1:02d}-{last.key}-outro.png"
+        outro_clips.still(clip, png)
+        frames.append(Frame(last, "outro", f"Your own outro clip ({clip.seconds:.1f} s), played exactly as given",
+                            plan.seconds + clip.seconds, png))
     look = {"template": template_id or "house", "font": brand.font, "title_font": title_family(brand),
             "painted": fonts, "accent": brand.accent, "seconds": plan.seconds, "title": cfg["title"],
             "built": datetime.now(timezone.utc).isoformat(timespec="seconds")}

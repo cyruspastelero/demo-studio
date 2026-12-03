@@ -8,6 +8,17 @@
     "key": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
     "color": { "type": "string", "pattern": "^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$" },
     "line": { "type": "string", "pattern": "^[\\s\\S]{0,2000}$" },
+    "outroClip": {
+      "type": "object", "required": ["file", "at", "duration"], "additionalProperties": false,
+      "description": "The demo's own outro clip (demo.json outro_clip), played as given after the last item.",
+      "properties": {
+        "file": { "type": "string", "pattern": "^[^\\n\\r]{1,400}$" },
+        "at": { "$ref": "#/$defs/seconds" },
+        "start": { "type": "number", "minimum": 0, "maximum": 600 },
+        "duration": { "type": "number", "minimum": 0, "maximum": 60 },
+        "audio": { "type": "boolean" }
+      }
+    },
     "timing": {
       "type": "object",
       "required": ["total", "items"],
@@ -16,6 +27,7 @@
         "video": { "type": "string", "pattern": "^[^/\\\\\\n\\r]{1,200}$" },
         "total": { "$ref": "#/$defs/seconds" },
         "outro": { "type": "number", "minimum": 0, "maximum": 60 },
+        "outro_clip": { "$ref": "#/$defs/outroClip" },
         "clicks": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/seconds" }, "description": "Cut seconds of each recorded click; narrate.py plays a click there." },
         "items": {
           "type": "array", "maxItems": 1000,
@@ -63,6 +75,7 @@
       "properties": {
         "video": { "type": "string", "pattern": "^[^/\\\\\\n\\r]{1,200}$" },
         "total": { "$ref": "#/$defs/seconds" },
+        "outro_clip": { "$ref": "#/$defs/outroClip" },
         "template": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
         "look": { "type": "object" },
         "title_cap": { "type": "number", "minimum": 0.3, "maximum": 1, "description": "The title font's cap height as a share of its size, measured in Chrome (check-cut.py T2)." },

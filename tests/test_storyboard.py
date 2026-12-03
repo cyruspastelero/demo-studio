@@ -66,6 +66,14 @@ class SceneLength(unittest.TestCase):
         self.assertAlmostEqual(storyboard.scene_seconds({"voiceover": line}), 11.0)
 
 
+class LookSamples(unittest.TestCase):
+    def test_a_look_sample_leaves_out_the_demos_own_outro_clip(self):
+        cfg = {"title": "Acme", "sequence": SEQUENCE, "outro_clip": {"file": "assets/outro.mov"}}
+        sample = storyboard.sample_config(cfg, "paper", True)
+        self.assertNotIn("outro_clip", sample)
+        self.assertEqual([i.get("card") or i["scene"] for i in sample["sequence"]], ["intro", "02"])
+
+
 class Frames(unittest.TestCase):
     def setUp(self):
         self.plan = plan_for(SEQUENCE)
