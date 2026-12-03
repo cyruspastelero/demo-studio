@@ -13,6 +13,8 @@ Usage: plan-lint.py DEMO_DIR_OR_DEMO_JSON [--strict] [--json OUT.json]
   W9  a scene that opens straight on a tight crop: `"wide": false` on a scene that does not follow
       another scene in the same window, or a first zoom so early that the engine cannot show
       the whole page first. "Tight" is a crop under 85% of a 1920 px take's width.
+  W11 a crop so narrow the video is zoomed in too far: the UI would sit above 1.6x its CSS size at
+      rest in the house window (a 1440 CSS px page in a 1920 px take, shown 1560 px wide). Always FAILs.
 Exit code 0 unless a line FAILs. Python standard library only; no footage needed.
 """
 from __future__ import annotations
@@ -32,6 +34,8 @@ RUN_LENGTH = 3            # N2: this many scenes in a row is monotony
 TAKE_WIDTH = 1920         # W9: the take width the crops are measured in
 # W9: the engine's numbers (scripts/keynote/spec.py), copied so this lint stays standard-library only.
 WIDE_TIGHT, WIDE_MIN_HOLD, WIDE_MOVE, WINDOW_IN = 0.85, 0.6, 1.1, 0.7
+# W11: the engine's numbers (spec.WINDOW_REST.w, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT).
+WINDOW_W, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT = 1560, 1440, 1.6, 1560 / 800
 EARLY_ZOOM_SECONDS = 1.0  # N2: a zoom that starts this soon after the scene begins
 
 Finding = tuple[str, str]  # (check id, message)
@@ -213,8 +217,27 @@ def check_opening(sequence: list[dict]) -> list[Finding]:
     return findings
 
 
+def check_readable(sequence: list[dict]) -> list[Finding]:
+    """W11: no crop is so narrow that the scene is zoomed in too far. The engine widens a crop to the
+    window's shape first, so a tall crop counts at its widened width."""
+    findings = []
+    need = WINDOW_W * TAKE_WIDTH / CSS_WIDTH / READ_UI_MAX
+    for index, item in enumerate(sequence):
+        crop = item.get("crop")
+        if "scene" not in item or not crop:
+            continue
+        width = min(TAKE_WIDTH, max(float(crop[2]), float(crop[3]) * WINDOW_ASPECT))
+        ui = WINDOW_W / width * TAKE_WIDTH / CSS_WIDTH
+        if ui > READ_UI_MAX + 0.005:
+            findings.append(("W11", f"{label(item, index)}: crop {crop} is {width:.0f} px wide, so the UI sits at "
+                             f"{ui:.2f}x its size and the video looks zoomed in (bar: at most {READ_UI_MAX:g}x); "
+                             f"widen it to at least {need:.0f} px"))
+    return findings
+
+
 def lint(demo: dict) -> list[Finding]:
-    return check_numbers(demo["sequence"])[0] + check_monotony(demo["sequence"]) + check_opening(demo["sequence"])
+    return (check_numbers(demo["sequence"])[0] + check_monotony(demo["sequence"]) + check_opening(demo["sequence"])
+            + check_readable(demo["sequence"]))
 
 
 # ---------------------------------------------------------------- command line
@@ -244,6 +267,7 @@ def main() -> int:
     numbers, checked = check_numbers(demo["sequence"])
     monotony = check_monotony(demo["sequence"])
     opening = check_opening(demo["sequence"])
+    readable = check_readable(demo["sequence"])
     print(f"Plan lint for {path} ({len(demo['sequence'])} items). Bar: docs/quality-bar.md.")
     for check, group, ok_text in (("N1", numbers, f"{checked} on-screen number(s) with a voiceover are all said"),
                                   ("N2", monotony, "no run of three scenes zooming at once or repeating a pill spot"),
@@ -252,6 +276,10 @@ def main() -> int:
             add(flagged, check, text)
         if not group:
             add("PASS", check, ok_text)
+    for _, text in readable:
+        add("FAIL", "W11", text)
+    if not readable:
+        add("PASS", "W11", f"no crop zooms the UI past {READ_UI_MAX:g}x its size")
     if args.json:
         Path(args.json).write_text(json.dumps(rows, indent=2) + "\n")
     failed = sum(1 for r in rows if r["status"] == "FAIL")

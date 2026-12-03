@@ -242,6 +242,31 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("plan-lint:", result.stderr)
 
 
+class ReadableTests(unittest.TestCase):
+    def readable(self, *sequence: dict) -> list:
+        return items(plan_lint.lint(demo(*sequence)), "W11")
+
+    def test_a_narrow_crop_fails_with_the_width_to_widen_to(self):
+        found = self.readable(scene("01", crop=[540, 150, 840, 430]))
+        self.assertEqual(len(found), 1)
+        self.assertIn("2.48x", found[0][1])
+        self.assertIn("at least 1300 px", found[0][1])
+
+    def test_a_tall_crop_counts_at_its_widened_width(self):
+        self.assertEqual(self.readable(scene("01", crop=[300, 0, 700, 680])), [])  # widened to 1326
+
+    def test_a_crop_of_1300_or_more_passes(self):
+        self.assertEqual(self.readable(scene("01", crop=[300, 120, 1300, 667]), scene("02")), [])
+
+    def test_the_cli_fails_on_w11_even_without_strict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "demo.json"
+            path.write_text(json.dumps(demo(scene("01", crop=[540, 150, 840, 430]))))
+            result = subprocess.run([sys.executable, "-I", str(SCRIPT), str(path)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("FAIL  W11", result.stdout)
+
+
 class ShippedPlanTests(unittest.TestCase):
     def test_every_shipped_demo_json_lints_without_crashing(self):
         plans = sorted([*REPO.glob("examples/*/demo.json"), *REPO.glob("templates/**/demo.json")])

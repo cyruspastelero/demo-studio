@@ -134,7 +134,7 @@ def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCu
     zooms = []
     for n, z in enumerate(item.get("zooms", [])):
         hold = float(z.get("dur", spec.ZOOM_HOLD_DEFAULT))
-        focus = source_to_rest(tuple(z["focus"]), shot)
+        focus = source_to_rest(shot.from_plan(z["focus"]), shot)
         at = cues.at(z["at"], shot.index, seconds, f"{where}.zooms[{n}].at")
         scale = float(z["scale"]) if "scale" in z else _needed_scale(shot, f"{where}.zooms[{n}]", warn)
         zooms.append(Zoom(offset + at, scale, focus, hold))
@@ -150,7 +150,7 @@ def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCu
                         "Use `zooms` with an earlier `at`, or widen `trim`")
         else:
             zooms.append(Zoom(offset + at, min(float(factor), spec.ZOOM_MAX),
-                              source_to_rest((cx, cy), shot), hold))
+                              source_to_rest(shot.from_plan((cx, cy)), shot), hold))
             warn.append(f"{where}.zoom: old [factor, x, y, start, seconds] form; converted to a {min(float(factor), spec.ZOOM_MAX)}x "
                         "whole-window zoom. Switch to `zooms: [{at, scale, focus, dur}]`")
     return zooms
@@ -241,10 +241,11 @@ def _highlights(sequence: list[dict], shots: tuple[Shot, ...], runs: tuple[Run, 
             automatic = 0
             for n, h in enumerate(sequence[shot.index].get("highlights", [])):
                 where = f"sequence[{shot.index}].highlights[{n}]"
-                x, y, w, hh = h["rect"]
-                if x < 0 or y < 0 or x + w > shot.source_size[0] or y + hh > shot.source_size[1]:
-                    raise PlanError(f"{where}.rect: {h['rect']} is outside the {shot.source_size[0]}x"
-                                    f"{shot.source_size[1]} take (source px)")
+                x, y, w, hh = shot.from_plan(h["rect"])
+                if x < 0 or y < 0 or x + w > shot.source_size[0] + 0.5 or y + hh > shot.source_size[1] + 0.5:
+                    raise PlanError(f"{where}.rect: {h['rect']} is outside the take (px of a {spec.PLAN_WIDTH:g} "
+                                    f"wide take, as scoutRects measures; this take is {shot.source_size[0]}x"
+                                    f"{shot.source_size[1]})")
                 at = cues.at(h["at"], shot.index, shot.frames / spec.FPS, f"{where}.at") if "at" in h else None
                 start, zoom = _highlight_start(at, base, landings, own, where, automatic)
                 automatic += "at" not in h

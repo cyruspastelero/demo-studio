@@ -44,7 +44,7 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    | --- | --- | --- |
    | `trim: [in, out]` | Cut the still head and tail to about 0.8 s and any wait | P4: keep 0.6 s of still UI after each result |
    | `speed` | 1.25 to 1.5 for typing and setup; never on the hero moment | |
-   | `crop: [x, y, w, h]` | Source px (the 1920x1080 take) around the UI that matters; widened to 1.95:1 | W2: body text cap >= 18 px, no empty panel over 15% of the window |
+   | `crop: [x, y, w, h]` | Px of a 1920x1080 take (also for a take encoded at 2880x1620: the build maps it) around the UI that matters; widened to 1.95:1 | W11: **at least 1300 wide**, or the video looks zoomed in; W2: no empty panel over 15% of the window |
    | `zooms: [{at, focus: [x, y], dur}]` | `at` = seconds into the scene when the zoom-in starts (on `zooms`, `callouts` and `highlights`, `at` may instead be `{"word": "invite", "nth": 1, "offset": -0.2}`: a word of this scene's `voiceover`, placed by an estimate, see `references/voiceover.md`), `focus` = source px of what it points at, `dur` = hold | Z5: hold 2.4 to 4.5; Z6: about one every 11 s, only on a point the narration makes |
    | `highlights: [{rect: [x, y, w, h]}]` | The scout rect of the element the narration names; leave `at` out and it shows 0.17 s after the next zoom **of that same scene** lands (zooms in other scenes never count), and stays until the zoom has eased back. The rect is fixed in source px, so the page must hold still under it the whole time it shows: check the scroll times in the take log | H7: at most 2 on screen; H8: still, non-empty UI under the box |
    | `callouts: [{at, dur, kind, text}]` | `statement` (at most 6 words) or `person` (`text` name, `role`, `avatar` image path) or `keys` (a shortcut keycap, one key per word: `"⌥ ⌘ ↑"`, about 1 s while the keys are pressed) | C8: 3 to 5 s, one at a time; Z7: never during a zoom |
@@ -61,8 +61,10 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    `zooms to 1.3x, not 1.8x`, the engine judged the zoom unnecessary: remove it from demo.json (or set
    `scale` only if you really mean to force it).
 
-   Times in a scene are seconds after `trim` and `speed`. Crop width rule of thumb: `w <= 1560 x
-   (cap height of body text in the take, px) / 18`. A first-scene pill at `at: 0.76` enters just
+   Times in a scene are seconds after `trim` and `speed`. Crop width: **1300 to 1920** (UI 1.6x to
+   1.08x its size). Never crop tighter to make small text bigger; a viewer must still see the page
+   the action happens on. If a detail is too small, that is what a zoom is for. Before building, run
+   `python3 -I "$P/scripts/plan-lint.py" .`: a `FAIL W11` names the scene and the width to widen to. A first-scene pill at `at: 0.76` enters just
    after the window lands. Old fields still build (`zoom` becomes one zoom of up to 1.8x, `caption` a pill)
    but print `WARN`; switch them.
 
@@ -123,6 +125,7 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `C4` pill text not in the product colour | Set `brand.accent` from the product and rebuild |
    | `H8` the UI under the box moves / the box frames an empty area | The take scrolls or reflows under the box (it samples the raw take at the box's start, middle and end). Re-time `at`/`dur` to a still moment or re-measure `rect`; if the page must scroll there, re-record that scene with the target still while it is shown |
    | `P2` shot over 8 s | Add a zoom or cut the scene with `trim` |
+   | `W11` zoomed in too far | Widen that scene's `crop` to the width the line names (>= 1300); for a zoom peak over 2.2x, lower its `scale` or leave `scale` out |
    | `W10` crop edge cuts through text | Move that edge of `crop` into a gap between lines or columns. The window widens a crop to its shape, so check the widened edges too |
    | `W9` scene opens straight on a tight crop | Start its first zoom later or lengthen `trim`, so the whole page shows first; `"wide": false` only for a part that continues the scene before it |
    | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'auto'` |

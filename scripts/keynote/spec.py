@@ -42,7 +42,11 @@ ENTRY_FROM_TOP = 1000                            # W6, top edge starts here
 EXIT_FRAMES = 4                                  # W8, fade before a title card
 # Transparent margin around the window in the window layer, so the shadow is not clipped.
 CANVAS_PAD_SIDE, CANVAS_PAD_TOP, CANVAS_PAD_BOTTOM = 150, 120, 220
-MIN_CAP_HEIGHT = 18                              # W2, app body text cap height at rest
+MIN_CAP_HEIGHT = 14                              # W2, app body text cap height at rest
+# demo.json positions (crop, zoom focus, highlight rect) are px of a 1920-wide take, the units
+# scoutRects measures in (lib.js SOURCE_SCALE). A take encoded larger (OUT_SIZE=2880x1620) is
+# mapped onto them by its width, so the same numbers frame the same UI at any encode size.
+PLAN_WIDTH = 1920
 
 # 2.3 Establishing shot (W9): a scene opens on the whole page as recorded, then eases into its crop.
 WIDE_HOLD = 1.2                                  # W9, seconds on the whole page once the window is at rest
@@ -62,8 +66,10 @@ ZOOM_CAMERA_MARGIN = 40                          # Z3 (camera): px of window edg
 ZOOM_BLUR = True                                 # Z8: motion blur while the window moves
 ZOOM_BLUR_MAX = 8.0                              # Z8: strongest gaussian sigma, px
 ZOOM_BLUR_PER_PX = 0.18                          # Z8: sigma per px a window corner moves in one frame
-ZOOM_MAX_UI = 2.6                                # Z9: UI at most this many times its CSS size at full zoom
+ZOOM_MAX_UI = 2.2                                # Z9: UI at most this many times its CSS size at full zoom
 ZOOM_MIN_GAIN = 1.2                              # Z9: a zoom that would add less than this is dropped
+READ_UI_MAX = 1.6                                # W11: UI at most this many times its CSS size at rest
+READ_UI_MIN = 1.0                                # W11: below its CSS size, app text gets hard to read
 CSS_WIDTH = 1440                                 # Z9: the recorded viewport width in CSS px (lib.js W)
 ZOOM_HOLD_DEFAULT = 3.0                          # Z5
 ZOOM_HOLD_RANGE = (2.4, 4.5)                     # Z5 / checklist

@@ -77,6 +77,15 @@ class Shot:
     continues: bool = False        # W9: `"wide": false` right after another scene in the same window
 
     @property
+    def plan_scale(self) -> float:
+        """Take px per demo.json px (those are px of a 1920-wide take, spec.PLAN_WIDTH)."""
+        return self.source_size[0] / spec.PLAN_WIDTH
+
+    def from_plan(self, values) -> tuple[float, ...]:
+        """demo.json px (a point or a rect) -> px of this shot's take."""
+        return tuple(float(v) * self.plan_scale for v in values)
+
+    @property
     def scale(self) -> float:
         """Window px per source px at rest, once the shot is on its crop."""
         return spec.WINDOW_REST.w / self.crop.w
@@ -231,17 +240,26 @@ def _shot_from(item: dict, index: int, start: int, raw_dir: Path,
     speed = float(item.get("speed", 1))
     frames = frames_for((trim_out - trim_in) / speed)
     if "crop" in item:
-        x, y, w, h = item["crop"]
+        k = size[0] / spec.PLAN_WIDTH  # demo.json px -> take px (a 2880 wide take: 1.5)
+        x, y, w, h = (float(v) * k for v in item["crop"])
         if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > size[0] + 0.5 or y + h > size[1] + 0.5:
-            raise PlanError(f"{where}.crop: {item['crop']} must sit inside the {size[0]}x{size[1]} take "
-                            "([x, y, w, h] in source px)")
+            raise PlanError(f"{where}.crop: {item['crop']} must sit inside the take ([x, y, w, h] in px of a "
+                            f"{spec.PLAN_WIDTH:g}x{size[1] / k:g} take, as scoutRects measures; this take is "
+                            f"{size[0]}x{size[1]} and is mapped onto those units)")
         crop = fit_crop(Rect(x, y, w, h), size)
         if abs(crop.w - w) / w > 0.02 or abs(crop.h - h) / h > 0.02:
-            warn.append(f"{where}.crop: widened to {list(crop)} to match the window's 1.95:1 shape")
+            warn.append(f"{where}.crop: widened to {[round(v / k, 1) for v in crop]} to match the window's 1.95:1 shape")
     else:
         crop = fit_crop(Rect(0, 0, size[0], size[0] / spec.WINDOW_ASPECT), size)
         warn.append(f"{where}: no `crop`, so the window shows the full width; app text may read under "
                     f"{spec.MIN_CAP_HEIGHT} px. Add crop: [x, y, w, h] around the UI that matters (W2)")
+    ui = spec.WINDOW_REST.w / crop.w * size[0] / spec.CSS_WIDTH
+    if ui > spec.READ_UI_MAX + 0.005:
+        shown = crop.w * spec.CSS_WIDTH / size[0]
+        need = spec.WINDOW_REST.w * spec.PLAN_WIDTH / spec.CSS_WIDTH / spec.READ_UI_MAX
+        warn.append(f"{where}.crop: too zoomed in: the window shows only {shown:.0f} of the page's "
+                    f"{spec.CSS_WIDTH} CSS px, so the UI sits at {ui:.2f}x its size at rest (bar: at most "
+                    f"{spec.READ_UI_MAX:g}x). Widen the crop to at least {need:.0f} px wide (W11)")
     seconds = frames / spec.FPS
     if seconds > spec.SHOT_MAX and not item.get("zooms") and not item.get("zoom"):
         warn.append(f"{where}: {seconds:.1f}s in one uninterrupted shot (bar P2: {spec.SHOT_MAX:g} s at most); split it "

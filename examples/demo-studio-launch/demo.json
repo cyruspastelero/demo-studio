@@ -155,10 +155,10 @@
       ],
       "speed": 1,
       "crop": [
-        250,
-        545,
-        705,
-        362
+        0,
+        392,
+        1300,
+        667
       ],
       "voiceover": "It plans, records your real app in Chrome, cuts, and narrates."
     },
@@ -173,10 +173,10 @@
       ],
       "speed": 1,
       "crop": [
-        960,
-        545,
-        705,
-        362
+        620,
+        392,
+        1300,
+        667
       ]
     },
     {
@@ -260,10 +260,10 @@
       ],
       "speed": 1,
       "crop": [
-        700,
-        70,
-        980,
-        503
+        540,
+        0,
+        1300,
+        667
       ],
       "zooms": [
         {
@@ -297,10 +297,10 @@
       ],
       "speed": 1,
       "crop": [
-        440,
-        44,
-        1220,
-        626
+        400,
+        24,
+        1300,
+        667
       ],
       "callouts": [
         {
@@ -359,10 +359,10 @@
       ],
       "speed": 1,
       "crop": [
-        149,
-        400,
-        1205,
-        618
+        102,
+        376,
+        1300,
+        667
       ],
       "voiceover": "It's open source, and a starting point. Bring your own look, your own voice, your own app."
     },
@@ -377,10 +377,10 @@
       ],
       "speed": 1,
       "crop": [
-        653,
-        392,
-        1134,
-        581
+        570,
+        349,
+        1300,
+        667
       ],
       "zooms": [
         {

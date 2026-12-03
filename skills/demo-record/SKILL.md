@@ -167,7 +167,8 @@ and list them under `windows` in `<demo>/demo.json`. Record with `rec.mjs` (Step
    ```
    `scoutRects` returns, per name, `rect: [x, y, w, h]` and `focus: [x, y]` in **source px of the
    1080p take** (CSS px x 4/3, because the 1440 px wide page at DPR 2 is encoded 1920 wide) and `t`,
-   the seconds since `record()` started. Target the element's **text** (`getByText`, a label), not
+   the seconds since `record()` started. Keep these units in demo.json even when the take is encoded
+   at `OUT_SIZE=2880x1620`: the build maps them onto the bigger take, so do not multiply them. Target the element's **text** (`getByText`, a label), not
    its padded container: the cut pads the box by 15 and 9 px itself.
    **Open on the whole page** (quality bar W9): each scene that lands on a new page holds it still,
    with the pointer off the content, for about 3 s before the first action, so the cut can show the

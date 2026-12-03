@@ -56,7 +56,7 @@ make your own bed and voice as below.
 ## Choices worth copying
 
 - **A hook before the story.** The first 3 s show finished output, not a logo.
-- **One take, several shots.** Scenes 02, 03 and 11 are each cut into two tight crops of one take,
+- **One take, several shots.** Scenes 02, 03 and 11 are each cut into two crops of one take (each at least 1300 px wide, W11),
   so the stages move fast without needing a zoom for each.
 - **Claims cut to the footage.** The editor shown is the server-less replay, so the narration
   doesn't claim it runs on 127.0.0.1.

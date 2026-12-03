@@ -608,7 +608,8 @@ def crop_sources(plan: dict, plan_dir: Path, demo_dir: Path) -> tuple[list[dict]
         raw = demo_dir / "recordings" / "raw"
         take = confine_take(raw / f"{item['stem']}-t{item.get('take', 1)}.mp4", raw, f"scene {s['scene']}")
         size = lib.probe_size(take)
-        crop = Rect(*item["crop"]) if "crop" in item else Rect(0, 0, size[0], size[0] * h / w)
+        k = size[0] / spec.PLAN_WIDTH  # demo.json px are px of a 1920 wide take
+        crop = Rect(*(v * k for v in item["crop"])) if "crop" in item else Rect(0, 0, size[0], size[0] * h / w)
         out.append({**s, "take": take, "take_size": size, "crop": crop_edges.window_crop(crop, size, w / h),
                     "trim_in": float((item.get("trim") or [0])[0] or 0), "speed": float(item.get("speed", 1))})
     return out, "demo.json (the plan predates crops in plan.json)"
@@ -705,6 +706,45 @@ def check_background(r: Report, cut: Path, plan: dict) -> None:
             "for encode)")
 
 
+def check_readability(r: Report, plan: dict, plan_dir: Path, demo_dir: Path) -> None:
+    """W11: every scene shows enough of the page to read it, without being zoomed in too far. The UI's
+    size in the window, as a multiple of its CSS size, is (window px / crop px) x (take px / CSS px):
+    a take is CSS_WIDTH CSS px wide whatever size it was encoded at. Checked at rest and at each zoom's
+    peak. Text size itself (W2) stays a LOOK: open the rest frames."""
+    try:
+        shots, source = crop_sources(plan, plan_dir, demo_dir)
+    except (lib.UnsafePath, PlanError) as error:
+        r.check(False, "W11", f"readability not checked: {error}")
+        return
+    if not shots:
+        r.add("LOOK", "W11", "plan.json has no crops and no demo.json sits beside it; rebuild, then check by eye "
+              "that each scene shows enough of the page and is not zoomed in too far")
+        return
+    window_w = plan_look(plan)["window"]["rect"][2]
+    lo, hi, peak_max = spec.READ_UI_MIN, spec.READ_UI_MAX, spec.ZOOM_MAX_UI
+    need = window_w * spec.PLAN_WIDTH / spec.CSS_WIDTH / hi
+    zooms = [z for run in plan["runs"] for z in run["zooms"] if z["scale"] > 1]
+    for shot in shots:
+        take_w = shot["take_size"][0]
+        ui = window_w / shot["crop"].w * take_w / spec.CSS_WIDTH
+        shown = shot["crop"].w * spec.CSS_WIDTH / take_w
+        name = f"scene {shot['scene']}"
+        if ui > hi + 0.005:
+            r.check(False, "W11", f"{name} is zoomed in too far: the window shows {shown:.0f} of the page's "
+                    f"{spec.CSS_WIDTH} CSS px, so the UI is {ui:.2f}x its size at rest (bar: {lo:g} to {hi:g}x). "
+                    f"Widen its crop to at least {need:.0f} px wide (demo.json px)")
+        elif ui < lo - 0.005:
+            r.check(False, "W11", f"{name} is too small to read: the UI is {ui:.2f}x its size at rest (bar: "
+                    f"{lo:g} to {hi:g}x). Tighten its crop")
+        else:
+            r.check(True, "W11", f"{name}: the UI is {ui:.2f}x its size at rest, {shown:.0f} of "
+                    f"{spec.CSS_WIDTH} CSS px shown (bar: {lo:g} to {hi:g}x; crops from {source})")
+        for z in (z for z in zooms if shot["start"] - 0.01 <= z["start"] < shot["end"]):
+            peak = ui * z["scale"]
+            r.check(peak <= peak_max + 0.01, "W11", f"{name}: the zoom at {z['start']:.2f}s takes the UI to "
+                    f"{peak:.2f}x its size (bar: at most {peak_max:g}x). Lower its `scale` or leave it out")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="check-cut.py", description=__doc__.split("\n\n")[0])
     parser.add_argument("cut")
@@ -737,6 +777,7 @@ def main() -> int:
     check_overlays(r, cut, plan, save)
     check_highlight_motion(r, plan, plan_path.parent, demo_folder(plan_path))
     check_crop_edges(r, plan, plan_path.parent, demo_folder(plan_path))
+    check_readability(r, plan, plan_path.parent, demo_folder(plan_path))
     check_ending(r, cut, plan, save)
     own = [f for f in (plan.get("brand", {}).get(k) for k in ("font", "title_font")) if f and f.startswith("fonts/")]
     if own:  # the product's own font file; build-keynote.py already refused a system fallback
@@ -744,7 +785,7 @@ def main() -> int:
     else:
         r.check(bool(plan.get("fonts")) and all("Inter" in f or "Geist" in f for f in plan.get("fonts", [])), "T1",
                 f"painted fonts {plan.get('fonts')} (bar: bundled Inter, or Geist when brand.font is geist)")
-    r.add("LOOK", "W2", "app body text cap height >= 18 px and no empty panel over 15% of the window: open the "
+    r.add("LOOK", "W2", "no empty panel over 15% of the window and the text reads easily: open the "
           "10-run*-rest frames")
     r.add("LOOK", "K1-K2", "cursor is the pointing hand (default) or the arrow (developer tools), present and never "
           "a dot or a recorder-style click circle: open the rest and zoom frames")

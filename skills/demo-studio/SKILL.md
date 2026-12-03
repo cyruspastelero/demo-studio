@@ -238,6 +238,13 @@ reports 0 FAIL and you have read every frame it saved (skill `demo-edit` Step 2b
 the take was recorded with another cursor), name the item, the measured value and the bar in the
 final report, and offer the fix (usually a re-shoot). The bar is `$P/docs/quality-bar.md`.
 
+**Readable, not zoomed in (W11).** The commonest way a cut fails a viewer is a crop so tight the
+video looks zoomed in: a few huge words, no sense of the page. `plan-lint.py` (before recording and
+again before the build) and `check-cut.py` both FAIL a scene whose UI sits above 1.6x its size at
+rest (a crop narrower than 1300 px of the 1920 take) or above 2.2x at a zoom's peak. Fix it by
+widening the crop, never by forcing a `scale`. Then open the `10-run*-rest` frames and confirm by
+eye that the app text reads easily and the page around the action is visible.
+
 ### The cold read (after the checkers pass, before the user sees the result)
 
 The checkers measure looks. A reviewer who did not build the cut now checks it for facts: follow
@@ -286,7 +293,8 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1560x800 window cropped to the UI, rise-in, Inter titles with one accent word |
 | Look template | The one the user named, else `templates.py suggest` picks from BRIEF.md's "Look traits" (`house` when no tag matches); the user is told which and why, never asked |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
-| Zoom | camera push to 1.8x, 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
+| Framing | crop >= 1300 px of the 1920 take: the UI at 1.0 to 1.6x its size at rest, so the video never looks zoomed in (W11) |
+| Zoom | camera push to 1.8x (cut down so the UI peaks at 2.2x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
 | Callouts | pills under the window, 3 to 5 s: person (name, role) or a statement of 6 words at most |
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
 | Voiceover | spoken English, about 2.5 words per second, URLs and amounts spelled out |
