@@ -10,7 +10,7 @@ The three scenes run in one pass on one open tab, so the list on screen carries 
 
 ## Edit plan (to docs/quality-bar.md)
 
-All three scenes share one window run, cropped to the list (`[540, 150, 840, 430]` source px).
+All three scenes share one window run, cropped to the app with some page around it (`[300, 130, 1320, 677]` px of the 1080p take, UI at 1.6x its size).
 
 | # | Callout pill | Zoom target (when, what) | Highlight | Music |
 | --- | --- | --- | --- | --- |

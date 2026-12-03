@@ -42,7 +42,7 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 | # | Property | Bar |
 |---|---|---|
 | W1 | Rest rectangle | x 180 to 1740, y 100 to 900: **1560x800** (1.95:1), centred horizontally. This leaves a 180 px band below it for callouts. |
-| W2 | Crop | The window shows a **crop** of the recorded UI, not the whole viewport. At rest, UI content is about 1.15x its recorded CSS size. App body text has a cap height of **≥ 18 px** at rest (reference: 20 px) and about 23 px when zoomed. Empty sidebars and blank margins are cropped away. |
+| W2 | Crop | The window shows a **crop** of the recorded UI, not the whole viewport. At rest, UI content is about 1.15x its recorded CSS size (W11 caps it at 1.6x). App body text has a cap height of **≥ 14 px** at rest (reference: 20 px). Empty sidebars and blank margins are cropped away. Never crop tighter to reach the text size: an app with small text gets a wider crop and, where the narration points at something small, a zoom. |
 | W3 | Corner radius | 22 px at rest. It scales with the window (about 40 px at 1.8x). |
 | W4 | Fill | `#FFFFFF` for light UI, `#1B1D21` for a dark UI section, with the same geometry |
 | W5 | Shadow | `0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)`. Measured against the bare background: −31 levels 6 px below the bottom edge, −13 at 54 px, −5 at 100 px; −18 just right of the side edge, −4 at 60 px. |
@@ -50,6 +50,7 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 | W7 | Continuity | Inside a sequence, clips **hard-cut inside a stationary window**. The frame never jumps or re-enters. A light-to-dark UI switch is a 3-frame cut with the same geometry. |
 | W8 | Exit to a title card | The window fades out in 4 frames (about 0.13 s), then the title's first word starts. There is no dip through an empty background between two window shots. |
 | W9 | Wide first | A scene with a tight crop (under 85% of the take's width) **opens on the whole page as recorded**, held about **1.2 s** once the window is at rest, so the viewer sees where they are. Then the content eases into the crop over 1.1 s (ease-in-out sine, like Z4) inside the stationary window, and stays there or cuts. A part that continues the scene right before it in the same window may open on its crop (`"wide": false`). A scene never opens straight on a tight crop. |
+| W11 | Not zoomed in too far | Each scene shows enough of the page to read it in context: at rest the UI is **1.0 to 1.6x** its CSS size, so a crop in demo.json px (a 1920 wide take) is at least **1300 px** wide; at a zoom's peak the UI is at most **2.2x**. demo.json positions (crop, focus, rect) are always px of a 1920 wide take, whatever size the take was encoded at (a 2880 wide take is mapped onto them). `plan-lint.py` and `check-cut.py` fail a scene past the bar, and the build warns. |
 | W10 | Crop edges | No edge of a crop (as widened to the window's shape) runs through a line of text, at any moment the scene shows that crop. An edge that is also the take's own edge does not count. `check-cut.py` reads each scene's raw take and warns with the scene, edge and time. |
 
 ### 2.4 Framing changes (zoom)
@@ -69,7 +70,7 @@ stays inside the frame, is `zoom.style: "window"`; Z2 and Z3 give its numbers in
 | Z6 | Frequency | About one zoom every 11 s. Zoom only to land a point that narration is making. |
 | Z7 | Callout interaction | The zoomed window covers the callout band, so a callout ends before a zoom and does not return until the zoom-out has finished. |
 | Z8 | Motion blur | While the window zooms or pushes into a crop, each frame gets a gaussian blur in proportion to how far the window's corners move that frame (sigma 0.18 per px, up to 8). Frames at rest and at full zoom stay sharp. `zoom.blur: false` turns it off. |
-| Z9 | Only when it helps | A zoom must make the target easier to read. Zoom onto small targets on wide pages (dashboards, tables); never onto a tight crop or a small app that already fills the window. The build caps a zoom so the UI is at most **2.6x** its CSS size at the peak, and drops it (the window holds still) when that leaves less than **1.2x** of zoom. An explicit `scale` is kept. |
+| Z9 | Only when it helps | A zoom must make the target easier to read. Zoom onto small targets on wide pages (dashboards, tables); never onto a tight crop or a small app that already fills the window. The build caps a zoom so the UI is at most **2.2x** its CSS size at the peak, and drops it (the window holds still) when that leaves less than **1.2x** of zoom. An explicit `scale` is kept. |
 
 ### 2.5 Highlight annotations (red outline on a UI element)
 
@@ -233,13 +234,14 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 **Every window shot**
 - [ ] The rest window is 1560x800 ±4 px at x 180, y 100 (find the window bbox: pixels ≥ 252 on > 35% of a row/column).
 - [ ] Corner radius 20 to 24 px; a soft shadow darkens the background by ≥ 20 levels just under the bottom edge.
-- [ ] App body text cap height ≥ 18 px at rest.
+- [ ] App body text cap height ≥ 14 px at rest, reached without breaking W11.
 - [ ] No empty sidebar or blank panel takes more than 15% of the window.
 - [ ] Entry: window top edge goes from ≥ 860 to 100 within 0.7 s ±0.1, mostly in the first half (ease-out).
 - [ ] No frame between two window shots shows only the background (except a title card).
 - [ ] No uninterrupted window shot is longer than 8 s.
 - [ ] Every tightly cropped scene shows the whole page first and then pushes in, unless it continues the scene before it (`check-cut.py` W9, `plan-lint.py` W9).
 - [ ] No crop edge cuts through a line of text (`check-cut.py` W10).
+- [ ] No scene is zoomed in too far: UI 1.0 to 1.6x its size at rest, at most 2.2x at a zoom's peak (`plan-lint.py` and `check-cut.py` W11).
 
 **Every zoom**
 - [ ] The whole window scales with the camera; content does not zoom inside a fixed frame.

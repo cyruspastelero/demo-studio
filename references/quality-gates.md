@@ -79,7 +79,8 @@ The numbers it holds a cut to (same as the bar):
 | Loudness | -14 LUFS +-1, true peak <= -1 dBTP, LRA <= 15 LU; bed between lines -24 to -32 LUFS momentary; narration >= 50% of the runtime; silent last 3 s |
 | Opening | frame 0 already shows the title blurring in; words reveal one by one; one accent word; 132 px hero (96 px cap); first UI by 6 s |
 | Window | rest 1560x800 at (180, 100) +-4, radius 20 to 24, shadow >= 20 levels; rises from y >= 860 to 100 in 0.7 s; window present on both sides of every cut; no shot over 8 s |
-| Zoom | the whole window to 1794 +-10 wide, >= 40 px clear, 1.0 to 1.2 s symmetric moves, hold 2.4 to 4.5 s |
+| Zoom | camera push (house 1.8x, cut down so the UI peaks at 2.2x its size, Z9), 0.8 s moves, hold 2.4 to 4.5 s; window looks: the whole window to 1794 +-10 wide, >= 40 px clear |
+| Readable, not over-zoomed (W11) | UI 1.0 to 1.6x its CSS size at rest (crop >= 1300 demo.json px wide), at most 2.2x at a zoom's peak |
 | Highlights, pills | 3 px box in the brand accent, 0.1 to 0.3 s after a zoom lands; pill centred at y 962 +-3, 68 +-2 tall, 3 to 5 s, never over a zoom, statements <= 6 words |
 | Ending | brand sweep, then a logo lockup held >= 3 s, last frame the logo |
 | Type | the painted font is the bundled Inter (or Geist) |

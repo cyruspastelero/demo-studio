@@ -108,13 +108,13 @@ window at rest. Check each scene with these questions; a zoom needs a yes to the
 
 Typical answers: a wide dashboard or a long table, zoom onto the figure. A small to-do app, a login
 form, a single card, a chat bubble that fills the window: no zoom. The build enforces the same rule:
-a zoom without a `scale` is cut down so the UI never exceeds 2.6x its CSS size, and dropped (the window
+a zoom without a `scale` is cut down so the UI never exceeds 2.2x its CSS size, and dropped (the window
 holds still, with a `Z9` warning) when the crop already shows the UI that large.
 A scene that keeps a zoom needs a sharp source: note `OUT_SIZE=2880x1620` for its take in the plan.
 
 | Column | Rule (quality bar id) | Example |
 | --- | --- | --- |
-| Window region (becomes `crop`) | The part of the UI the scene is about; no empty sidebars; body text must end up >= 18 px cap height (W2) | "Assistant panel and its reply" |
+| Window region (becomes `crop`) | The part of the UI the scene is about, with enough page around it to read in context; no empty sidebars. Never narrower than 1300 px of the 1920 take, or the video looks zoomed in (W11) | "Assistant panel and its reply" |
 | Callout pill | 3 to 5 s, one at a time, never during a zoom (C8, Z7). `person` for "who": name + role + photo. `statement` for the point: at most 6 words, sentence case (C4) | person: Riley Chen, growth lead |
 | Zoom target | First ask **is a zoom needed?** (Z9, see below). If yes: when (the moment the voiceover makes the point) and what. About one per 11 s of footage, held 2.4 to 4.5 s (Z5, Z6). If no, write `none` and why | "As the reply lands: the 471 figure" / "none: the form already fills the window" |
 | Highlight | The one element the narration names, as a selector the record step can measure (`getByRole`, `data-testid`, text). At most 2 on screen (H7) | `[data-testid=answer-figure]` |

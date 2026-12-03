@@ -368,13 +368,50 @@ class CheckCutCropEdges(unittest.TestCase):
                         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p", str(take)],
                        check=True)
         (self.demo / "demo.json").write_text(json.dumps({
-            "title": "Acme", "sequence": [{"scene": "01", "stem": "01-home", "crop": [20, 60, 283, 145.13],
+            "title": "Acme", "sequence": [{"scene": "01", "stem": "01-home", "crop": [60, 180, 849, 435.39],
                                            "trim": [0.2, 2.5]}]}))
         plan = {"shots": [{"scene": "01", "start": 0.0, "end": 2.3, "tight": False, "opens": "crop",
                            "continues": False}], "look": LOOKS["house"]}
         rows = self.rows(plan, crop_edges.grab_gray)
         self.assertEqual([(r["status"], r["item"]) for r in rows], [("WARN", "W10")])
         self.assertIn("right edge", rows[0]["text"])
+
+
+
+class CheckCutReadability(unittest.TestCase):
+    """W11: a scene zoomed in too far, at rest or at a zoom's peak, FAILs; the take's encode size does
+    not change the verdict."""
+    def rows(self, crop, take_size=(1920, 1080), zooms=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            demo = Path(tmp) / "acme"
+            (demo / "recordings" / "raw").mkdir(parents=True)
+            (demo / "recordings" / "exports").mkdir()
+            (demo / "recordings" / "raw" / "01-home-t1.mp4").write_bytes(b"not read")
+            shot = {"scene": "01", "start": 2.0, "end": 9.0, "tight": True, "opens": "crop", "continues": False,
+                    "take": "../raw/01-home-t1.mp4", "take_size": list(take_size), "crop": crop, "trim_in": 0,
+                    "speed": 1}
+            plan = {"shots": [shot], "look": LOOKS["house"], "runs": [{"zooms": list(zooms)}]}
+            report = check_cut.Report()
+            check_cut.check_readability(report, plan, demo / "recordings" / "exports", demo)
+            return [(r["status"], r["item"], r["text"]) for r in report.rows]
+
+    def test_a_tight_crop_fails_as_zoomed_in(self):
+        rows = self.rows([540, 150, 840, 430.77])
+        self.assertEqual([r[:2] for r in rows], [("FAIL", "W11")])
+        self.assertIn("zoomed in too far", rows[0][2])
+        self.assertIn("2.48x", rows[0][2])
+
+    def test_a_wide_enough_crop_passes_at_any_encode_size(self):
+        self.assertEqual([r[:2] for r in self.rows([300, 120, 1320, 677])], [("PASS", "W11")])
+        self.assertEqual([r[:2] for r in self.rows([450, 180, 1980, 1015.5], (2880, 1620))], [("PASS", "W11")])
+
+    def test_a_zoom_peak_past_2_2x_fails(self):
+        zooms = [{"start": 4.0, "scale": 1.8}]
+        rows = self.rows([300, 120, 1320, 677], zooms=zooms)
+        self.assertEqual([r[:2] for r in rows], [("PASS", "W11"), ("FAIL", "W11")])
+        self.assertIn("2.84x", rows[1][2])
+        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.39}])
+        self.assertEqual([r[0] for r in rows], ["PASS", "PASS"])
 
 
 if __name__ == "__main__":

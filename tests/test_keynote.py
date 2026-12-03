@@ -18,7 +18,8 @@ from keynote import look as looks, spec  # noqa: E402
 from keynote.brand import background_fields, load_brand  # noqa: E402
 from keynote.compose import piecewise  # noqa: E402
 from keynote.easing import EASE_IN_OUT_CUBIC, EASE_IN_OUT_SINE, EASE_OUT_CUBIC, cubic_bezier  # noqa: E402
-from keynote.model import Callout, Card, PlanError, Run, Zoom, accent_index, card_kind, fit_crop  # noqa: E402
+from keynote.model import (Callout, Card, PlanError, Run, Zoom, accent_index, card_kind, fit_crop,  # noqa: E402
+                           rest_ui_scale)
 from keynote.overlay import box_geometry, pill_state, title_card_state  # noqa: E402
 from keynote.spec import Rect  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
@@ -415,6 +416,37 @@ class Plans(unittest.TestCase):
         self.assertEqual(plan.cards[-1].kind, "end")
         self.assertEqual(plan.outro_frames, 150)
         self.assertEqual(plan.total_frames, 450 + round(7.9 * FPS) + 150)
+
+    def test_demo_json_positions_are_1080p_px_even_on_a_2880_take(self):
+        """Scout rects are px of a 1920 wide take; a take encoded at 2880x1620 must frame the same UI,
+        not a 1.5x tighter, up-and-left shifted part of it (the over-zoom bug)."""
+        sequence = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
+        small = self.plan(sequence)
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg, raw = make_demo(Path(tmp), sequence)
+            big = build_plan(cfg, raw, lambda path: (12.0, (2880, 1620)))
+        for a, b in zip(small.shots, big.shots):
+            for u, v in zip(b.crop, a.crop):
+                self.assertAlmostEqual(u, v * 1.5, delta=0.02)
+            self.assertAlmostEqual(rest_ui_scale(a), rest_ui_scale(b), places=4)
+        self.assertEqual(big.highlights[0].rect, Rect(*(v * 1.5 for v in small.highlights[0].rect)))
+        for a, b in zip(big.runs[0].zooms, small.runs[0].zooms):
+            self.assertAlmostEqual(a.focus[0], b.focus[0], delta=0.05)
+            self.assertAlmostEqual(a.focus[1], b.focus[1], delta=0.05)
+
+    def test_a_crop_that_zooms_the_ui_past_1_6x_warns(self):
+        plan = self.plan(self.SEQUENCE)  # 900 px wide: the UI at 2.31x its size
+        found = [w for w in plan.warnings if "too zoomed in" in w]
+        self.assertEqual(len(found), 2, plan.warnings)
+        self.assertIn("at least 1300 px wide (W11)", found[0])
+        wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
+        self.assertFalse([w for w in self.plan(wide).warnings if "too zoomed in" in w])
+
+    def test_an_automatic_zoom_never_takes_the_ui_past_2_2x(self):
+        wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
+        plan = self.plan(wide)
+        shot = plan.shots[1]
+        self.assertLessEqual(rest_ui_scale(shot) * plan.runs[0].zooms[0].scale, spec.ZOOM_MAX_UI + 0.01)
 
     def test_highlight_without_at_follows_its_zoom_by_0_17_s(self):
         plan = self.plan(self.SEQUENCE)
