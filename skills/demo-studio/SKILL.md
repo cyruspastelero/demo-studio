@@ -294,7 +294,20 @@ The checkers measure looks. A reviewer who did not build the cut now checks it f
 
 1. Open the main video for the user: `open <demo>/recordings/exports/*-keynote-cut-narrated.mp4`
    (if there is no narrated cut, the `*-keynote-cut.mp4`).
-2. Post:
+2. Open the studio on this demo, so the user sees it is ready and can watch it, trim a shot, move a
+   caption or render again without asking you (run it with `run_in_background: true`):
+
+   ```bash
+   npm --prefix "$P" run studio "<absolute path of the demo folder>"
+   ```
+
+   Expected: `demo-studio: editor running at http://127.0.0.1:<port>/#edit for <demo folder>`, and
+   the browser opens on the demo's timeline. If 4317 is taken it uses the next free port, so read
+   the port from that line. With a missing module, run `npm install --prefix "$P"` first. It only
+   reads and saves this demo's files; stop it when the session ends.
+3. Post:
+   - the studio link from step 2 (`http://127.0.0.1:<port>/#edit`), saying it is open on the demo
+     so they can watch it, change it there or ask you for changes
    - the path of every video made, review reel first
    - the scene table with one line per scene
    - the look line (`Look: <name> (<id>), ...`) and, for an ad, the `Ad style: ...` line

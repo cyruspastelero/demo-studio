@@ -11,8 +11,8 @@ import { EditableLine } from './editable-line';
 import { TextLayer } from './text-layer';
 
 const FULL = { W: 1920, H: 1080 };
-// build-keynote.py: footage window at 160,44 sized 1600x900 on a light background.
-const KEYNOTE = { x: 160, y: 44, w: 1600, h: 900, bg: '#F3F3F6', radius: 22 };
+// The house look's rest window and flat background (scripts/keynote/spec.py WINDOW_REST, WINDOW_RADIUS, BG_BASE).
+const KEYNOTE = { x: 40, y: 28, w: 1840, h: 1024, bg: '#ECEDEF', radius: 14 };
 const BLUR_SCALE = 4;
 
 interface Frame {

@@ -234,6 +234,9 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    over 4 s so the last 3 s are silent. It prints `loudness: I -14.0 LUFS, true peak -2.1 dBTP`.
 
 7. Listen: `open recordings/exports/<slug>-keynote-cut-narrated.mp4`.
+8. Open the studio on the demo (Step 6's command, with the demo folder's absolute path) so the user
+   sees the video is ready and can watch it, change it or render again there. Give them the
+   `http://127.0.0.1:<port>/#edit` link it prints.
 
 ## Step 4: promo and how-to (handoff.json, for an editor)
 
