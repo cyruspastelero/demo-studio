@@ -18,11 +18,13 @@ function serve(demo) {
   child.stdout.on('data', (chunk) => { out += chunk; });
   child.stderr.on('data', (chunk) => { out += chunk; });
   const url = new Promise((ok, fail) => {
-    const timer = setTimeout(() => fail(new Error(`no OUTPUT url from --serve:\n${out}`)), 15000);
+    // A cold CI runner can take well over 15 s to start Python the first time; 60 s still catches a hang.
+    const timer = setTimeout(() => fail(new Error(`no OUTPUT url from --serve in 60 s:\n${out}`)), 60000);
     child.stdout.on('data', () => {
       const found = out.match(/OUTPUT (http:\/\/127\.0\.0\.1:\d+\/)/);
       if (found) { clearTimeout(timer); ok(found[1]); }
     });
+    child.on('exit', (code) => { clearTimeout(timer); fail(new Error(`--serve exited (${code}) before printing its url:\n${out}`)); });
   });
   const exited = new Promise((ok) => child.on('exit', (code) => ok(code)));
   return { child, url, exited, output: () => out };
