@@ -86,6 +86,9 @@ async function record(p, take) {
     await chain; await cdp.detach().catch(() => {});
     const summary = await (await rxPost('/stop')).json();
     if (dropped) throw new Error(`take ${take}: ${dropped} frame${dropped === 1 ? ' was' : 's were'} dropped, first: ${firstDrop}; re-record it`);
+    // A headless Chrome started without --force-device-scale-factor=2 reports devicePixelRatio 2 but
+    // sends 1x frames, and the cut's zooms come out blurry.
+    if (summary.size && summary.size[0] < W * 2) throw new Error(`take ${take}: frames are ${summary.size.join('x')}, not ${W * 2}x${H * 2}; a headless browser needs --force-device-scale-factor=2 (open-window.sh --headless sets it). Restart it and re-record`);
     return summary;
   };
 }

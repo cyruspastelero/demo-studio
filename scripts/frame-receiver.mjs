@@ -161,9 +161,22 @@ function blurBox(body) {
   return { x, y, w, h, t, ...(finite(until) ? { until } : {}) };
 }
 
+// Pixel size of a JPEG, read from its start-of-frame header; null when there is none.
+function jpegSize(jpeg) {
+  let at = 2;
+  while (at + 9 <= jpeg.length && jpeg[at] === 0xff) {
+    const marker = jpeg[at + 1];
+    const isFrameHeader = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    if (isFrameHeader) return [jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)];
+    at += 2 + jpeg.readUInt16BE(at + 2);
+  }
+  return null;
+}
+
 let dir = null;
 let stamps = [];
 let lastTs = 0;
+let frameSize = null; // [width, height] of the take's first frame
 
 async function handle(req, res, url) {
   if (url.pathname === "/start") {
@@ -182,6 +195,7 @@ async function handle(req, res, url) {
     dir = takeDir;
     stamps = [];
     lastTs = 0;
+    frameSize = null;
   } else if (url.pathname === "/frame") {
     const body = await readBody(req, MAX_FRAME_BODY);
     if (!dir) throw new HttpError(409, "no active take");
@@ -192,6 +206,7 @@ async function handle(req, res, url) {
     const jpeg = Buffer.from(b64, "base64");
     if (jpeg.length < 3 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8) throw new HttpError(400, "frame is not a JPEG");
     lastTs = ts;
+    if (!stamps.length) frameSize = jpegSize(jpeg);
     writeNoFollow(join(realDir(dir), `f${String(stamps.length).padStart(5, "0")}.jpg`), jpeg);
     stamps.push(ts);
   } else if (url.pathname === "/blur") {
@@ -209,7 +224,7 @@ async function handle(req, res, url) {
     writeNoFollow(join(realDir(dir), "ts.txt"), stamps.join("\n") + "\n");
     // screencast only emits on change; the encoder holds the last frame until this time
     writeNoFollow(join(dir, "end.txt"), String(Date.now() / 1000));
-    res.end(JSON.stringify({ frames: stamps.length, dir }));
+    res.end(JSON.stringify({ frames: stamps.length, dir, ...(frameSize ? { size: frameSize } : {}) }));
     dir = null;
     return;
   } else {

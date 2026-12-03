@@ -93,6 +93,24 @@ Repeat steps 3 and 4 whenever the MCP browser restarts.
 (way A: the user does it; way B: you do it, one Keychain item per person, `demo-<name>-<person>`),
 and list them under `windows` in `<demo>/demo.json`. Record with `rec.mjs` (Step 2.3).
 
+**Headless (no window on screen):** takes can record in a hidden Chrome, so the user keeps using
+the computer and nothing steals focus. The footage is the same, pixel for pixel. Use it when the user
+asks for it or the takes are long. Instead of steps 3 and 4:
+
+1. Log in once in a normal window: `bash "$P/scripts/open-window.sh" main 9333 <login url>`, do
+   Step 0 there (way A: the user logs in in that window), then quit that Chrome.
+2. Start the same profile hidden: `bash "$P/scripts/open-window.sh" --headless main 9333 <app url>`.
+   Expected: `window 'main' on port 9333, profile ... (headless)`.
+3. Add `"windows": {"main": {"port": 9333}}` to `<demo>/demo.json` and record every scene with
+   `node "$P/scripts/rec.mjs" main scenes/<NN-name>.body.js` (Step 2.3).
+
+| If you see | Do this |
+| --- | --- |
+| `frames are 1440x810, not 2880x1620` | The hidden Chrome was started without the 2x flag (by hand, or a headless Playwright MCP). Start it with `open-window.sh --headless` and re-record |
+| a scene lands on a login page | The login was a session-only cookie, or it expired. Quit the hidden Chrome, do step 1 again |
+| the app shows "unsupported browser" or blocks the page | It checks for headless Chrome. Record that demo in a normal window |
+| a 2FA prompt, captcha or passkey | Those need a visible window: quit the hidden Chrome and do step 1 again |
+
 ## Step 2: shoot one scene (repeat per scene, in SHOT-LIST.md order)
 
 1. **Copy the recipe** named in SHOT-LIST.md's Recipe column:

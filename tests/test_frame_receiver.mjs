@@ -103,6 +103,16 @@ try {
     assert.equal(stop.status, 200);
     assert.equal(JSON.parse(stop.text).frames, 1);
   });
+  await test('stop reports the pixel size of the first frame, so a half-size headless take is caught', async () => {
+    // SOI, an APP0 segment, then a baseline frame header for 1440x810.
+    const sized = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x03, 0x2a, 0x05, 0xa0, 3, 1, 0x22, 0]);
+    assert.equal((await post('/start?take=sized-t1', { headers: auth })).status, 200);
+    await post('/frame', { headers: auth, body: JSON.stringify({ ts: 6000, b64: sized.toString('base64') }) });
+    assert.deepEqual(JSON.parse((await post('/stop', { headers: auth })).text).size, [1440, 810]);
+    assert.equal((await post('/start?take=sized-t2', { headers: auth })).status, 200);
+    await post('/frame', { headers: auth, body: JSON.stringify({ ts: 6100, b64: JPEG }) });
+    assert.equal(JSON.parse((await post('/stop', { headers: auth })).text).size, undefined);
+  });
   await test('re-recording a take under the same name starts clean: no old frames, timestamps or blur boxes', async () => {
     const take = join(dir, 'frames', 'again-t1');
     assert.equal((await post('/start?take=again-t1', { headers: auth })).status, 200);
