@@ -13,8 +13,8 @@ Usage: plan-lint.py DEMO_DIR_OR_DEMO_JSON [--strict] [--json OUT.json]
   W9  a scene that opens straight on a tight crop: `"wide": false` on a scene that does not follow
       another scene in the same window, or a first zoom so early that the engine cannot show
       the whole page first. "Tight" is a crop under 85% of a 1920 px take's width.
-  W11 a crop so narrow the video is zoomed in too far: the UI would sit above 1.6x its CSS size at
-      rest in the house window (a 1440 CSS px page in a 1920 px take, shown 1560 px wide). Always FAILs.
+  W11 a crop so narrow the video is zoomed in too far: the UI would sit above 2.0x its CSS size at
+      rest in the house window (a 1440 CSS px page in a 1920 px take, shown 1728 px wide). Always FAILs.
 Exit code 0 unless a line FAILs. Python standard library only; no footage needed.
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ TAKE_WIDTH = 1920         # W9: the take width the crops are measured in
 # W9: the engine's numbers (scripts/keynote/spec.py), copied so this lint stays standard-library only.
 WIDE_TIGHT, WIDE_MIN_HOLD, WIDE_MOVE, WINDOW_IN = 0.85, 0.6, 1.1, 0.7
 # W11: the engine's numbers (spec.WINDOW_REST.w, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT).
-WINDOW_W, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT = 1560, 1440, 1.6, 1560 / 800
+WINDOW_W, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT = 1728, 1440, 2.0, 1728 / 886
 EARLY_ZOOM_SECONDS = 1.0  # N2: a zoom that starts this soon after the scene begins
 
 Finding = tuple[str, str]  # (check id, message)

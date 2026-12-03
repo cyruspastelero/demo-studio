@@ -36,10 +36,10 @@
     },
     "window": {
       "rect": [
-        180,
-        100,
-        1560,
-        800
+        96,
+        48,
+        1728,
+        886
       ],
       "radius": 22,
       "shadow": "0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)"
@@ -68,7 +68,7 @@
       "halo_alpha": 0.1
     },
     "pill": {
-      "center_y": 962,
+      "center_y": 996,
       "height": 68,
       "radius": 999,
       "font_size": 30,

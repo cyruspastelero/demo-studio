@@ -32,7 +32,7 @@ FPS = 30
 FRAME_W, FRAME_H = 1920, 1080
 
 # 2.3 Window
-WINDOW_REST = Rect(180, 100, 1560, 800)          # W1
+WINDOW_REST = Rect(96, 48, 1728, 886)            # W1: 26% of the frame left as background
 WINDOW_ASPECT = WINDOW_REST.w / WINDOW_REST.h    # 1.95
 WINDOW_RADIUS = 22                               # W3, scales with the window
 WINDOW_SHADOW = "0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)"  # W5
@@ -66,10 +66,11 @@ ZOOM_CAMERA_MARGIN = 40                          # Z3 (camera): px of window edg
 ZOOM_BLUR = True                                 # Z8: motion blur while the window moves
 ZOOM_BLUR_MAX = 8.0                              # Z8: strongest gaussian sigma, px
 ZOOM_BLUR_PER_PX = 0.18                          # Z8: sigma per px a window corner moves in one frame
-ZOOM_MAX_UI = 2.2                                # Z9: UI at most this many times its CSS size at full zoom
+ZOOM_MAX_UI = 2.4                                # Z9: UI at most this many times its CSS size at full zoom
 ZOOM_MIN_GAIN = 1.2                              # Z9: a zoom that would add less than this is dropped
-READ_UI_MAX = 1.6                                # W11: UI at most this many times its CSS size at rest
+READ_UI_MAX = 2.0                                # W11: UI at most this many times its CSS size at rest
 READ_UI_MIN = 1.0                                # W11: below its CSS size, app text gets hard to read
+READ_BLANK_MAX = 0.30                            # W12: at most this share of the window is empty page
 CSS_WIDTH = 1440                                 # Z9: the recorded viewport width in CSS px (lib.js W)
 ZOOM_HOLD_DEFAULT = 3.0                          # Z5
 ZOOM_HOLD_RANGE = (2.4, 4.5)                     # Z5 / checklist
@@ -93,7 +94,7 @@ HIGHLIGHT_MAX_ON_SCREEN = 2                      # H7
 HIGHLIGHT_FILL_ALPHA, HIGHLIGHT_HALO_ALPHA, HIGHLIGHT_HALO = 0.07, 0.10, 6  # H3
 
 # 2.6 Callout pills
-PILL_CENTER = (960, 962)                         # C1
+PILL_CENTER = (960, 996)                         # C1, 28 px under the window
 PILL_HEIGHT = 68                                 # C2
 PILL_RADIUS = 999                                # C2, fully round ends
 PILL_KINDS = ("statement", "person")             # C3, C4

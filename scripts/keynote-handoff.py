@@ -243,8 +243,8 @@ STYLE (docs/quality-bar.md in demo-studio is the full spec)
   Colours:  Ink #24272B, secondary #5F656D, one accent word per title #D9463B, pastel background
             (#E3E3E4 base with soft blue, pink and warm fields), outro gradient #EF4849 to #F68C41
             over #1B1D21.
-  Layout:   Footage cropped to the UI that matters, in a 1560x800 window at x=180 y=100, corners
-            22 px, soft shadow; pills centred under it at y=962, 68 px tall.
+  Layout:   Footage cropped to the UI that matters, in a 1728x886 window at x=96 y=48, corners
+            22 px, soft shadow; pills centred under it at y=996, 68 px tall.
   Motion:   the window rises in over 0.7 s and clips cut inside it; whole-window zooms to 1.15x
             (1.1 s ease-in-out sine); red highlight boxes 0.17 s after a zoom lands; words blur in
             one by one; end card, brand sweep and logo lockup.

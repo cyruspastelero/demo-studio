@@ -71,15 +71,23 @@ class Easing(unittest.TestCase):
 
 class WindowMotion(unittest.TestCase):
     def test_window_rests_at_the_bar_rectangle_after_the_rise(self):
-        self.assertEqual(window_rect(run_with(), 1.0), Rect(180, 100, 1560, 800))
+        self.assertEqual(window_rect(run_with(), 1.0), Rect(96, 48, 1728, 886))
 
     def test_rise_starts_below_frame_and_lands_in_0_7_s_mostly_early(self):
         self.assertEqual(window_rect(run_with(), 0).y, spec.ENTRY_FROM_TOP)
         self.assertEqual(rise_offset(spec.ENTRY_SECONDS), 0)
         halfway = rise_offset(spec.ENTRY_SECONDS / 2)
-        self.assertLess(halfway, 0.2 * (spec.ENTRY_FROM_TOP - 100))  # ease-out: most travel in the first half
+        self.assertLess(halfway, 0.2 * (spec.ENTRY_FROM_TOP - 48))  # ease-out: most travel in the first half
+
+    def reference_window(self):
+        """The window style only fits a window that leaves room to grow (a copied look brings its own
+        rect, checked by look.problems); these tests use the reference cut's 1560x800."""
+        rest = spec.WINDOW_REST
+        spec.WINDOW_REST = Rect(180, 100, 1560, 800)
+        self.addCleanup(setattr, spec, "WINDOW_REST", rest)
 
     def test_window_style_zoom_peaks_at_1_15_and_keeps_40_px_clear(self):
+        self.reference_window()
         spec.ZOOM_STYLE = "window"
         self.addCleanup(setattr, spec, "ZOOM_STYLE", "camera")
         for focus in ((180, 100), (1740, 900), (960, 500), (1700, 150)):
@@ -92,6 +100,7 @@ class WindowMotion(unittest.TestCase):
             self.assertLessEqual(frame.y + frame.h, 1040)
 
     def test_window_style_pan_moves_the_centre_at_most_70_px_toward_the_target(self):
+        self.reference_window()
         zoom = Zoom(1.0, 1.15, (1700, 900), 3.0)
         cx, cy = zoom_center(zoom)
         self.assertLessEqual(((cx - 960) ** 2 + (cy - 500) ** 2) ** 0.5, 70.001)
@@ -111,9 +120,9 @@ class WindowMotion(unittest.TestCase):
         for focus in ((300, 200), (1700, 850), (960, 500)):
             zoom = Zoom(1.0, 1.8, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
-            self.assertEqual((frame.w, frame.h), (2808, 1440))
-            fx = frame.x + (focus[0] - 180) * 1.8
-            fy = frame.y + (focus[1] - 100) * 1.8
+            self.assertEqual((frame.w, frame.h), (3110, 1595))
+            fx = frame.x + (focus[0] - 96) * 1.8
+            fy = frame.y + (focus[1] - 48) * 1.8
             self.assertTrue(0 <= fx <= 1920 and 0 <= fy <= 1080, (focus, frame))
             # at most a ZOOM_CAMERA_MARGIN sliver of background shows past the window edge
             self.assertLessEqual(frame.x, 40 * 1.8 + 1)
@@ -121,10 +130,11 @@ class WindowMotion(unittest.TestCase):
 
     def test_camera_zoom_at_rest_and_at_full_zoom_match_the_ends_of_the_move(self):
         zoom = Zoom(1.0, 1.8, (1200, 400), 3.0)
-        self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(180, 100, 1560, 800))
-        self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(180, 100, 1560, 800))
+        self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(96, 48, 1728, 886))
+        self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(96, 48, 1728, 886))
 
     def test_whole_window_scales_including_its_canvas(self):
+        self.reference_window()
         zoom = Zoom(1.0, 1.15, (960, 500), 3.0)
         frames = run_frames(run_with(zoom, frames=200))
         widths = {f.w for f in frames}
@@ -162,14 +172,15 @@ class Geometry(unittest.TestCase):
         self.assertGreater(zoomed.w, at_rest.w)
 
     def test_pill_constants_match_the_bar(self):
-        self.assertEqual(spec.PILL_CENTER, (960, 962))
+        self.assertEqual(spec.PILL_CENTER, (960, 996))
+        self.assertLessEqual(spec.WINDOW_REST.bottom + 20, spec.PILL_CENTER[1] - spec.PILL_HEIGHT / 2)  # clear of the window
         self.assertEqual(spec.PILL_HEIGHT, 68)
         self.assertEqual(spec.PILL_AVATAR, 50)
         self.assertEqual((spec.PILL_FONT_SIZE, spec.PILL_FONT_WEIGHT), (30, 500))
         # The page draws pill and box geometry from the job's look (a template may change it); the
         # house values reach it through render.page_look() and are the page's own fallback too.
         from keynote.render import page_look
-        self.assertEqual(page_look(), {"pill": {"centerY": 962, "height": 68, "radius": 999, "fontSize": 30},
+        self.assertEqual(page_look(), {"pill": {"centerY": 996, "height": 68, "radius": 999, "fontSize": 30},
                                        "box": {"stroke": 3, "radius": 12, "fill": 0.07, "halo": 0.10, "haloWidth": 6},
                                        "title": {"weight": 500}})
         page = (REPO / "scripts" / "keynote-page.mjs").read_text()
@@ -179,7 +190,7 @@ class Geometry(unittest.TestCase):
                         "width: 50px; height: 50px",
                         "border: ${k.box.stroke}px solid ${c.highlight}; border-radius: ${k.box.radius}px",
                         "background: ${rgba(c.highlight, k.box.fill)}; box-shadow: 0 0 0 ${k.box.haloWidth}px",
-                        "pill: { centerY: 962, height: 68, radius: 999, fontSize: 30 }",
+                        "pill: { centerY: 996, height: 68, radius: 999, fontSize: 30 }",
                         "box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }"):
             self.assertIn(snippet, page)
 
@@ -434,15 +445,15 @@ class Plans(unittest.TestCase):
             self.assertAlmostEqual(a.focus[0], b.focus[0], delta=0.05)
             self.assertAlmostEqual(a.focus[1], b.focus[1], delta=0.05)
 
-    def test_a_crop_that_zooms_the_ui_past_1_6x_warns(self):
-        plan = self.plan(self.SEQUENCE)  # 900 px wide: the UI at 2.31x its size
+    def test_a_crop_that_zooms_the_ui_past_2x_warns(self):
+        plan = self.plan(self.SEQUENCE)  # 900 px wide: the UI at 2.56x its size
         found = [w for w in plan.warnings if "too zoomed in" in w]
         self.assertEqual(len(found), 2, plan.warnings)
-        self.assertIn("at least 1300 px wide (W11)", found[0])
+        self.assertIn("at least 1152 px wide (W11)", found[0])
         wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
         self.assertFalse([w for w in self.plan(wide).warnings if "too zoomed in" in w])
 
-    def test_an_automatic_zoom_never_takes_the_ui_past_2_2x(self):
+    def test_an_automatic_zoom_never_takes_the_ui_past_2_4x(self):
         wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
         plan = self.plan(wide)
         shot = plan.shots[1]
@@ -566,7 +577,7 @@ class OpensWide(unittest.TestCase):
 
     def test_first_scene_of_a_window_holds_the_whole_page_after_the_rise_then_pushes_in(self):
         shot = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": self.TIGHT}).shots[0]
-        self.assertEqual(shot.wide, Rect(0.0, 0.0, 1920, 984.62))
+        self.assertEqual(shot.wide, Rect(0.0, 0.0, 1920, 984.44))
         self.assertAlmostEqual(shot.push_at, spec.ENTRY_SECONDS + spec.WIDE_HOLD)
         self.assertEqual(shot.crop_at(0.0), shot.wide)
         self.assertEqual(shot.crop_at(shot.push_at), shot.wide)
@@ -611,9 +622,9 @@ class OpensWide(unittest.TestCase):
         from keynote.compose import wide_frames
         shot = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": self.TIGHT}).shots[0]
         frames = wide_frames(shot)
-        self.assertEqual(frames[0], (1560, 878, 0, 0))  # the whole 1920 px take in the 1560 px window
+        self.assertEqual(frames[0], (1728, 972, 0, 0))  # the whole 1920 px take in the 1728 px window
         last = frames[-1]
-        self.assertEqual(last[0], round(1920 * 1560 / shot.crop.w))
+        self.assertEqual(last[0], round(1920 * 1728 / shot.crop.w))
         self.assertEqual(last[2], -round(shot.crop.x * last[0] / 1920))
 
     def test_a_box_with_a_fixed_time_waits_for_the_push_and_sits_on_the_settled_crop(self):
@@ -966,7 +977,7 @@ class ZoomOnlyWhenItHelps(unittest.TestCase):
     def test_a_skipped_zoom_never_moves_the_window(self):
         zoom = Zoom(1.0, 1.0, (960, 500), 3.0)
         for t in (1.1, 2.0, 4.5):
-            self.assertEqual(window_rect(run_with(zoom), t), Rect(180, 100, 1560, 800))
+            self.assertEqual(window_rect(run_with(zoom), t), Rect(96, 48, 1728, 886))
 
 
 class Clicks(unittest.TestCase):

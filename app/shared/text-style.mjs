@@ -31,8 +31,8 @@ export function fontStack(id) {
   return `'${fontFamily(id || DEFAULT_FONT)}', sans-serif`;
 }
 export const TEXT_SIZE = { min: 20, max: 160, default: 44 };
-// keynote-page.mjs: the pill is centred at y 962.
-export const DEFAULT_POS = { onscreen: [0.5, 0.88], pill: [0.5, 962 / 1080] };
+// keynote-page.mjs: the pill is centred at y 996.
+export const DEFAULT_POS = { onscreen: [0.5, 0.88], pill: [0.5, 996 / 1080] };
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 

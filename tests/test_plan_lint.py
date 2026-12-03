@@ -249,14 +249,14 @@ class ReadableTests(unittest.TestCase):
     def test_a_narrow_crop_fails_with_the_width_to_widen_to(self):
         found = self.readable(scene("01", crop=[540, 150, 840, 430]))
         self.assertEqual(len(found), 1)
-        self.assertIn("2.48x", found[0][1])
-        self.assertIn("at least 1300 px", found[0][1])
+        self.assertIn("2.74x", found[0][1])
+        self.assertIn("at least 1152 px", found[0][1])
 
     def test_a_tall_crop_counts_at_its_widened_width(self):
-        self.assertEqual(self.readable(scene("01", crop=[300, 0, 700, 680])), [])  # widened to 1326
+        self.assertEqual(self.readable(scene("01", crop=[300, 0, 600, 600])), [])  # widened to 1170
 
-    def test_a_crop_of_1300_or_more_passes(self):
-        self.assertEqual(self.readable(scene("01", crop=[300, 120, 1300, 667]), scene("02")), [])
+    def test_a_crop_of_1152_or_more_passes(self):
+        self.assertEqual(self.readable(scene("01", crop=[300, 120, 1152, 591]), scene("02")), [])
 
     def test_the_cli_fails_on_w11_even_without_strict(self):
         with tempfile.TemporaryDirectory() as tmp:

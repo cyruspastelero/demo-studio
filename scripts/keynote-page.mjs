@@ -48,7 +48,7 @@ body { width: 1920px; height: 1080px; -webkit-font-smoothing: antialiased;
 #win { position: absolute; box-sizing: border-box; }
 ${font}`;
 
-const LOOK = { pill: { centerY: 962, height: 68, radius: 999, fontSize: 30 },
+const LOOK = { pill: { centerY: 996, height: 68, radius: 999, fontSize: 30 },
   box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }, title: { weight: 500 } };
 const html = (c, font, k = LOOK) => `<!doctype html><html><head><meta charset="utf-8"><style>${css(c, font, k)}</style></head>
 <body><div id="root">
