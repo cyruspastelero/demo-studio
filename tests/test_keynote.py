@@ -613,6 +613,25 @@ class OpensWide(unittest.TestCase):
         self.assertTrue(plan.shots[1].continues)
         self.assertFalse(any("W9" in w for w in plan.warnings))
 
+    def test_wide_false_with_a_new_crop_on_the_same_take_glides_from_the_crop_before(self):
+        """W13: no snap. The view eases from the previous framing to the new crop."""
+        wider = [0, 0, 1900, 1056]
+        plan = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": wider},
+                         {"scene": "02", "stem": "01-a", "trim": [6, 12], "crop": self.TIGHT, "wide": False})
+        before, shot = plan.shots
+        self.assertTrue(shot.continues)
+        self.assertEqual(shot.wide, before.crop)
+        self.assertEqual(shot.crop_at(0.0), before.crop)
+        middle = shot.crop_at(spec.WIDE_MOVE_SECONDS / 2)
+        self.assertTrue(shot.crop.w < middle.w < before.crop.w)
+        for a, b in zip(shot.crop_at(spec.WIDE_MOVE_SECONDS), shot.crop):
+            self.assertAlmostEqual(a, b, places=6)
+
+    def test_wide_false_from_another_take_still_cuts(self):
+        plan = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": [0, 0, 1900, 1056]},
+                         {"scene": "02", "stem": "02-b", "trim": [0, 6], "crop": self.TIGHT, "wide": False})
+        self.assertIsNone(plan.shots[1].wide)
+
     def test_a_number_sets_the_hold(self):
         shot = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": self.TIGHT, "wide": 1.5}).shots[0]
         self.assertAlmostEqual(shot.push_at, spec.ENTRY_SECONDS + 1.5)

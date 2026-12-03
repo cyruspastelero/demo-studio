@@ -13,6 +13,9 @@ Usage: plan-lint.py DEMO_DIR_OR_DEMO_JSON [--strict] [--json OUT.json]
   W9  a scene that opens straight on a tight crop: `"wide": false` on a scene that does not follow
       another scene in the same window, or a first zoom so early that the engine cannot show
       the whole page first. "Tight" is a crop under 85% of a 1920 px take's width.
+  W13 a jump: `"wide": false` continues the scene before. On the same take the engine glides to a
+      new crop; from another take it cuts, so the crop must match or the framing snaps in one frame.
+      Always FAILs.
   W11 a crop so narrow the video is zoomed in too far: the UI would sit above 2.0x its CSS size at
       rest in the demo's window (a 1440 CSS px page in a 1920 px take, shown in the house window 1728
       px wide, or in the window of the look template demo.json names). Always FAILs.
@@ -214,7 +217,33 @@ def check_opening(sequence: list[dict]) -> list[Finding]:
         if starts and min(starts) < need:
             findings.append(("W9", f"{label(item, index)}: the first zoom starts at {min(starts):g}s, before the whole "
                              f"page can show and push in ({need:.1f}s); start it later, or set \"wide\": false if "
-                             "the scene before it already showed this page"))
+                             "the scene before it already showed this page with the same crop (W13)"))
+    return findings
+
+
+JUMP_TOLERANCE = 0.03   # W13: crop edges may differ by 3% of the take width before the cut reads as a jump
+
+
+def check_jumps(sequence: list[dict]) -> list[Finding]:
+    """W13: a scene that continues the scene before it (`"wide": false`) from another take keeps that
+    scene's crop: the engine glides between crops only within one take, so across takes a tighter or
+    shifted crop snaps in a single frame."""
+    findings = []
+    for index, item in enumerate(sequence):
+        previous = sequence[index - 1] if index else {}
+        if "scene" not in item or item.get("wide") is not False or "scene" not in previous:
+            continue
+        mine, theirs = item.get("crop"), previous.get("crop")
+        if not mine or not theirs:
+            continue
+        if (item.get("stem"), item.get("take", 1)) == (previous.get("stem"), previous.get("take", 1)):
+            continue  # same take: the engine glides from the previous crop (keynote/timeline.py)
+        moved = max(abs(float(a) - float(b)) for a, b in zip(mine, theirs))
+        if moved > JUMP_TOLERANCE * TAKE_WIDTH:
+            findings.append(("W13", f"{label(item, index)}: \"wide\": false continues scene {previous['scene']}, "
+                             f"but its crop {mine} differs from {theirs} by up to {moved:.0f} px, and it is another "
+                             "take, so the view jumps in one frame. Give it the same crop and reach the detail with "
+                             "a zoom (`zooms`), or drop `wide` so it opens on the whole page and pushes in"))
     return findings
 
 
@@ -286,6 +315,7 @@ def main() -> int:
     opening = check_opening(demo["sequence"])
     window = look_window(demo, path.parent)
     readable = check_readable(demo["sequence"], window) if window else []
+    jumps = check_jumps(demo["sequence"])
     print(f"Plan lint for {path} ({len(demo['sequence'])} items). Bar: docs/quality-bar.md.")
     for check, group, ok_text in (("N1", numbers, f"{checked} on-screen number(s) with a voiceover are all said"),
                                   ("N2", monotony, "no run of three scenes zooming at once or repeating a pill spot"),
@@ -296,6 +326,10 @@ def main() -> int:
             add("PASS", check, ok_text)
     for _, text in readable:
         add("FAIL", "W11", text)
+    for _, text in jumps:
+        add("FAIL", "W13", text)
+    if not jumps:
+        add("PASS", "W13", "no scene jumps to a new crop on the same page")
     if window is None:
         add("LOOK", "W11", f"template {demo['template']!r} could not be read, so crops were not checked; "
             "build-keynote.py names the problem")

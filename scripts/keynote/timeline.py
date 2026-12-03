@@ -95,6 +95,21 @@ def _shot_zooms(shots: tuple[Shot, ...], runs: tuple[Run, ...]) -> tuple[Shot, .
     return tuple(out)
 
 
+GLIDE_TOLERANCE = 0.03  # W13: crop edges that move less than this share of the take width just cut
+
+
+def _glide_from(before: Shot, shot: Shot) -> Shot:
+    """W13: a part that continues the part before it (`"wide": false`) on the same take but with
+    another crop glides there from the previous framing over WIDE_MOVE_SECONDS, eased like a zoom,
+    instead of snapping to it in one frame. Another take (a different page or size) still cuts."""
+    if before.source != shot.source or before.source_size != shot.source_size:
+        return shot
+    moved = max(abs(a - b) for a, b in zip(before.crop, shot.crop))
+    if moved <= GLIDE_TOLERANCE * shot.source_size[0]:
+        return shot
+    return dataclasses.replace(shot, wide=before.crop, push_at=0.0)
+
+
 def _open_wide(shots: tuple[Shot, ...], runs: tuple[Run, ...], sequence: list[dict],
                warn: list[str]) -> tuple[Shot, ...]:
     """W9: a scene with a tight crop opens on the whole page, holds it WIDE_HOLD s once the window is
@@ -109,7 +124,7 @@ def _open_wide(shots: tuple[Shot, ...], runs: tuple[Run, ...], sequence: list[di
             item = sequence[shot.index]
             choice = item.get("wide", True)
             if choice is False and k > 0:
-                out[n] = dataclasses.replace(shot, continues=True)
+                out[n] = _glide_from(out[run.shots[k - 1]], dataclasses.replace(shot, continues=True))
             if choice is False or "crop" not in item or not is_tight(shot.crop, shot.source_size):
                 continue
             seconds = shot.frames / spec.FPS

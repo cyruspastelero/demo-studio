@@ -188,6 +188,32 @@ class OpeningTests(unittest.TestCase):
         self.assertEqual(self.opening(card("Hi"), scene("01", crop=[0, 0, 1800, 923], wide=False)), [])
 
 
+class JumpTests(unittest.TestCase):
+    WIDE = [0, 12, 1920, 1067]
+    TABLE = [82, 4, 1279, 711]
+
+    def test_continuing_scene_from_another_take_with_a_tighter_crop_is_a_jump(self):
+        found = plan_lint.check_jumps([scene("03", crop=self.WIDE),
+                                       scene("04", crop=self.TABLE, wide=False, stem="04-other")])
+        self.assertEqual([check for check, _ in found], ["W13"])
+        self.assertIn("zoom", found[0][1])
+
+    def test_same_take_with_a_new_crop_glides_so_it_is_fine(self):
+        self.assertEqual(plan_lint.check_jumps([scene("03", crop=self.WIDE, stem="03-chat"),
+                                                scene("04", crop=self.TABLE, wide=False, stem="03-chat")]), [])
+
+    def test_continuing_scene_with_the_same_crop_is_fine(self):
+        self.assertEqual(plan_lint.check_jumps([scene("03", crop=self.WIDE),
+                                                scene("04", crop=self.WIDE, wide=False)]), [])
+
+    def test_a_scene_that_opens_wide_may_change_the_crop(self):
+        self.assertEqual(plan_lint.check_jumps([scene("03", crop=self.WIDE), scene("04", crop=self.TABLE)]), [])
+
+    def test_a_few_pixels_of_difference_is_not_a_jump(self):
+        nudged = [self.WIDE[0] + 20, *self.WIDE[1:]]
+        self.assertEqual(plan_lint.check_jumps([scene("03", crop=self.WIDE), scene("04", crop=nudged, wide=False)]), [])
+
+
 class CommandLineTests(unittest.TestCase):
     def run_cli(self, plan: dict, *flags: str) -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as folder:
