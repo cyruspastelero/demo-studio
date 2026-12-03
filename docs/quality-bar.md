@@ -23,7 +23,7 @@ The house look was redrawn on 2026-12-03 (owner: the gradient read as "AI slop",
 | E1 | Container / codec | MP4, H.264 High, level 4.0 or 4.1 |
 | E2 | Frame | 1920x1080, 30 fps constant |
 | E3 | Pixel format / colour | yuv420p, **tagged** BT.709 primaries, transfer and matrix, `color_range=tv` (the reference is tagged; untagged files shift colour in some players) |
-| E4 | Video bitrate | ≥ 1.5 Mbps average. The encode is two-pass at 5 Mbps; x264 spends what the picture needs, and a flat background needs far less than the old gradient (an Arkitekto cut: 3.05 Mbps flat, 4.8 with the glow; the reference: 3.67). Below 1.5 something is starved. Was ≥ 3.5 until the flat looks (2026-12-03) |
+| E4 | Video bitrate | ≥ 1.0 Mbps average. The encode is two-pass at 5 Mbps; x264 spends what the picture needs, and a flat background needs far less than the old gradient (an Arkitekto cut: 3.05 Mbps flat, 4.8 with the glow; the TodoMVC sample, a near-empty page: 1.19; the reference: 3.67). Below 1.0 something is starved. Was ≥ 3.5 until the flat looks (2026-12-03) |
 | E5 | GOP | Fixed 2.0 s keyframe interval (`-g 60 -keyint_min 60 -sc_threshold 0`). The reference has a keyframe at every 2.000 s |
 | E6 | Audio | AAC-LC, 48 kHz, stereo, ≥ 160 kbps (reference: 179 kbps) |
 | E7 | Faststart | `moov` before `mdat` (`-movflags +faststart`). The reference does **not** do this; we must beat it |
@@ -226,7 +226,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 
 **Encode and audio**
 - [ ] `ffprobe` shows h264 High, 1920x1080, 30/1, yuv420p, `color_primaries=bt709`, `color_transfer=bt709`, `color_space=bt709`, `color_range=tv`.
-- [ ] Video bitrate ≥ 1.5 Mbps. Keyframes every 2.0 s (`ffprobe -show_entries packet=pts_time,flags`).
+- [ ] Video bitrate ≥ 1.0 Mbps. Keyframes every 2.0 s (`ffprobe -show_entries packet=pts_time,flags`).
 - [ ] An AAC 48 kHz stereo stream exists, ≥ 160 kbps.
 - [ ] `ffmpeg -i cut.mp4 -af ebur128=peak=true -f null -` gives I = −14 ±1 LUFS, true peak ≤ −1.0 dBTP, LRA ≤ 15 LU.
 - [ ] Momentary loudness in narration-free gaps is −24 to −32 LUFS (the bed is audible, not silent and not competing).

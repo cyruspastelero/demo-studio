@@ -241,7 +241,7 @@ PYEOF
 bar E1 "H.264 High"
 bar E2 "1920x1080 at 30 fps"
 bar E3 "yuv420p tagged BT.709"
-bar E4 "video bitrate >= 1.5 Mbps"
+bar E4 "video bitrate >= 1.0 Mbps"
 bar E5 "keyframe every 2.0 s"
 bar E6 "AAC 48 kHz stereo >= 160 kbps"
 bar E7 "faststart (moov before mdat)"

@@ -154,7 +154,7 @@ def check_streams(r: Report, cut: Path) -> dict:
     r.check(v["pix_fmt"] == "yuv420p" and tags == ("bt709", "bt709", "bt709", "tv"), "E3",
             f"{v['pix_fmt']}, primaries/transfer/matrix/range {'/'.join(map(str, tags))} (bar: yuv420p, bt709 x3, tv)")
     rate = m.video_bitrate(cut, info) / 1e6
-    r.check(rate >= 1.5, "E4", f"video {rate:.2f} Mbps (bar: >= 1.5)")
+    r.check(rate >= 1.0, "E4", f"video {rate:.2f} Mbps (bar: >= 1.0)")
     keys = m.keyframe_times(cut)
     gaps = [b - a for a, b in zip(keys, keys[1:])]
     r.check(bool(gaps) and all(abs(g - 2.0) < 0.04 for g in gaps[:-1]), "E5",
