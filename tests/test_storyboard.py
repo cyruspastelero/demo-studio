@@ -21,7 +21,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 import demolib as lib  # noqa: E402
 from keynote import spec  # noqa: E402
 from keynote.storyboard_comments import make_server  # noqa: E402
-from keynote.storyboard_page import Frame, page  # noqa: E402
+from keynote.preview_choices import AUTO, TONES, VIBES, apply_choices, read_choices  # noqa: E402
+from keynote.storyboard_page import Frame, LookOption, Options, page  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
 
 
@@ -98,14 +99,18 @@ class Frames(unittest.TestCase):
         self.assertTrue(pill.start < t < pill.end)
 
 
-def page_for(sheet=False):
+LOOKS = (LookOption("house", "House look", "The default <b>.", (Path("looks/house-1.png"),), current=True),
+         LookOption("paper", "Paper", "Editorial and calm.", (), suggested=True))
+
+
+def page_for(sheet=False, options=None):
     plan = plan_for(SEQUENCE)
     frames = [Frame(item, kind, caption, t, Path(f"frames/{n}.png"), marks)
               for n, (item, kind, caption, t, marks) in enumerate(storyboard.wanted_frames(plan))]
     look = {"template": "house", "font": "fonts/Outfit.woff2", "title_font": "fonts/Outfit.woff2", "painted": ["Outfit"],
             "accent": "#0A6FA8", "seconds": plan.seconds, "title": "Acme <b>", "built": "2026-11-28T00:00:00+00:00"}
     return page({"title": "Acme", "sequence": SEQUENCE}, plan, frames, {"01": "the raw take"}, look,
-                lambda png: str(png), sheet=sheet)
+                lambda png: str(png), sheet=sheet, options=options)
 
 
 class Page(unittest.TestCase):
@@ -115,25 +120,54 @@ class Page(unittest.TestCase):
             self.assertEqual(html.count(f'data-comment="{key}"'), 1, key)
         self.assertEqual(html.count("<textarea"), 5)
         self.assertIn("Comment on this scene (Scene 01)", html)
-        self.assertIn("Copy comments", html)
+        self.assertIn("Copy for the agent", html)
 
-    def test_the_page_ends_with_what_to_tell_the_agent(self):
+    def test_the_page_ends_with_the_two_ways_to_finish(self):
         html = page_for()
-        self.assertGreater(html.index("When you are done"), html.index("End card: Acme"))
-        self.assertIn("<q>Work on the storyboard comments</q>", html)
-        self.assertIn("<q>Approved</q>", html)
+        self.assertGreater(html.index('id="approve"'), html.index("End card: Acme"))
+        self.assertIn('data-decision="approved"', html)
+        self.assertIn('data-decision="changes"', html)
+        self.assertIn("Approve and record", html)
+        self.assertIn("Nothing is recorded until you approve", html)
+
+    def test_once_the_takes_are_recorded_approving_starts_the_cut(self):
+        html = page_for(options=Options(recorded=True))
+        self.assertIn("Approve and cut the video", html)
+        self.assertIn("Nothing is cut until you approve", html)
+
+    def test_look_colours_and_vibe_can_each_be_picked_or_left_to_the_agent(self):
+        html = page_for(options=Options(looks=LOOKS))
+        for group in ("look", "colours", "vibe"):
+            self.assertEqual(html.count(f'name="choice-{group}" value="{AUTO}" checked'), 1, group)
+        for look in LOOKS:
+            self.assertIn(f'name="choice-look" value="{look.id}"', html)
+        for tone in TONES:
+            self.assertIn(f'name="choice-colours" value="{tone}"', html)
+        for vibe in VIBES:
+            self.assertIn(f'name="choice-vibe" value="{vibe}"', html)
+        self.assertEqual(html.count(" checked"), 3)  # only the three "You decide"
+        self.assertIn('src="looks/house-1.png"', html)
+        self.assertIn("it would pick Paper", html)
+        self.assertIn("The default &lt;b&gt;.", html)
+
+    def test_the_agents_notes_are_shown_escaped(self):
+        html = page_for(options=Options(notes="Create: one <draft> invoice"))
+        self.assertIn("What the agent will do", html)
+        self.assertIn("one &lt;draft&gt; invoice", html)
+        self.assertNotIn("What the agent will do", page_for())
 
     def test_the_contact_sheet_has_no_comment_boxes_or_script(self):
         html = page_for(sheet=True)
         self.assertNotIn("<textarea", html)
         self.assertNotIn("<script", html)
-        self.assertNotIn("When you are done", html)
+        self.assertNotIn('id="approve"', html)
+        self.assertNotIn('type="radio"', html)
 
     def test_the_page_lists_every_item_in_order_and_escapes_text(self):
         html = page_for()
         self.assertNotIn("<fast>", html)
         self.assertIn("Invoices &lt;fast&gt;", html)
-        self.assertIn("Acme &lt;b&gt;: storyboard", html)
+        self.assertIn("Acme &lt;b&gt;: preview", html)
         self.assertIn("Open the inbox.", html)
         self.assertIn("The deal is agreed.", html)
         self.assertIn("font fonts/Outfit.woff2", html)
@@ -210,6 +244,37 @@ class Comments(unittest.TestCase):
         self.assertRegex(saved["updated"], r"^\d{4}-\d\d-\d\dT")
         self.assertEqual(json.loads(self.request("/comments")[1])["01"], "Zoom on the total")
 
+    def test_picks_are_saved_with_the_comments(self):
+        body = json.dumps({"choice-look": "paper", "choice-colours": "warm", "choice-vibe": "auto", "01": "Wider"}).encode()
+        self.assertEqual(self.request("/comments", body)[0], 200)
+        self.assertEqual(read_choices(self.saved()), {"look": "paper", "colours": "warm", "vibe": "auto"})
+        self.assertIsNone(self.server.decision)
+
+    def test_a_decision_is_saved_and_stops_the_server_so_the_agent_carries_on(self):
+        served = threading.Event()
+        original = self.server.shutdown
+        self.server.shutdown = lambda: (original(), served.set())
+        status, _ = self.request("/comments", json.dumps({"decision": "approved", "overall": "Go"}).encode())
+        self.assertEqual(status, 200)
+        self.assertTrue(served.wait(5), "the server did not stop after the decision")
+        self.assertEqual(self.server.decision, "approved")
+        self.assertEqual(self.saved()["decision"], "approved")
+        report = storyboard.decision_report(self.folder, "approved")
+        self.assertIn("DECISION approved", report)
+        self.assertIn("PICK look: auto", report)
+        self.assertIn("COMMENT overall: Go", report)
+
+    def test_an_unknown_decision_is_refused(self):
+        self.assertEqual(self.request("/comments", b'{"decision": "maybe"}')[0], 400)
+        self.assertIsNone(self.server.decision)
+
+    def test_look_samples_are_served(self):
+        (self.folder / "looks").mkdir()
+        (self.folder / "looks" / "paper-1.png").write_bytes(b"png")
+        (self.folder / "looks" / "paper.key").write_text("k")
+        self.assertEqual(self.request("/looks/paper-1.png"), (200, b"png"))
+        self.assertEqual(self.request("/looks/paper.key")[0], 404)
+
     def test_bad_comments_are_refused_and_nothing_is_written(self):
         for body, kind in ((b"not json", "application/json"), (b"[1, 2]", "application/json"),
                            (b'{"01": 3}', "application/json"), (b'{"../x": "hi"}', "application/json"),
@@ -236,6 +301,65 @@ class Comments(unittest.TestCase):
             self.assertEqual(response.status, 200)
             self.assertEqual(response.headers["Content-Length"], str(len(b"<p>board</p>")))
             self.assertEqual(response.read(), b"")
+
+
+class Choices(unittest.TestCase):
+    CFG = {"title": "Acme", "template": "house", "brand": {"accent": "#0A6FA8", "ink": "#111111"}, "sequence": SEQUENCE}
+
+    def test_you_decide_changes_nothing_and_hands_each_pick_to_the_agent(self):
+        out, notes = apply_choices(self.CFG, read_choices({}), {"house", "paper"})
+        self.assertEqual(out, self.CFG)
+        self.assertEqual([n.split(":")[1].strip()[:10] for n in notes], ["you decide"] * 3)
+
+    def test_a_picked_look_and_tone_are_written_and_the_plan_still_validates(self):
+        for tone in TONES:
+            out, notes = apply_choices(self.CFG, {"look": "paper", "colours": tone, "vibe": "calm"}, {"house", "paper"})
+            self.assertEqual(out["template"], "paper")
+            self.assertEqual(out["brand"]["accent"], "#0A6FA8")
+            self.assertEqual(lib.validate(out, "demo"), [], tone)
+            self.assertIn(VIBES["calm"]["agent"], notes[2])
+        self.assertEqual(self.CFG["template"], "house")  # the input is not changed
+
+    def test_the_product_tone_drops_a_fixed_background_so_the_accent_tints_it(self):
+        dark, _ = apply_choices(self.CFG, {"colours": "dark"}, set())
+        self.assertEqual(dark["brand"]["ink"], TONES["dark"]["brand"]["ink"])
+        back, _ = apply_choices(dark, {"colours": "product"}, set())
+        self.assertNotIn("background", back["brand"])
+        self.assertNotIn("ink", back["brand"])
+
+    def test_an_unknown_pick_changes_nothing_and_says_so(self):
+        out, notes = apply_choices(self.CFG, {"look": "neon", "colours": "plaid", "vibe": "loud"}, {"house"})
+        self.assertEqual(out, self.CFG)
+        self.assertTrue(all("nothing changed" in n for n in notes))
+
+    def test_a_look_sample_is_one_title_card_and_the_scene_with_a_zoom(self):
+        sample = storyboard.sample_config({"title": "Acme", "sequence": SEQUENCE}, "paper", with_card=True)
+        self.assertEqual([i.get("card") or i["scene"] for i in sample["sequence"]], ["intro", "02"])
+        self.assertEqual(sample["template"], "paper")
+        bare = storyboard.sample_config({"title": "Acme", "sequence": SEQUENCE}, "quiet", with_card=False)
+        self.assertEqual([i.get("scene") for i in bare["sequence"]], ["02"])
+
+
+class DraftSpeed(unittest.TestCase):
+    def tearDown(self):
+        spec.FPS, spec.BG_KEYFRAME_SECONDS = 30, 1.0
+
+    def test_stills_land_where_they_would_at_full_speed(self):
+        """The preview draws few frames a second: each kept frame must still fall inside the hold it
+        shows (the whole page before the push, the zoom while it is held), not in a move."""
+        storyboard.draft_speed()
+        plan = plan_for(SEQUENCE)
+        step = 1 / spec.FPS
+        for item, kind, _, t, _ in storyboard.wanted_frames(plan):
+            drawn = round(t * spec.FPS) * step
+            if kind == "wide":
+                start = item.start / spec.FPS
+                self.assertLess(drawn, start + item.push_at + 1e-6, item.key)
+            if kind == "zoom":
+                run = next(r for r in plan.runs if r.zooms)
+                zoom, base = run.zooms[0], run.start / spec.FPS
+                self.assertGreaterEqual(drawn, base + zoom.landed - 1e-6)
+                self.assertLessEqual(drawn, base + zoom.out_start + 1e-6)
 
 
 class Schema(unittest.TestCase):

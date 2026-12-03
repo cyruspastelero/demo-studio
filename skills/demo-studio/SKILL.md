@@ -1,6 +1,6 @@
 ---
 name: demo-studio
-description: Make a product demo video end to end. The user logs in or hands over demo credentials once and approves the plan before anything is recorded, then it runs without further questions. Turns a goal or a client brief into a plan (story arc, run sheet, shot list, voiceover draft, prep checklist), records crisp 1080p browser takes with Playwright MCP and masked secrets, builds a review reel, a keynote-style cut with free narration, a promo cut and a how-to cut, optional 4:5 and 9:16 social versions, and an editor handoff zip. Use when someone asks to "make a demo of X", record or film a product walkthrough, produce demo footage, hand demo videos to an editor, or just wants to try demo-studio.
+description: Make a product demo video end to end. The user logs in or hands over demo credentials once, then sees a preview page (the plan drawn in the final look, with the look, colours and vibe to pick or leave to the agent, and a comment box per scene) and approves it before anything is recorded or cut. After that it runs without further questions. Turns a goal or a client brief into a plan (story arc, run sheet, shot list, voiceover draft, prep checklist), records crisp 1080p browser takes with Playwright MCP and masked secrets, builds a review reel, a keynote-style cut with free narration, a promo cut and a how-to cut, optional 4:5 and 9:16 social versions, and an editor handoff zip. Use when someone asks to "make a demo of X", record or film a product walkthrough, produce demo footage, hand demo videos to an editor, or just wants to try demo-studio.
 ---
 
 # Demo studio
@@ -79,9 +79,11 @@ Done when: `check-cut.py` reports 0 FAIL on the narrated cut and the user has se
 
 ## Full route
 
-The promise to the user: **they log in, or hand over demo credentials, approve the plan, and you do
-the rest.** After Stage 0 you plan, show the plan and wait for a go (Step 4b). After the go you run
-every stage to the end without asking anything, then show the results.
+The promise to the user: **they log in, or hand over demo credentials, approve the preview, and you
+do the rest.** After Stage 0 you plan, draw the preview page and wait for the user to approve it
+(Step 4b). Never start recording or cutting first and show a finished video later: a preview takes
+a minute or two, a wrong video takes an hour. After the approval you run every stage to the end
+without asking anything, then show the results.
 
 If the folder has an `AGENTS.md` (the starter kit's playbook), read it first. It wins over this file.
 
@@ -94,9 +96,12 @@ Send one message with only the missing items:
 - the brief, if someone sent one, and who the audience is (default: people who might buy it)
 - how you get in: "Log in yourself in the Playwright browser" (way A) or "give me demo
   credentials" (way B). Say that sandbox or test accounts only are used.
+- the style, as an offer and not a question to wait on: "If you already have a look, colours or a
+  vibe in mind (calm, punchy, cinematic, playful, minimal), say so. Otherwise I pick what suits the
+  product and you choose on the preview page."
 
-Never ask about resolution, pacing, cursor, zoom, style, which videos or whether to create test
-data. The defaults below and `$P/references/style-guide.md` answer those. Default videos: review
+Never ask about resolution, pacing, cursor, zoom, which videos or whether to create test data. The
+style is picked on the preview page (Step 4b), never in a chat question. The defaults below and `$P/references/style-guide.md` answer those. Default videos: review
 reel, keynote cut, narrated cut. Add promo, how-to and the editor zip if an editor is mentioned.
 
 **3b. Check the account is safe to film.**
@@ -141,62 +146,83 @@ reel, keynote cut, narrated cut. Add promo, how-to and the editor zip if an edit
 **3e. Done when:** `browser_snapshot` shows the logged-in app, not a login page, and the demo's
 README.md says which way was used and the login email (never the password).
 
-### Step 4b: show the plan and wait for the go (always)
+### Step 4b: the preview page, and wait for the approval (always)
 
-Nothing touches the app (no seed data, no test sweep, no recording) until the user has seen the plan
-and said go. Do this after skill `demo-plan` Step 8, every time, even if the plan looks obvious. Skip
-it only if the user said in this conversation to skip the plan review.
+Nothing is recorded, seeded or cut until the user has seen the preview and approved it. Do this after
+skill `demo-plan` Step 8, every time, even if the plan looks obvious. Skip it only if the user said
+in this conversation to skip the preview. The preview is one page: what you will do, the look,
+colours and vibe to pick (each has "You decide", which hands the pick to you), and every scene drawn
+by the real engine in the final look with a comment box.
 
-1. Post one message, filled in from BRIEF.md, SHOT-LIST.md, VOICEOVER.md and demo.json:
+1. **Screenshots (read only).** In the Playwright browser, at the recording size, open the page
+   each scene starts on and save a screenshot as `<demo>/recordings/scout/<stem>.png`
+   (`browser_take_screenshot`). Only look: no clicks that create, change or send anything.
+2. **Notes.** Write `<demo>/storyboard/notes.txt`, plain text, 3 to 6 short lines: what you will
+   create in the app (what THROWAWAYS.md will list, or "nothing") and as which login, which videos
+   you will make, and the look you would pick and why (the `templates.py suggest` line).
+3. **Build it**, from the demo folder, in the background, never next to another render or test run:
+   ```bash
+   python3 -I "$P/scripts/storyboard.py" demo.json
    ```
-   Here is the plan for <demo name>. Nothing is recorded until you say go.
-
-   What viewers will see (about <total seconds> s):
-   1. <scene name>: <what happens on screen>. Voiceover: "<the line>"
-   2. ...
-
-   Look: <template name> (<why, as templates.py suggest said>). Videos: <the list>.
-   In the app I will create: <what THROWAWAYS.md will list, or "nothing">, as <login email>.
-   The plan files are in <demo>/ (BRIEF.md, SHOT-LIST.md, RUN-SHEET.md, VOICEOVER.md) and on the
-   studio home screen under the demo's Docs menu.
-
-   Storyboard: before I record, I can draw every scene in the final look (your font and colours,
-   the framing, zooms and pills) from screenshots of the app, for you to approve. Or skip it.
-
-   Reply "go" to record, "go with storyboard" to see the storyboard first, or tell me what to change.
+   Expected (about two minutes the first time, about one after): `storyboard: N scene(s), ... K look(s)` and
+   `OUTPUT <demo>/storyboard/index.html`. Then read the contact sheet `<demo>/storyboard/storyboard.png`
+   yourself and fix what you would not accept (a scene that opens on a tight crop, chopped text, a
+   window lost in padding, a wrong font) before the user sees it.
+4. **Serve it and wait**, in the background:
+   ```bash
+   python3 -I "$P/scripts/storyboard.py" --serve demo.json
    ```
-2. Wait for the reply. It is a go only when it clearly says so ("go", "yes", "approved", "looks
-   good, record it").
-3. A change request: update the plan files and demo.json, then post only the changed scenes and the
-   last line again. Repeat until the go.
-4. Write `Plan approved <YYYY-MM-DD>: "<their words>"` under "Decisions" in the demo's README.md,
-   and `Storyboard: yes` or `Storyboard: skipped` on the next line.
+   Expected first: `OUTPUT http://127.0.0.1:<port>/`. Open that URL for the user (`open <url>`) and
+   post a short message, not the plan as a wall of text:
+   ```
+   Preview of <demo name> (about <total seconds> s, <N> scenes): <url>
+   Nothing is recorded until you approve. On the page you can pick the look, colours and vibe (or
+   leave "You decide" and I choose), comment on any scene, then press "Approve and record" or
+   "Send changes". You can also just tell me here.
+   ```
+   The command exits by itself when the user presses a button, printing `DECISION approved` or
+   `DECISION changes`, a `PICK` line for look, colours and vibe, and a `COMMENT` line per comment.
+   A reply in chat counts the same ("go", "approved", or a change request): stop the server then.
+5. **Apply the picks**, on either decision:
+   ```bash
+   python3 -I "$P/scripts/storyboard.py" --apply demo.json
+   ```
+   It writes a picked look (`template`) and colour tone (`brand`) into demo.json and prints one line
+   per pick. For every `you decide`, choose yourself: the look from `templates.py suggest`, colours
+   from the product, the vibe from the story. Apply a picked or chosen vibe by hand:
 
-Done when: the README has the "Plan approved" and "Storyboard" lines. Then go on to Step 5.
+   | Vibe | Change in the plan |
+   | --- | --- |
+   | calm | scenes 6 to 8 s, at most one zoom per two scenes, a soft bed, a warm even voice |
+   | punchy | scenes 3 to 5 s, cut dead time hard, an upbeat bed, a brisk voice |
+   | cinematic | slow pushes held 3.5 s or more, a title card per section, a deep slow bed, a low measured voice |
+   | playful | friendly wording in pills and titles, a light bouncy bed, a smiling voice |
+   | minimal | no hero or section cards, pills only where needed, no voiceover unless asked, quiet or no music |
 
-### Step 5b: the storyboard (only when the user asked for it)
+6. **`DECISION changes`** (or a change request in chat): apply each comment to the plan files and
+   demo.json (a key is a scene id, `card-<id>` or `overall`). Move
+   `<demo>/storyboard/comments.json` to `<demo>/storyboard/comments-done/<YYYY-MM-DD-HHMM>.json`,
+   then repeat from step 3 (look samples that did not change are reused, so it is quick). In the
+   message with the new URL, list what you changed per comment and per pick.
+7. **`DECISION approved`** (or a clear go in chat): if a pick changed the look or colours since the
+   page was built, that is fine, go on. Write `Preview approved <YYYY-MM-DD>: "<their words, or
+   Approve button>"` under "Decisions" in the demo's README.md, with a line
+   `Style: look <id>, colours <tone>, vibe <vibe> (<picked by the user | chosen by the agent: why>)`.
 
-Do this after the test sweep (Step 5) and before recording (Step 6). Skipped: go straight on to Step 6.
+Done when: the README has the "Preview approved" and "Style" lines. Then go on to Step 5.
 
-1. In the Playwright browser, at the recording size, open the page each scene starts on and save a
-   screenshot as `<demo>/recordings/scout/<stem>.png` (`browser_take_screenshot`).
-2. From the demo folder, build it in the background, never next to another render or test run:
-   `python3 -I "$P/scripts/storyboard.py" demo.json`. Expected: `storyboard: N scene(s), ...` and
-   `OUTPUT <demo>/storyboard/index.html`. It uses the real engine, so the frames are the final look.
-3. Serve it in the background (keep it running until approval):
-   `python3 -I "$P/scripts/storyboard.py" --serve demo.json`. Expected: `OUTPUT http://127.0.0.1:<port>/`.
-   Open that URL (`open <url>`) and post: "Here is the storyboard: each scene opens on the whole
-   page, then pushes in. Type a comment under any scene. When you are done, say "work on the
-   storyboard comments", or "approved" to go on." Give the contact sheet path too:
-   `<demo>/storyboard/storyboard.png`.
-4. Wait for the reply. "Work on the comments" (or any change request): read
-   `<demo>/storyboard/comments.json` (`{item key: text, "overall": text, "updated": iso}`; a key is
-   a scene id or `card-<id>`; comments pasted in chat count too). Apply each one to demo.json (crop,
-   zooms, pills, brand, cards), then move the file to `<demo>/storyboard/comments-done/<YYYY-MM-DD-HHMM>.json`
-   so the next round starts empty. Rebuild (step 2; the server keeps running and serves the new
-   page), tell the user to reload it, and list what you changed per comment.
-5. "Continue" or "approved": write `Storyboard approved <YYYY-MM-DD>: "<their words>"` under
-   "Decisions", stop the server, then Step 6.
+### Step 6b: check the framing on the real takes (always, before the cut)
+
+The preview was drawn from screenshots. The takes can differ (a longer page, a modal, other data).
+After recording and before `demo-edit`:
+
+1. Set each scene's `trim`, and update crops, zoom targets and rects from the takes.
+2. Build the preview again, without look samples: `python3 -I "$P/scripts/storyboard.py" --no-looks demo.json`.
+3. Read `<demo>/storyboard/storyboard.png`. Fix every scene that reads cropped, lost in padding or
+   unlike what the user approved, and rebuild until it holds.
+4. If a scene now shows something the user did not approve (another page, a different order, a
+   scene dropped), serve the page and wait as in Step 4b. Otherwise go straight on: it is not a
+   question.
 
 ### Steps 5 to 8: run every stage without stopping
 
@@ -220,10 +246,10 @@ that the footage cannot prove. If the user asked for review gates ("check with m
 | Step | Stage | Skill | Done when |
 | --- | --- | --- | --- |
 | 4 | Plan | `demo-plan` Steps 1 to 8 | BRIEF, SHOT-LIST, RUN-SHEET, VOICEOVER, PREP and demo.json filled; `plan-lint.py` run and every LOOK fixed or explained; every claim maps to a scene |
-| 4b | Plan approval | this skill, Step 4b | README.md has the "Plan approved" and "Storyboard" lines |
+| 4b | Preview approval | this skill, Step 4b | README.md has the "Preview approved" and "Style" lines |
 | 5 | Prep and test sweep | `demo-plan` Steps 7 and 9 | Every PREP.md box ticked; the test sweep table in README.md has `pass` on every row |
-| 5b | Storyboard (if chosen) | this skill, Step 5b | README.md has the "Storyboard approved" line |
 | 6 | Record and QA | `demo-record` | One `keep` row per scene in `recordings/takes.csv`, none `new`; THROWAWAYS.md lists everything created |
+| 6b | Framing check on the takes | this skill, Step 6b | The rebuilt `storyboard/storyboard.png` reads like the approved preview |
 | 7 | Review reel and cuts | `demo-edit` Steps 1 to 3 and 2b (4 and 5 if asked) | `review-reel.mp4` and every cut asked for exist in `recordings/exports/`, `check-cut.py` reports **0 FAIL** on the narrated keynote cut with every LOOK frame read, and `video-gate.py` shows no FAIL on every other cut. Then the cold read (`quality-gates.md` section 4c). **Stop here if the user asked only for raw footage** |
 | 8 | Handoff and wrap-up | `demo-handoff` | Its wrap-up checklist is ticked, except boxes that need the user's go-ahead |
 
@@ -293,7 +319,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Pointer motion | eased glides on a slight arc, 300 to 600ms pause before clicks, park after |
 | Typing | 45 to 75ms per key; paste anything longer than about 2 lines |
 | Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1728x886 window (a quarter of the frame is background) cropped to the UI, rise-in, Inter titles with one accent word |
-| Look template | The one the user named, else `templates.py suggest` picks from BRIEF.md's "Look traits" (`house` when no tag matches); the user is told which and why, never asked |
+| Look, colours, vibe | What the user picked on the preview page or named in chat; for each left on "You decide", the agent chooses (look: `templates.py suggest` from BRIEF.md's "Look traits", `house` when no tag matches) and says which and why |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
 | Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1152 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
 | Zoom | camera push to 1.8x (cut down so the UI peaks at 2.4x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
@@ -307,7 +333,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Demo folder | `$DEMO_ROOT/<name>`, default `./demos/<name>` |
 | Accounts | sandbox or test only, a dedicated seeded demo user |
 | Login | way A (user logs in) unless they hand over credentials; always before recording, never on camera |
-| Questions | none after Stage 0, except the plan approval (Step 4b), the storyboard approval when chosen (Step 5b) and the four stop cases in Steps 5 to 8 |
+| Questions | none after Stage 0, except the preview approval (Step 4b) and the four stop cases in Steps 5 to 8 |
 | Review reel | shown in the final report, not a gate, unless the user asked for review gates |
 | Things created on camera | created for real, listed in THROWAWAYS.md, deleted when the user says clean up |
 | Footage | real screen recordings only, no AI-generated clips or imagery |

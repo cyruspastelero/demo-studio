@@ -29,12 +29,12 @@ Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents that rea
 
 1. Tell your agent what the video should show.
 2. Log in to a test account in the Playwright browser, or hand over demo credentials.
-3. The agent writes the plan and shows it to you. Nothing is recorded until you say go.
-   If you want, it first draws a storyboard: every scene in the final look, in your product's font
-   and colours, with a box on each one for your notes.
+3. The agent opens a preview page: every scene drawn in the final look, in your product's font and
+   colours. Pick the look, colours and vibe or let the agent decide, and leave notes on any scene.
+   Nothing is recorded until you approve it.
 4. It tests the flow, records the product, then cuts and narrates the video.
 
-After you approve the plan, it only stops to ask for a login code, or before a step that would cost
+After you approve the preview, it only stops to ask for a login code, or before a step that would cost
 money or create something it can't delete.
 
 - **Real footage.** Every frame is your product running. No AI-generated footage.

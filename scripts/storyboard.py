@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Storyboard: what the keynote cut will look like, before anything is recorded or cut.
+"""Preview: what the keynote cut will look like, before anything is recorded or cut.
 
 It builds the cut from demo.json with the real engine (the same plan, look, template, window, padding,
 corner radius, pills, captions, titles in the chosen font and colours, cards and end card) and keeps
@@ -7,22 +7,28 @@ a few composed frames per scene: (a) the whole page it opens on and (b) the zoom
 scene pushes into. A scene's picture is its raw take when every take exists; else a still of the
 take's frame, the scout screenshot recordings/scout/<stem>.png (or .jpg/.webp), or a plain
 placeholder when there is neither. Each scene is as long as its `trim`, or about as long as its
-voiceover when it has no trim yet.
+voiceover when it has no trim yet. It draws at a few frames a second, so it takes about a minute.
 
-Usage (from the demo dir): storyboard.py [demo.json]
-Output: storyboard/index.html (one page, scenes in order), storyboard/storyboard.png (contact
-sheet), storyboard/frames/*.png.
-Then: storyboard.py --serve [demo.json] serves that page on 127.0.0.1 (a free port, printed as
-OUTPUT http://...) until stopped. Each scene and card has a comment box; what the user types is
-saved as it is typed to storyboard/comments.json ({item key: text, "overall": text, "updated": iso}).
-Open the URL for the user and wait for approval or changes.
+The page also offers every look template, drawn on one scene of this demo (storyboard/looks/, kept
+between builds), a colour tone and a vibe, each with "You decide", and shows storyboard/notes.txt
+(what the agent will do in the app) when that file exists.
+
+Usage (from the demo dir):
+  storyboard.py [demo.json]            build storyboard/index.html, storyboard.png, frames/, looks/
+  storyboard.py --serve [demo.json]    serve the page on 127.0.0.1 (prints OUTPUT http://...) and wait.
+                                       Comments and picks save to storyboard/comments.json as typed.
+                                       It stops when the user presses Approve or Send changes and
+                                       prints DECISION approved|changes with the picks and comments.
+  storyboard.py --apply [demo.json]    write the picked look and colours from comments.json into demo.json
 Needs ffmpeg and node with playwright-core and Chrome. Prints PROGRESS and OUTPUT lines.
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import importlib.util
+import json
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -38,7 +44,9 @@ from keynote.compose import composite  # noqa: E402
 from keynote.model import Card, PlanError, Shot, is_tight  # noqa: E402
 from keynote.render import title_family  # noqa: E402
 from keynote.storyboard_comments import make_server  # noqa: E402
-from keynote.storyboard_page import Frame, page, push_marks  # noqa: E402
+from keynote.preview_choices import apply_choices, read_choices  # noqa: E402
+from keynote.storyboard_page import Frame, LookOption, Options, page, push_marks  # noqa: E402
+from keynote.templates import TemplateError, available, find  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
 from keynote.voice_sync import measure_line  # noqa: E402
 
@@ -47,18 +55,32 @@ PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 WORDS_PER_SECOND = 2.5   # a scene with no trim yet lasts about as long as its voiceover
 MIN_SCENE = 4.0          # ... and at least this long
 PLACEHOLDER = "F3F3F6"
+DRAFT_FPS = 5            # stills only: a fifth of the frames, so the preview builds in about a minute
+DRAFT_BG_SECONDS = 5.0   # the background drifts slowly; a keyframe every 5 s is plenty for stills
+SAMPLE_VERSION = "1"     # bump to redraw every cached look sample
+SAMPLE_WIDTH = 640
 
 
 def fail(message: str) -> None:
     sys.exit(f"{TOOL}: {message}")
 
 
-def load_build_keynote():
-    """build-keynote.py as a module (its file name has a dash), for its look and render steps."""
-    module_spec = importlib.util.spec_from_file_location("build_keynote", HERE / "build-keynote.py")
+def load_script(name: str):
+    """A sibling script as a module (build-keynote.py has a dash; templates.py shares a package's name)."""
+    module_spec = importlib.util.spec_from_file_location(name.replace("-", "_").removesuffix(".py") + "_script", HERE / name)
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
     return module
+
+
+def load_build_keynote():
+    return load_script("build-keynote.py")
+
+
+def draft_speed() -> None:
+    """Stills need no smooth motion: draw few frames a second and few background keyframes."""
+    spec.FPS = DRAFT_FPS
+    spec.BG_KEYFRAME_SECONDS = DRAFT_BG_SECONDS
 
 
 def take_path(demo_dir: Path, item: dict) -> Path:
@@ -224,7 +246,7 @@ def contact_sheet(html: str, out: Path, work: Path) -> None:
         fail(f"storyboard-sheet.mjs failed:\n{result.stderr[-1500:]}\nCheck Chrome with: bash {HERE / 'doctor.sh'}")
 
 
-def serve(out_dir: Path) -> None:
+def serve(out_dir: Path, port: int = 0) -> None:
     """Serves the built storyboard on 127.0.0.1 and saves the user's comments until stopped."""
     if not (out_dir / "index.html").is_file():
         fail(f"no storyboard yet in {out_dir}; build it first: python3 -I {Path(__file__).resolve()}")
@@ -232,10 +254,13 @@ def serve(out_dir: Path) -> None:
         lib.refuse_symlinks_under(out_dir, "storyboard")
     except lib.UnsafePath as error:
         fail(str(error))
-    server = make_server(out_dir)
+    try:
+        server = make_server(out_dir, port)
+    except OSError as error:
+        fail(f"could not serve on port {port}: {error.strerror}. Leave --port out to use a free one")
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"storyboard: serving {out_dir} at {url}\nComments save to {out_dir / 'comments.json'}. "
-          f"Stop with Ctrl-C.", flush=True)
+    print(f"storyboard: serving {out_dir} at {url}\nPicks and comments save to {out_dir / 'comments.json'}. "
+          f"Waiting for the user to press Approve or Send changes (Ctrl-C stops it).", flush=True)
     lib.output(url)
     try:
         server.serve_forever()
@@ -243,18 +268,187 @@ def serve(out_dir: Path) -> None:
         pass
     finally:
         server.server_close()
+    if server.decision:
+        print(decision_report(out_dir, server.decision), flush=True)
+
+
+def saved_comments(out_dir: Path) -> dict:
+    path = out_dir / "comments.json"
+    if path.is_symlink() or not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def decision_report(out_dir: Path, decision: str) -> str:
+    """What the agent reads when the server stops: the decision, the picks and every comment."""
+    saved = saved_comments(out_dir)
+    choices = read_choices(saved)
+    lines = [f"DECISION {decision}", *(f"PICK {name}: {value}" for name, value in choices.items())]
+    skip = {"decision", "updated", "choice-look", "choice-colours", "choice-vibe"}
+    lines += [f"COMMENT {key}: {' '.join(str(text).split())}" for key, text in saved.items() if key not in skip]
+    lines.append("Next: storyboard.py --apply writes the picked look and colours into demo.json. "
+                 + ("Then apply the comments and build the preview again." if decision == "changes"
+                    else "Then carry on with the next step."))
+    return "\n".join(lines)
+
+
+def apply_saved(cfg_path: Path) -> None:
+    """--apply: the picked look and colour tone from storyboard/comments.json into demo.json."""
+    demo_dir = cfg_path.parent
+    cfg = lib.load_config(cfg_path, "demo", TOOL)
+    choices = read_choices(saved_comments(demo_dir / "storyboard"))
+    updated, notes = apply_choices(cfg, choices, {i for i, _, _ in available(demo_dir)})
+    errors = lib.validate(updated, "demo")
+    if errors:
+        fail("the picks would make demo.json invalid:\n  " + "\n  ".join(errors))
+    if updated != cfg:
+        temp = cfg_path.with_suffix(".json.tmp")
+        temp.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temp.replace(cfg_path)
+    print("\n".join([*notes, f"{cfg_path.name}: {'updated' if updated != cfg else 'unchanged'}"]), flush=True)
+
+
+def sample_config(cfg: dict, template_id: str, with_card: bool) -> dict:
+    """A two-item cut for one look sample: the first title card (when the look has titles) and the
+    scene that shows the most, the first with a zoom, else the first."""
+    scenes = [i for i in cfg["sequence"] if "scene" in i]
+    scene = next((i for i in scenes if i.get("zooms")), scenes[0])
+    scene = {k: v for k, v in scene.items() if k != "wide"}  # alone in its window: it opens wide
+    cards = [i for i in cfg["sequence"] if "card" in i and i.get("kind", "section") != "end"][:1] if with_card else []
+    return {**cfg, "template": template_id, "sequence": [*cards, scene]}
+
+
+def sample_key(sample: dict, template_file: Path, demo_dir: Path) -> str:
+    """Changes when the sample would draw differently: its plan, the template, or the scene's picture."""
+    scene = sample["sequence"][-1]
+    pictures = [take_path(demo_dir, scene), scout_picture(demo_dir, scene["stem"])]
+    stamps = [(str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in pictures if p and p.is_file()]
+    blob = json.dumps([SAMPLE_VERSION, sample, template_file.read_text(), stamps], sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def draw_sample(cfg_path: Path, template_id: str) -> None:
+    """--sample <id> (run by the build, one look per process since a look swaps the engine's
+    constants): storyboard/looks/<id>-1.png and -2.png, this demo drawn in that look."""
+    cfg = lib.load_config(cfg_path, "demo", TOOL)
+    demo_dir = cfg_path.parent
+    looks_dir, work = demo_dir / "storyboard" / "looks", demo_dir / "storyboard" / ".look-work"
+    template = find(template_id, demo_dir)
+    sample = sample_config(cfg, template_id, template.look.get("end", {}).get("kind") != "none")
+    if work.exists():
+        lib.safe_rmtree(demo_dir, work, "storyboard/.look-work")
+    (work / "frames").mkdir(parents=True)
+    _, frames, _, _ = draw(sample, demo_dir, work, work / "frames")
+    cards = [f for f in frames if f.kind == "card"][:1]
+    shots = [f for f in frames if isinstance(f.item, Shot)]
+    chosen = [*cards, shots[-1]] if cards else [shots[0], shots[-1]]
+    for n, frame in enumerate(chosen[:2], 1):
+        lib.run(["ffmpeg", "-y", "-loglevel", "error", "-i", frame.png, "-vf", f"scale={SAMPLE_WIDTH}:-2:flags=lanczos",
+                 looks_dir / f"{template_id}-{n}.png"])
+    (looks_dir / f"{template_id}.key").write_text(sample_key(sample, template.folder / "template.json", demo_dir))
+    lib.safe_rmtree(demo_dir, work, "storyboard/.look-work")
+
+
+def suggested_look(demo_dir: Path) -> str:
+    """The look templates.py would suggest from BRIEF.md's "Look traits" line, or "" without one."""
+    brief = demo_dir / "BRIEF.md"
+    if brief.is_symlink() or not brief.is_file():
+        return ""
+    line = next((row for row in brief.read_text(errors="replace").splitlines() if "look traits" in row.lower()), "")
+    traits = line.split(":", 1)[-1].strip(" *")
+    if not traits or traits.startswith("<"):
+        return ""
+    try:
+        return load_script("templates.py").suggest("look", traits, demo_dir)["id"]
+    except (StopIteration, KeyError, TemplateError):
+        return ""
+
+
+def look_options(cfg: dict, cfg_path: Path, current: str, samples: bool) -> tuple[LookOption, ...]:
+    """Every look template there is, each with two pictures of this demo in it. A sample is redrawn
+    only when its plan, template or picture changed; one that fails is listed without pictures."""
+    demo_dir = cfg_path.parent
+    looks_dir = demo_dir / "storyboard" / "looks"
+    looks_dir.mkdir(parents=True, exist_ok=True)
+    suggested, out = suggested_look(demo_dir), []
+    for template_id, _, _ in available(demo_dir):
+        try:
+            template = find(template_id, demo_dir)
+        except TemplateError as error:
+            print(f"WARN look {template_id} skipped: {str(error).splitlines()[0]}", flush=True)
+            continue
+        sample = sample_config(cfg, template_id, template.look.get("end", {}).get("kind") != "none")
+        key_file = looks_dir / f"{template_id}.key"
+        fresh = key_file.is_file() and key_file.read_text() == sample_key(sample, template.folder / "template.json", demo_dir)
+        if samples and not fresh:
+            print(f"PROGRESS look {template_id}", flush=True)
+            result = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--sample", template_id,
+                                     str(cfg_path)], capture_output=True, text=True)
+            if result.returncode:
+                print(f"WARN look {template_id}: no sample ({(result.stderr or result.stdout).strip()[-300:]})", flush=True)
+        pictures = tuple(p for p in (looks_dir / f"{template_id}-{n}.png" for n in (1, 2)) if p.is_file())
+        out.append(LookOption(template.id, template.name, template.description, pictures,
+                              current=template.id == current, suggested=template.id == suggested))
+    return tuple(out)
+
+
+def read_notes(demo_dir: Path) -> str:
+    notes = demo_dir / "storyboard" / "notes.txt"
+    return notes.read_text(errors="replace")[:4000] if notes.is_file() and not notes.is_symlink() else ""
+
+
+def draw(cfg: dict, demo_dir: Path, work: Path, frames_dir: Path, config_name: str = "demo.json"):
+    """(plan, frames, picture sources, look facts): the cut composed at draft speed, its stills kept."""
+    draft_speed()
+    keynote = load_build_keynote()
+    template_id, _, brand_cfg = keynote.resolve_look(cfg, demo_dir)
+    spec.ZOOM_BLUR = False  # after the look is applied: a still must never catch motion blur
+    try:
+        brand = load_brand(brand_cfg)
+        check_font_files(brand, demo_dir)
+        raw, sources = prepare_takes(cfg, demo_dir, work)
+        plan = build_plan(cfg, raw, keynote.probe, lambda text, number: measure_line(demo_dir, cfg, text, number))
+    except (PlanError, lib.UnsafePath) as error:
+        fail(f"{error}\nFix {config_name}, then run: python3 -I {Path(__file__).resolve()} {config_name}")
+    render = work / "keynote"
+    render.mkdir()
+    bg_dir, overlays, windows, fonts, _ = keynote.render_graphics(plan, brand, cfg, demo_dir, render)
+    video = work / "composite.mkv"
+    composite(plan, windows, render, bg_dir, overlays, video)
+    wanted = wanted_frames(plan)
+    pngs = grab(video, wanted, frames_dir)
+    video.unlink()
+    frames = [Frame(item, kind, caption, t, png, marks) for (item, kind, caption, t, marks), png in zip(wanted, pngs)]
+    look = {"template": template_id or "house", "font": brand.font, "title_font": title_family(brand),
+            "painted": fonts, "accent": brand.accent, "seconds": plan.seconds, "title": cfg["title"],
+            "built": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    return plan, frames, sources, look
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="storyboard.py", description=__doc__.split("\n\n")[0])
     parser.add_argument("config", nargs="?", default="demo.json")
     parser.add_argument("--serve", action="store_true",
-                        help="serve the built storyboard on 127.0.0.1 and save comments to storyboard/comments.json")
+                        help="serve the built preview on 127.0.0.1, save picks and comments to "
+                             "storyboard/comments.json, and stop when the user approves or sends changes")
+    parser.add_argument("--port", type=int, default=0, help="--serve: the port (default: a free one)")
+    parser.add_argument("--apply", action="store_true",
+                        help="write the picked look and colours from storyboard/comments.json into demo.json")
+    parser.add_argument("--no-looks", action="store_true", help="do not draw the look samples (faster)")
+    parser.add_argument("--sample", metavar="LOOK", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.serve:
-        return serve(Path(args.config).resolve().parent / "storyboard")
-    lib.require("ffmpeg", "ffprobe", "node")
     cfg_path = Path(args.config).resolve()
+    if args.serve:
+        return serve(cfg_path.parent / "storyboard", args.port)
+    if args.apply:
+        return apply_saved(cfg_path)
+    lib.require("ffmpeg", "ffprobe", "node")
+    if args.sample:
+        return draw_sample(cfg_path, args.sample)
     cfg = lib.load_config(cfg_path, "demo", TOOL)
     demo_dir = cfg_path.parent
     out_dir, work = demo_dir / "storyboard", demo_dir / "storyboard" / ".work"
@@ -269,37 +463,19 @@ def main() -> None:
         lib.safe_rmtree(demo_dir, out_dir / "frames", "storyboard/frames")
     (out_dir / "frames").mkdir(parents=True)
     work.mkdir()
-    keynote = load_build_keynote()
-    template_id, _, brand_cfg = keynote.resolve_look(cfg, demo_dir)
-    try:
-        brand = load_brand(brand_cfg)
-        check_font_files(brand, demo_dir)
-        raw, sources = prepare_takes(cfg, demo_dir, work)
-        plan = build_plan(cfg, raw, keynote.probe, lambda text, number: measure_line(demo_dir, cfg, text, number))
-    except (PlanError, lib.UnsafePath) as error:
-        fail(f"{error}\nFix {cfg_path.name}, then run: python3 -I {Path(__file__).resolve()} {args.config}")
+    plan, frames, sources, look = draw(cfg, demo_dir, work, out_dir / "frames", args.config)
     for warning in plan.warnings:
         print(f"WARN {warning}", flush=True)
-    render = work / "keynote"
-    render.mkdir()
-    bg_dir, overlays, windows, fonts, _ = keynote.render_graphics(plan, brand, cfg, demo_dir, render)
-    video = work / "composite.mkv"
-    composite(plan, windows, render, bg_dir, overlays, video)
-    wanted = wanted_frames(plan)
-    pngs = grab(video, wanted, out_dir / "frames")
-    video.unlink()
-    frames = [Frame(item, kind, caption, t, png, marks) for (item, kind, caption, t, marks), png in zip(wanted, pngs)]
-    look = {"template": template_id or "house", "font": brand.font, "title_font": title_family(brand),
-            "painted": fonts, "accent": brand.accent, "seconds": plan.seconds, "title": cfg["title"],
-            "built": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    options = Options(looks=look_options(cfg, cfg_path, look["template"], not args.no_looks), notes=read_notes(demo_dir),
+                      recorded=bool(sources) and all(v == "the raw take" for v in sources.values()))
     index = out_dir / "index.html"
-    index.write_text(page(cfg, plan, frames, sources, look, lambda png: f"frames/{png.name}"))
+    index.write_text(page(cfg, plan, frames, sources, look, lambda png: f"{png.parent.name}/{png.name}", options=options))
     sheet = out_dir / "storyboard.png"
     contact_sheet(page(cfg, plan, frames, sources, look, lambda png: thumbnail_uri(png, work), sheet=True), sheet, work)
     lib.safe_rmtree(demo_dir, work, "storyboard/.work")
     print(f"storyboard: {len([i for i in plan.items if isinstance(i, Shot)])} scene(s), {plan.seconds:.1f}s, "
-          f"{len(frames)} frame(s)\n{index}\n{sheet}\n"
-          f"Show it with comments: python3 -I {Path(__file__).resolve()} --serve {args.config}")
+          f"{len(frames)} frame(s), {len(options.looks)} look(s)\n{index}\n{sheet}\n"
+          f"Show it and wait for the decision: python3 -I {Path(__file__).resolve()} --serve {args.config}")
     lib.output(index)
 
 

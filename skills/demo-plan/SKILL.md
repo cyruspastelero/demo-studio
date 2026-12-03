@@ -231,13 +231,13 @@ the voiceover, vary the zooms and pill positions) or write one line in the plan 
 
 Every row of the claims list in BRIEF.md names a scene in SHOT-LIST.md. If not, cut the claim.
 
-## Step 8b: show the plan and wait for the go
+## Step 8b: show the preview and wait for the approval
 
-The test sweep and everything after it touch the app, so the user approves the plan first. Follow
-skill `demo-studio`, Step 4b: post the plan message, wait for a clear go, apply any changes, and
-write the "Plan approved" line under "Decisions" in the demo's README.md. Do not start Step 9 before
-that line is there. The same message asks one question: build a storyboard to approve the look
-first, or skip it. Write the answer under "Decisions" (`Storyboard: yes` or `Storyboard: skipped`).
+The test sweep and everything after it touch the app, so the user approves first. Follow skill
+`demo-studio`, Step 4b: take the read-only screenshots, build the preview page (the plan drawn in
+the final look, with the look, colours and vibe to pick), serve it, wait for the decision, apply
+the picks and comments, and write the "Preview approved" and "Style" lines under "Decisions" in the
+demo's README.md. Do not start Step 9 before those lines are there.
 
 ## Step 9: test sweep
 
@@ -260,10 +260,8 @@ Fix each failure, or cut the scene and its claim.
 
 ## Step 10: post a progress note and keep going
 
-The plan was approved in Step 8b. Post a short note that the sweep passed (and anything it changed),
-then go straight on to skill `demo-record` in the same turn. **Do not wait for a reply here.** If the
-user chose a storyboard, build and show it first (skill `demo-studio`, Step 5b) and wait for its
-approval before recording.
+The preview was approved in Step 8b. Post a short note that the sweep passed (and anything it
+changed), then go straight on to skill `demo-record` in the same turn. **Do not wait for a reply here.**
 
 ## Done when
 
@@ -279,7 +277,7 @@ approval before recording.
 - [ ] demo.json validates (`ok`) with crop, callouts, zooms, highlights, accents, voice and music;
       `_project.js` has the masks, clutter and `cursor: 'auto'`
 - [ ] `plan-lint.py` ran: every LOOK is fixed or explained in the plan
-- [ ] The user approved the plan, and README.md has the "Plan approved" and "Storyboard" lines (Step 8b)
+- [ ] The user approved the preview, and README.md has the "Preview approved" and "Style" lines (Step 8b)
 - [ ] Every PREP.md box is ticked
 - [ ] The test sweep table has `pass` on every row
 - [ ] The sweep note was posted (not a question)

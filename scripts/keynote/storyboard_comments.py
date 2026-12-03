@@ -2,9 +2,11 @@
 <demo>/storyboard/ and saves what the user types on the page to storyboard/comments.json, so the agent
 can read it without the user copying anything.
 
-GET serves only index.html, storyboard.png and frames/*.png, plus GET /comments (the saved comments).
-POST /comments takes a JSON object {item key or "overall": text} and writes comments.json as
-{key: text, ..., "updated": iso time}. It refuses a body over MAX_BODY, anything but an object of
+GET serves only index.html, storyboard.png, frames/*.png and looks/*.png, plus GET /comments (the
+saved comments). POST /comments takes a JSON object {item key or "overall": text} and writes
+comments.json as {key: text, ..., "updated": iso time}. The style picks travel in it as `choice-look`,
+`choice-colours` and `choice-vibe`. A `decision` of "approved" or "changes" (the two buttons on the
+page) is written too and then stops the server, so the agent waiting on it carries on at once. It refuses a body over MAX_BODY, anything but an object of
 short keys to strings, a request whose Host is not this server (another site cannot write through a
 rebound name) and one that is not application/json (a cross-site form or plain-text POST)."""
 from __future__ import annotations
@@ -12,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,7 +23,8 @@ MAX_BODY = 256 * 1024
 MAX_TEXT = 8000
 MAX_KEYS = 300
 KEY = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-FRAME = re.compile(r"^/frames/[A-Za-z0-9._-]+\.png$")
+FRAME = re.compile(r"^/(frames|looks)/[A-Za-z0-9._-]+\.png$")
+DECISIONS = ("approved", "changes")
 TYPES = {".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json"}
 
 
@@ -51,6 +55,8 @@ def parse_comments(body: bytes) -> dict[str, str]:
             raise BadComments(f"{key}: the comment is over {MAX_TEXT} characters")
         if text.strip():
             out[key] = text
+    if "decision" in out and out["decision"] not in DECISIONS:
+        raise BadComments(f"decision must be one of {', '.join(DECISIONS)}")
     return out
 
 
@@ -129,10 +135,15 @@ def handler_for(folder: Path):
             except OSError as error:
                 return self.error(500, f"could not save comments.json: {error.strerror}")
             self.send(200, json.dumps({"saved": len(comments)}).encode())
+            if "decision" in comments:  # the user pressed Approve or Send changes: stop waiting
+                self.server.decision = comments["decision"]
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
 
     return Handler
 
 
 def make_server(folder: Path, port: int = 0) -> ThreadingHTTPServer:
     """A server for folder on 127.0.0.1 only; port 0 picks a free one (server.server_address[1])."""
-    return ThreadingHTTPServer(("127.0.0.1", port), handler_for(folder))
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler_for(folder))
+    server.decision = None  # set by the page's Approve / Send changes buttons
+    return server

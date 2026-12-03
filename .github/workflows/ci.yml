@@ -61,6 +61,8 @@ jobs:
           node tests/test_frame_receiver.mjs
           node tests/test_lib.mjs
           node tests/test_security.mjs
+      - name: Preview page end to end (picks, comments, approve and send changes in Chrome)
+        run: node tests/test_preview_page.mjs
       - name: Node unit tests (launch-ad motion engine)
         run: |
           node tests/test_motion_fit.mjs
