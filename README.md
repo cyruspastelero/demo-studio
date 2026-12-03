@@ -202,6 +202,12 @@ Your coding agent still talks to its own AI provider. Limits and reporting: [SEC
 - **Launch-ad styles:** `airy`, `daylight`, `midnight-ad`, `nocturne`, `papertrail` and `showroom` make short, music-driven ads from
   the demo's real footage, in 16:9, 4:5 and 9:16.
 
+The study app from the samples above, in each demo video look (click for a short clip):
+
+| `house` (default) | `midnight` | `paper` | `mono` | `quiet` |
+| --- | --- | --- | --- | --- |
+| [![house look](docs/img/sample-look-house-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-look-house.mp4) | [![midnight look](docs/img/sample-look-midnight-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-look-midnight.mp4) | [![paper look](docs/img/sample-look-paper-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-look-paper.mp4) | [![mono look](docs/img/sample-look-mono-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-look-mono.mp4) | [![quiet look](docs/img/sample-look-quiet-poster.jpg)](https://github.com/cyruspastelero/demo-studio/releases/download/samples/sample-look-quiet.mp4) |
+
 Your brand colours and logo always win. The studio's Templates page shows every look and style with
 preview frames. More in [Look templates](docs/templates.md) and [Launch ads](docs/motion.md).
 
