@@ -200,7 +200,7 @@ Your coding agent still talks to its own AI provider. Limits and reporting: [SEC
   (`"template": "paper"`), or the agent picks one that suits the product and tells you which.
 - **Copy a look you like:** say "copy the look of launch.mp4" (a file or a YouTube link) and the agent
   saves it as a new template. Only copy looks from videos you're allowed to use.
-- **Launch-ad styles:** `airy`, `daylight`, `midnight-ad`, `nocturne`, `papertrail` and `showroom` make short, music-driven ads from
+- **Launch-ad styles:** `plain` (the default, flat like the house look), `airy`, `daylight`, `midnight-ad`, `nocturne`, `papertrail` and `showroom` make short, music-driven ads from
   the demo's real footage, in 16:9, 4:5 and 9:16.
 
 The study app from the samples above, in each demo video look (click for a short clip):

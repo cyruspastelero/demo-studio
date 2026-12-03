@@ -1,0 +1,133 @@
+{
+  "name": "plain",
+  "description": "The house look as an ad: one flat grey stage, the app large and straight on (no tilt, no glow), Geist set in one colour, quick cuts and fades, a ring when it is done. The product colour only marks what is clicked or done.",
+  "best_for": [
+    "plain",
+    "minimal",
+    "flat",
+    "any product"
+  ],
+  "source": "hand-made (2026-12-04): the flat, tight house look of the keynote cut, as a launch-ad style; values set by eye",
+  "tone": "light",
+  "palette": {
+    "light": {
+      "bg": "#ECEDEF",
+      "bg2": "#ECEDEF",
+      "ink": "#16181F",
+      "muted": "#5E636E",
+      "panel": "#FFFFFF",
+      "line": "#DADCE1",
+      "shadowTint": "#14161F",
+      "glow": "#ECEDEF"
+    },
+    "dark": {
+      "bg": "#16181F",
+      "bg2": "#16181F",
+      "ink": "#F2F3F5",
+      "muted": "#9EA3AE",
+      "panel": "#FFFFFF",
+      "panelInk": "#16181F",
+      "panelMuted": "#5E636E",
+      "line": "#2A2D36",
+      "shadowTint": "#000000",
+      "glow": "#16181F"
+    },
+    "confetti": [
+      "accent",
+      "#16181F",
+      "#9EA3AE"
+    ]
+  },
+  "fonts": {
+    "display": {
+      "family": "Geist",
+      "file": "GeistVariable.woff2",
+      "weight": 500,
+      "accentWeight": 500
+    },
+    "body": {
+      "family": "Geist",
+      "file": "GeistVariable.woff2",
+      "weight": 450
+    },
+    "accent": "color"
+  },
+  "type": {
+    "hero": 15.0,
+    "title": 11.0,
+    "body": 5.8,
+    "small": 4.4,
+    "minPx": 44,
+    "tracking": -0.02,
+    "lineHeight": 1.08
+  },
+  "text": {
+    "reveal": "blur",
+    "wordMs": 380,
+    "staggerMs": 70,
+    "ease": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "blurPx": 8,
+    "rise": 0,
+    "scaleFrom": 1,
+    "caret": false,
+    "exitMs": 220
+  },
+  "motion": {
+    "enterMs": 450,
+    "enterEase": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "exitMs": 220,
+    "exitEase": [
+      0.64,
+      0,
+      0.78,
+      0
+    ],
+    "exitScale": 0.96,
+    "transition": "fade",
+    "transitionMix": {
+      "cut": 5,
+      "blurDissolve": 3,
+      "morph": 2
+    },
+    "drift": -0.006,
+    "popMs": 360,
+    "popEase": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "clickMs": 200
+  },
+  "panel": {
+    "radius": 0.008,
+    "tilt": [
+      0,
+      0,
+      0
+    ],
+    "perspective": 2000,
+    "shadow": "0 0 0 1px #14161F14, 0 0.4U 1U #14161F0F, 0 3U 8U #14161F14",
+    "border": "1px solid LINE",
+    "chromeBar": false
+  },
+  "background": {
+    "kind": "flat",
+    "glowAccent": false,
+    "tint": 0,
+    "darkKind": "flat"
+  },
+  "cursor": "arrow",
+  "doneVariant": "ring",
+  "deviceTone": "light"
+}

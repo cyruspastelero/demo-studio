@@ -28,7 +28,7 @@ from keynote.templates import REPO, TemplateError, available, demo_root, find  #
 
 PREVIEWS = [f"{n:02d}.png" for n in range(1, 7)]
 PNG = b"\x89PNG\r\n\x1a\n"
-DEFAULT = {"look": "house", "motion": "airy"}
+DEFAULT = {"look": "house", "motion": "plain"}
 MOTION_BUILT_IN = REPO / "motion-templates"
 
 

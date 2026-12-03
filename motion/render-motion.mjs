@@ -47,7 +47,7 @@ const readJson = (p, what) => {
 export function loadProject(storyboardPath, styleOverride) {
   const board = readJson(storyboardPath, 'storyboard');
   const errors = validateStoryboard(board, readJson(join(HERE, 'schema/storyboard.schema.json'), 'schema'), storyboardPath);
-  const styleName = styleOverride || board.style || 'airy';
+  const styleName = styleOverride || board.style || 'plain';
   const dirs = [process.env.MOTION_TEMPLATES_DIR, STYLES_DIR].filter(Boolean);
   const stylePath = dirs.map((d) => join(d, styleName, 'style.json')).find((f) => existsSync(f)) || join(STYLES_DIR, styleName, 'style.json');
   if (!existsSync(stylePath)) errors.push(`style: no style named "${styleName}" (looked for ${stylePath})`);

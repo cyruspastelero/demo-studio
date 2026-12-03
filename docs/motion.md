@@ -82,7 +82,7 @@ Top level:
 |---|---|---|
 | `version` | `1` | Required. |
 | `title` | string | For humans. |
-| `style` | string | Folder under `motion-templates/`. Default `airy`. `--style` overrides. |
+| `style` | string | Folder under `motion-templates/`. Default `plain`. `--style` overrides. |
 | `fps` | int | Default 30. |
 | `brand.name` | string | Required. Used by `logoLockup`. |
 | `brand.accent` | `#rrggbb` | Required. Accent words, fills, glows, confetti, background tint. |
@@ -118,7 +118,7 @@ Full example (a complete, valid storyboard; `examples/launch-ad/storyboard.json`
   "$schema": "../schema/storyboard.schema.json",
   "version": 1,
   "title": "Acme launch",
-  "style": "airy",
+  "style": "plain",
   "brand": {
     "name": "Acme",
     "accent": "#2f6bff",
@@ -187,7 +187,8 @@ product. The background picks up a little of the brand accent (`background.tint`
 
 | Style | Look | Reveal | Transition | Done |
 |---|---|---|---|---|
-| `airy` (default) | Near-white with a faint brand tint, accent-coloured glow under floating UI, accent border on cards, gradient accent words. | Words blur-zoom in from 2x (433 ms), one every 300 ms; the line stays centred as it grows | Scale down to 0.48 + blur (333 ms) | Confetti |
+| `plain` (default) | One flat grey stage (`#ECEDEF`), no gradient, glow or tint; white panels straight on with a hairline edge; Geist in one colour, set large; the accent only on clicks, progress and the done ring. | Words blur in (380 ms, 70 ms apart), no caret. | Hard cuts and short dissolves. | A ring with a check. |
+| `airy` | Near-white with a faint brand tint, accent-coloured glow under floating UI, accent border on cards, gradient accent words. | Words blur-zoom in from 2x (433 ms), one every 300 ms; the line stays centred as it grows | Scale down to 0.48 + blur (333 ms) | Confetti |
 | `nocturne` | Near-black with the accent glowing up from the bottom edge; warm-white cards with an accent glow; big light type; flips to light for the in-app section and the lock-up. | Typewriter, 68 ms per character, caret | Zoom through with blur | Glowing ring |
 | `daylight` | Clean white with a soft accent glow in the middle, rounded friendly sans (Figtree), plain accent words, white floating UI with a thin line border and soft shadow, gentle tilt. Use `shapeSweep` between sections. | Typewriter, 55 ms per character, tall caret | Scale down + blur, some morphs | Confetti |
 | `midnight-ad` | Neutral near-black with no accent glow or tint and no light flips; DM Sans in one colour; light cards with a neutral rim; the accent only on the caret, buttons, tiles, progress bar and done ring. The demo-studio launch ad. | Typewriter, 68 ms per character, caret | Zoom through with blur | Ring |
@@ -195,8 +196,9 @@ product. The background picks up a little of the brand accent (`background.tint`
 | `showroom` | Gallery grey with a floor gradient, and a deep-blue lit stage for product moments; slanted light accent word; devices start on the screen and pull back. | Typewriter, 100 ms per character, caret | Hard cut | Ring |
 
 Preview stills of the scene types in each style (from `examples/motion-gallery/storyboard.json`) are in
-`motion-templates/<name>/preview/01.jpg` to `10.jpg` (`midnight-ad`'s are frames of the launch ad itself):
+`motion-templates/<name>/preview/01.jpg` to `10.jpg` (`midnight-ad`'s and `plain`'s are frames of the launch ad itself):
 
+![plain](../motion-templates/plain/preview/05.jpg)
 ![airy](../motion-templates/airy/preview/05.jpg)
 ![nocturne](../motion-templates/nocturne/preview/05.jpg)
 ![showroom](../motion-templates/showroom/preview/05.jpg)

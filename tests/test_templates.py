@@ -561,7 +561,9 @@ class Suggest(TemplateCase):
             self.assertTrue(json.loads(path.read_text()).get("best_for"), f"{path} has no best_for")
         pick = self.cli.suggest("motion", "dark ui, fintech, premium", None, cwd=self.root)
         self.assertEqual(pick["id"], "nocturne")
-        self.assertEqual(self.cli.suggest("motion", "a recipe app", None, cwd=self.root)["id"], "airy")
+        # No tag matches: the default, plain.
+        self.assertEqual(self.cli.suggest("motion", "a recipe app", None, cwd=self.root)["id"], "plain")
+        self.assertEqual(self.cli.suggest("motion", "light ui, productivity", None, cwd=self.root)["id"], "daylight")
 
     def test_cli_prints_the_pick_and_the_line_to_tell_the_user(self):
         import contextlib

@@ -136,7 +136,7 @@ Check it:
 node "$P/motion/render-motion.mjs" motion/storyboard.json --check
 ```
 
-Expected: `{"ok":true,"style":"airy","duration":36,...}`.
+Expected: `{"ok":true,"style":"plain","duration":36,...}`.
 
 | If you see | Do this |
 | --- | --- |
@@ -148,7 +148,7 @@ Expected: `{"ok":true,"style":"airy","duration":36,...}`.
 
 ## Step 6: pick a style and check stills
 
-The styles are `airy` (light and friendly, the default), `daylight` (clean white, typed headlines,
+The styles are `plain` (the default: one flat grey stage, the app straight on, one-colour type, no glow or confetti), `airy` (light and friendly), `daylight` (clean white, typed headlines,
 shape sweeps; everyday productivity tools), `midnight-ad` (neutral near-black, one-colour type;
 developer tools), `nocturne` (dark and premium), `papertrail` (paper white, typed mono captions, flat
 windows, soft piano notes; developer tools, agents, explainers) and `showroom` (grey and deep blue,
