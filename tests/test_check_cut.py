@@ -407,14 +407,64 @@ class CheckCutReadability(unittest.TestCase):
         self.assertEqual([r[:2] for r in self.rows([300, 120, 1320, 677])], [("PASS", "W11")])
         self.assertEqual([r[:2] for r in self.rows([450, 180, 1980, 1015.5], (2880, 1620))], [("PASS", "W11")])
 
-    def test_a_zoom_peak_past_2_4x_fails(self):
+    def test_a_zoom_peak_past_2_1x_fails(self):
         zooms = [{"start": 4.0, "scale": 1.8}]
         rows = self.rows([300, 120, 1320, 677], zooms=zooms)
         self.assertEqual([r[:2] for r in rows], [("PASS", "W11"), ("FAIL", "W11")])
         self.assertIn("3.14x", rows[1][2])
-        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.35}])
+        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.2}])
         self.assertEqual([r[0] for r in rows], ["PASS", "PASS"])
 
+
+
+class CheckCutInsideZoom(unittest.TestCase):
+    """Z1, inside style: through a zoom the window must stay at its rest rect; a window that grows or
+    moves (the old camera look) FAILs. The zoom itself is read from plan.json."""
+    ZOOM = {"start": 4.0, "landed": 4.8, "out": 7.8, "end": 8.6, "scale": 1.5, "scene": "01",
+            "shows": [100.0, 60.0, 880.0, 451.25]}
+
+    def rows(self, look, drawn_rect=None, zoom=None):
+        drawn = {**look, "window": {**look["window"], "rect": drawn_rect or look["window"]["rect"]}}
+        frame = window_canvas(drawn).frame()
+        shot = {"scene": "01", "start": 2.0, "end": 12.0, "crop": [0.0, 0.0, 1320.0, 676.88]}
+        plan = {"look": look, "shots": [shot], "runs": []}
+        report, saved = check_cut.Report(), []
+        check_cut.check_inside_zoom(report, (0, 0), zoom or self.ZOOM, plan, lambda t: frame,
+                                    lambda name, t: saved.append(name))
+        self.assertTrue(saved == ["20-run0-zoom0-peak"] or (zoom or self.ZOOM)["scale"] <= 1, saved)
+        return [(r["status"], r["item"], r["text"]) for r in report.rows]
+
+    def test_a_window_at_rest_through_the_zoom_passes_in_every_look(self):
+        for name, look in LOOKS.items():
+            with self.subTest(look=name):
+                rows = self.rows(look)
+                self.assertEqual([r[:2] for r in rows], [("PASS", "Z1"), ("PASS", "Z2-Z3"), ("LOOK", "Z2-Z3"),
+                                                         ("PASS", "Z4"), ("PASS", "Z5")], rows)
+
+    def test_the_built_in_looks_zoom_inside_the_window(self):
+        self.assertEqual({look["zoom"]["style"] for look in LOOKS.values()}, {"inside"})
+
+    def test_a_window_that_grows_or_moves_during_the_zoom_fails(self):
+        look = LOOKS["house"]
+        x, y, w, h = look["window"]["rect"]
+        grown = [round(960 - w * 0.54), round(500 - h * 0.54), round(w * 1.08), round(h * 1.08)]
+        for drawn in (grown, [x + 30, y, w, h], [x, y + 20, w, h]):
+            rows = self.rows(look, drawn)
+            self.assertEqual(rows[0][:2], ("FAIL", "Z1"), (drawn, rows))
+            self.assertIn("at the peak", rows[0][2])
+
+    def test_a_peak_wider_than_the_crop_over_the_scale_passes_it_kept_its_box_in_view(self):
+        rows = self.rows(LOOKS["house"], zoom={**self.ZOOM, "shows": [100.0, 60.0, 1100.0, 564.07]})
+        self.assertEqual([r[:2] for r in rows][:2], [("PASS", "Z1"), ("PASS", "Z2-Z3")], rows)
+
+    def test_a_peak_tighter_than_the_scale_or_outside_the_crop_fails(self):
+        for shows in ([100.0, 60.0, 600.0, 307.67], [900.0, 60.0, 880.0, 451.25]):
+            rows = self.rows(LOOKS["house"], zoom={**self.ZOOM, "shows": shows})
+            self.assertEqual([r[:2] for r in rows][:2], [("PASS", "Z1"), ("FAIL", "Z2-Z3")], rows)
+
+    def test_a_skipped_zoom_is_a_pass_without_measuring(self):
+        rows = self.rows(LOOKS["house"], zoom={**self.ZOOM, "scale": 1.0})
+        self.assertEqual([r[:2] for r in rows], [("PASS", "Z9")])
 
 
 class CheckCutPadding(unittest.TestCase):

@@ -87,11 +87,11 @@ The frame shows the product and nothing else.
 
 ## 7. Zoom (bar 2.4)
 
-- **A camera push,** frame, shadow and all, to **1.8x** onto the target, which stays in view; at
-  most a sliver of window edge shows. Content never zooms inside a fixed frame. Record takes you
+- **A zoom inside the window** to **1.5x** onto the target, which stays in view. The window itself
+  never moves or grows: its padding, corners and shadow stay as they are. Record takes you
   will zoom into with `OUT_SIZE=2880x1620` so the peak stays sharp.
 - **0.8 s in and 0.8 s out, ease-out quint** (most of the move in the first third, then a long
-  soft settle), **motion blur while it moves**, held **2.4 to 4.5 s**.
+  soft settle), held **2.4 to 4.5 s**.
 - **Only where it helps:** zoom onto a small target on a wide page (a dashboard figure, a table row).
   Never zoom a tight crop or a small app that already fills the window; it looks odd. The build
   shrinks or skips such zooms itself (Z9).
@@ -189,7 +189,7 @@ The frame shows the product and nothing else.
 | 1 to 1.5s head, 2 to 3s tail on every take | Start moving on frame one |
 | Hide banners, toasts and personal history | Film a real or personal account |
 | Mask secrets in the page, check every frame | Blur them in post |
-| Camera push to 1.8x where the narration makes a point | Zoom inside a fixed frame, or a slow linear zoom |
+| Zoom the content to 1.5x inside the window where the narration makes a point | Scale the whole window past the frame, or a slow linear zoom |
 | A 3 to 5 s pill: a person or a 6-word statement | A caption on screen for a whole scene |
 | Crop the window to the UI that matters | Show the whole viewport with empty sidebars |
 | Run `check-cut.py` until 0 FAIL | Call a cut finished from one look |

@@ -1,4 +1,5 @@
-"""The product window per frame: rise-in (W6) and whole-window zooms (Z1 to Z4).
+"""The product window per frame: rise-in (W6) and the zooms that move it (Z1 to Z4: the camera and
+window styles; in the house `inside` style the window holds still and Shot.crop_at zooms the content).
 
 Python owns this math. compose.py turns the per-frame integers into ffmpeg expressions, and
 overlay.py maps highlight boxes through the very same numbers, so a box stays glued to the UI.
@@ -9,8 +10,8 @@ import math
 from typing import NamedTuple
 
 from . import spec
-from .easing import EASE_OUT_CUBIC, cubic_bezier, progress
-from .model import Run, Zoom
+from .easing import EASE_OUT_CUBIC, progress
+from .model import Run, Zoom, zoom_ease, zoom_progress  # noqa: F401 (re-exported)
 from .spec import Rect
 
 
@@ -31,11 +32,6 @@ def canvas_size() -> tuple[int, int]:
     """The window layer: the rest window plus transparent margins for its shadow."""
     return (int(spec.WINDOW_REST.w + 2 * spec.CANVAS_PAD_SIDE),
             int(spec.WINDOW_REST.h + spec.CANVAS_PAD_TOP + spec.CANVAS_PAD_BOTTOM))
-
-
-def zoom_ease(x: float) -> float:
-    """Z4: ease-out quint by default; a look template may give its own cubic-bezier."""
-    return cubic_bezier(*spec.ZOOM_EASE)(x)
 
 
 def camera_target(zoom: Zoom) -> tuple[float, float]:
@@ -76,17 +72,6 @@ def zoom_center(zoom: Zoom) -> tuple[float, float]:
     return x, y
 
 
-def zoom_progress(zoom: Zoom, t: float) -> float:
-    """0 at rest, 1 at full zoom; eases in, holds, eases out (Z4, Z5)."""
-    if t < zoom.at or t >= zoom.end:
-        return 0.0
-    if t < zoom.landed:
-        return zoom_ease(progress(t, zoom.at, spec.ZOOM_MOVE_SECONDS))
-    if t < zoom.out_start:
-        return 1.0
-    return 1.0 - zoom_ease(progress(t, zoom.out_start, spec.ZOOM_MOVE_SECONDS))
-
-
 def rise_offset(t: float) -> float:
     """Px the window sits below its rest position while rising in (W6)."""
     travel = spec.ENTRY_FROM_TOP - spec.WINDOW_REST.y
@@ -94,10 +79,11 @@ def rise_offset(t: float) -> float:
 
 
 def window_rect(run: Run, t: float) -> Rect:
-    """The window in frame px at run time t (seconds since the run started)."""
+    """The window in frame px at run time t (seconds since the run started). In the inside style a
+    zoom never moves it: it stays at rest, padding, corners and shadow included (Z1)."""
     rest = spec.WINDOW_REST.center
     scale, (cx, cy) = 1.0, rest
-    for zoom in run.zooms:
+    for zoom in (() if spec.ZOOM_STYLE == "inside" else run.zooms):
         p = zoom_progress(zoom, t)
         if p > 0 and zoom.scale <= 1:
             break  # a skipped zoom (Z9): the window holds still

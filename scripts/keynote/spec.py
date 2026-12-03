@@ -55,18 +55,19 @@ WIDE_MIN_HOLD = 0.6                              # W9, a shorter wide hold is no
 WIDE_AFTER = 1.0                                 # W9, seconds the scene keeps on its crop after the push
 WIDE_TIGHT = 0.85                                # W9, a crop narrower than this share of the take is tight
 
-# 2.4 Zoom. The house zoom is a camera move (Screen Studio style): fast off the mark, a long soft
-# settle, a deep push onto the target and motion blur while it moves. `window` is the older keynote
-# style, where the whole window grows a little and stays inside the frame (Z2/Z3 below apply to it).
-ZOOM_STYLE = "camera"                            # Z1: camera | window
-ZOOM_MAX = 1.8                                   # Z2: camera default; window looks use about 1.15
+# 2.4 Zoom. The house zoom is `inside` (Screen Studio style): the window stays at rest, padding,
+# corners and shadow untouched, and the content inside it zooms toward the target, fast off the mark
+# with a long soft settle. `camera` scales the whole window past the frame, with motion blur; `window`
+# is the older keynote style, where the whole window grows a little and stays inside the frame.
+ZOOM_STYLE = "inside"                            # Z1: inside | camera | window
+ZOOM_MAX = 1.5                                   # Z2: house default; window looks use about 1.15
 ZOOM_MOVE_SECONDS = 0.80                         # Z4, both ways
 ZOOM_EASE = (0.22, 1, 0.36, 1)                   # Z4, ease-out quint: 90% of the move in the first third
 ZOOM_CAMERA_MARGIN = 40                          # Z3 (camera): px of window edge the view may show past
-ZOOM_BLUR = True                                 # Z8: motion blur while the window moves
+ZOOM_BLUR = True                                 # Z8: motion blur while the window moves (never in an inside zoom)
 ZOOM_BLUR_MAX = 8.0                              # Z8: strongest gaussian sigma, px
 ZOOM_BLUR_PER_PX = 0.18                          # Z8: sigma per px a window corner moves in one frame
-ZOOM_MAX_UI = 2.4                                # Z9: UI at most this many times its CSS size at full zoom
+ZOOM_MAX_UI = 2.1                                # Z9: UI at most this many times its CSS size at full zoom
 ZOOM_MIN_GAIN = 1.25                             # Z9: a zoom that would add less than this is dropped
 READ_UI_MAX = 2.0                                # W11: UI at most this many times its CSS size at rest
 READ_UI_MIN = 1.0                                # W11: below its CSS size, app text gets hard to read

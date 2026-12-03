@@ -18,9 +18,9 @@ from keynote import look as looks, spec  # noqa: E402
 from keynote.brand import background_fields, load_brand  # noqa: E402
 from keynote.compose import piecewise  # noqa: E402
 from keynote.easing import EASE_IN_OUT_CUBIC, EASE_IN_OUT_SINE, EASE_OUT_CUBIC, cubic_bezier  # noqa: E402
-from keynote.model import (Callout, Card, PlanError, Run, Zoom, accent_index, card_kind, fit_crop,  # noqa: E402
+from keynote.model import (Callout, Card, PlanError, Run, Shot, Zoom, accent_index, card_kind, fit_crop,  # noqa: E402
                            rest_ui_scale)
-from keynote.overlay import box_geometry, pill_state, title_card_state  # noqa: E402
+from keynote.overlay import box_geometry, box_state, pill_state, title_card_state  # noqa: E402
 from keynote.spec import Rect  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
 from keynote.voice_sync import end_card_times, match_times, word_offsets  # noqa: E402
@@ -32,6 +32,13 @@ FPS = spec.FPS
 
 def run_with(*zooms, frames=600):
     return Run(shots=(0,), start=0, frames=frames, zooms=tuple(zooms), fade_out=False)
+
+
+def use_style(test: unittest.TestCase, style: str) -> None:
+    """Draws zooms in an older style for one test (the house style is `inside`)."""
+    house = spec.ZOOM_STYLE
+    spec.ZOOM_STYLE = style
+    test.addCleanup(setattr, spec, "ZOOM_STYLE", house)
 
 
 def evaluate(expression: str, t: float) -> float:
@@ -88,8 +95,7 @@ class WindowMotion(unittest.TestCase):
 
     def test_window_style_zoom_peaks_at_1_15_and_keeps_40_px_clear(self):
         self.reference_window()
-        spec.ZOOM_STYLE = "window"
-        self.addCleanup(setattr, spec, "ZOOM_STYLE", "camera")
+        use_style(self, "window")
         for focus in ((180, 100), (1740, 900), (960, 500), (1700, 150)):
             zoom = Zoom(1.0, 1.15, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
@@ -101,6 +107,7 @@ class WindowMotion(unittest.TestCase):
 
     def test_window_style_pan_moves_the_centre_at_most_70_px_toward_the_target(self):
         self.reference_window()
+        use_style(self, "window")
         zoom = Zoom(1.0, 1.15, (1700, 900), 3.0)
         cx, cy = zoom_center(zoom)
         self.assertLessEqual(((cx - 960) ** 2 + (cy - 500) ** 2) ** 0.5, 70.001)
@@ -117,6 +124,7 @@ class WindowMotion(unittest.TestCase):
         self.assertEqual(zoom_progress(zoom, zoom.end), 0)
 
     def test_camera_zoom_pushes_deep_and_keeps_the_focus_on_screen(self):
+        use_style(self, "camera")
         for focus in ((300, 200), (1700, 850), (960, 500)):
             zoom = Zoom(1.0, 1.8, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
@@ -129,12 +137,14 @@ class WindowMotion(unittest.TestCase):
             self.assertGreaterEqual(frame.x + frame.w, 1920 - 40 * 1.8 - 1)
 
     def test_camera_zoom_at_rest_and_at_full_zoom_match_the_ends_of_the_move(self):
+        use_style(self, "camera")
         zoom = Zoom(1.0, 1.8, (1200, 400), 3.0)
         self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(96, 48, 1728, 886))
         self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(96, 48, 1728, 886))
 
     def test_whole_window_scales_including_its_canvas(self):
         self.reference_window()
+        use_style(self, "window")
         zoom = Zoom(1.0, 1.15, (960, 500), 3.0)
         frames = run_frames(run_with(zoom, frames=200))
         widths = {f.w for f in frames}
@@ -164,6 +174,7 @@ class Geometry(unittest.TestCase):
         self.assertAlmostEqual(box.h, 32 * k + 18, places=3)
 
     def test_highlight_box_moves_with_a_zooming_window(self):
+        use_style(self, "window")
         crop = Rect(540, 150, 840, 430.77)
         zoom = Zoom(1.0, 1.15, (960, 500), 3.0)
         run = run_with(zoom)
@@ -453,7 +464,7 @@ class Plans(unittest.TestCase):
         wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
         self.assertFalse([w for w in self.plan(wide).warnings if "too zoomed in" in w])
 
-    def test_an_automatic_zoom_never_takes_the_ui_past_2_4x(self):
+    def test_an_automatic_zoom_never_takes_the_ui_past_2_1x(self):
         wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
         plan = self.plan(wide)
         shot = plan.shots[1]
@@ -476,7 +487,7 @@ class Plans(unittest.TestCase):
                {"card": "b", "title": "Bye"}]
         plan = self.plan(old)
         self.assertEqual(len(plan.runs[0].zooms), 1)
-        self.assertEqual(plan.runs[0].zooms[0].scale, 1.6)  # within the camera zoom's 1.8x
+        self.assertEqual(plan.runs[0].zooms[0].scale, 1.5)  # an old factor is capped at the house zoom
         self.assertEqual(plan.callouts[0].text, "It works.")
         self.assertTrue(any("old [factor" in w for w in plan.warnings))
 
@@ -918,6 +929,7 @@ class LookColoursFollowTheProduct(unittest.TestCase):
 
 class MotionBlur(unittest.TestCase):
     def test_the_window_blurs_only_while_it_moves_and_most_early_in_the_move(self):
+        use_style(self, "camera")
         from keynote.blur import window_speed
         zoom = Zoom(1.0, 1.8, (960, 500), 3.0)
         frames = run_frames(run_with(zoom, frames=240))
@@ -961,11 +973,11 @@ class ZoomOnlyWhenItHelps(unittest.TestCase):
 
     def test_a_wide_crop_gets_the_full_house_zoom(self):
         scale, warn = self.needed(1800)  # UI at about 1.15x its CSS size at rest
-        self.assertEqual((scale, warn), (1.8, []))
+        self.assertEqual((scale, warn), (1.5, []))
 
     def test_a_medium_crop_zooms_less_so_the_ui_is_never_blown_up(self):
         scale, warn = self.needed(1400)
-        self.assertLess(scale, 1.8)
+        self.assertLess(scale, 1.5)
         self.assertGreater(scale, 1.2)
         self.assertIn("Z9", warn[0])
 
@@ -978,6 +990,204 @@ class ZoomOnlyWhenItHelps(unittest.TestCase):
         zoom = Zoom(1.0, 1.0, (960, 500), 3.0)
         for t in (1.1, 2.0, 4.5):
             self.assertEqual(window_rect(run_with(zoom), t), Rect(96, 48, 1728, 886))
+
+
+def shot_with(*zooms, crop=Rect(300, 120, 1320, 676.88), frames=300, **more) -> Shot:
+    return Shot(index=1, key="01", source=Path("01-a-t1.mp4"), trim_in=0.0, trim_out=frames / FPS, speed=1.0,
+                start=0, frames=frames, crop=crop, source_size=(1920, 1080), zooms=tuple(zooms), **more)
+
+
+class InsideZoom(unittest.TestCase):
+    """Z1 to Z3, house style: the window never moves or grows; the content inside it zooms."""
+    REST = Rect(96, 48, 1728, 886)
+    WIDE = [{"card": "intro", "title": "Hello there", "subtitle": "Sub"},
+            {"scene": "01", "stem": "01-a", "trim": [0, 8], "crop": [0, 0, 1920, 984.6],
+             "zooms": [{"at": 2.0, "focus": [400, 300], "dur": 2.5}], "highlights": [{"rect": [300, 280, 200, 30]}]},
+            {"card": "end", "title": "Bye now"}]
+
+    def plan(self, sequence, size=(1920, 1080)):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg, raw = make_demo(Path(tmp), sequence)
+            return build_plan(cfg, raw, lambda path: (12.0, size))
+
+    def test_the_house_style_is_inside_at_1_5x(self):
+        self.assertEqual((spec.ZOOM_STYLE, spec.ZOOM_MAX, spec.ZOOM_MAX_UI), ("inside", 1.5, 2.1))
+
+    def test_the_window_never_moves_or_grows_during_a_zoom(self):
+        for focus in ((96, 48), (1824, 934), (960, 500)):
+            zoom = Zoom(1.0, 1.5, focus, 3.0)
+            run = run_with(zoom, frames=240)
+            rise = round(spec.ENTRY_SECONDS * FPS)
+            frames = run_frames(run)
+            self.assertEqual(set(frames[rise:]), {quantize(self.REST)})  # at rest on every frame of the zoom
+            self.assertEqual({(f.x, f.w, f.h) for f in frames}, {(96, 1728, 886)})  # the rise only moves it down
+            for t in (zoom.at + 0.1, zoom.landed, zoom.landed + 1, zoom.out_start + 0.2):
+                self.assertEqual(window_rect(run, t), self.REST)
+
+    def test_at_the_peak_the_window_shows_the_crop_over_the_scale_centred_on_the_focus(self):
+        zoom = Zoom(1.0, 1.5, (900, 400), 3.0)  # focus in px of the take
+        shot = shot_with(zoom)
+        self.assertEqual(shot.crop_at(0.99), shot.crop)
+        peak = shot.crop_at(zoom.landed + 1)
+        self.assertAlmostEqual(peak.w, shot.crop.w / 1.5, places=6)
+        self.assertAlmostEqual(peak.h, shot.crop.h / 1.5, places=6)
+        self.assertAlmostEqual(peak.center[0], 900, places=6)
+        self.assertAlmostEqual(peak.center[1], 400, places=6)
+        self.assertEqual(shot.crop_at(zoom.end), shot.crop)
+
+    def test_a_focus_at_a_corner_keeps_the_view_inside_the_scenes_crop(self):
+        for focus in ((300, 120), (1620, 796.88), (0, 1080), (1620, 120)):
+            zoom = Zoom(1.0, 1.5, focus, 3.0)
+            shot = shot_with(zoom)
+            for n in range(shot.frames):
+                rect = shot.crop_at(n / FPS)
+                self.assertGreaterEqual(rect.x, shot.crop.x - 1e-6)
+                self.assertGreaterEqual(rect.y, shot.crop.y - 1e-6)
+                self.assertLessEqual(rect.right, shot.crop.right + 1e-6)
+                self.assertLessEqual(rect.bottom, shot.crop.bottom + 1e-6)
+                self.assertAlmostEqual(rect.w / rect.h, shot.crop.w / shot.crop.h, places=6)
+            self.assertAlmostEqual(shot.crop_at(zoom.landed).w, shot.crop.w / 1.5, places=6)
+
+    def test_the_content_eases_in_and_out_like_every_zoom(self):
+        zoom = Zoom(1.0, 1.5, (900, 400), 3.0)
+        shot = shot_with(zoom)
+        gain = lambda t: (shot.crop.w - shot.crop_at(t).w) / (shot.crop.w - shot.crop.w / 1.5)  # noqa: E731
+        for t in (1.1, 1.0 + 0.8 / 3, zoom.landed, zoom.out_start + 0.3):
+            self.assertAlmostEqual(gain(t), zoom_progress(zoom, t), places=6)
+
+    def test_a_skipped_zoom_and_the_older_styles_leave_the_content_alone(self):
+        still = shot_with(Zoom(1.0, 1.0, (900, 400), 3.0))
+        self.assertEqual(still.crop_at(2.5), still.crop)
+        self.assertFalse(still.animated)
+        shot = shot_with(Zoom(1.0, 1.5, (900, 400), 3.0))
+        self.assertTrue(shot.animated)
+        use_style(self, "camera")
+        self.assertEqual(shot.crop_at(2.5), shot.crop)
+        self.assertFalse(shot.animated)
+
+    def test_a_plan_gives_each_scene_its_zooms_on_its_own_clock(self):
+        plan = self.plan(self.WIDE)
+        shot, zoom = plan.shots[0], plan.runs[0].zooms[0]
+        self.assertEqual(len(shot.zooms), 1)
+        self.assertAlmostEqual(shot.zooms[0].at, 2.0, places=6)
+        self.assertEqual(shot.zooms[0].scale, zoom.scale)
+        self.assertAlmostEqual(shot.zooms[0].focus[0], 400, places=3)  # px of the take
+        self.assertAlmostEqual(shot.zooms[0].focus[1], 300, places=3)
+        self.assertEqual(set(run_frames(plan.runs[0])[30:]), {quantize(self.REST)})
+
+    def test_the_ui_is_never_magnified_past_the_bar_at_the_peak(self):
+        for width in (1920, 1700, 1500, 1320):
+            sequence = [{**i, "crop": [0, 0, width, width / 1.95]} if "scene" in i else i for i in self.WIDE]
+            plan = self.plan(sequence)
+            shot = plan.shots[0]
+            peak = shot.crop_at(shot.zooms[0].landed + 0.5)
+            ui = spec.WINDOW_REST.w / peak.w * shot.source_size[0] / spec.CSS_WIDTH
+            self.assertLessEqual(ui, spec.ZOOM_MAX_UI + 0.01, width)
+            self.assertLessEqual(shot.zooms[0].scale, spec.ZOOM_MAX)
+        self.assertEqual(self.plan(self.WIDE).shots[0].zooms[0].scale, 1.5)  # a wide page gets the full zoom
+
+    def test_a_highlight_stays_on_its_target_at_the_peak(self):
+        plan = self.plan(self.WIDE)
+        shot, h = plan.shots[0], plan.highlights[0]
+        t = h.start + 1.0  # the box is fully in, the zoom holds
+        local = t - shot.start / FPS
+        view = shot.crop_at(local)
+        self.assertAlmostEqual(view.w, shot.crop.w / 1.5, places=3)
+        frame = quantize(window_rect(plan.runs[0], t - plan.runs[0].start / FPS))
+        self.assertEqual((frame.x, frame.y, frame.w, frame.h), (96, 48, 1728, 886))
+        x, y, w, hh = box_state(h, shot, t, frame)[:4]
+        k = 1728 / view.w  # 1.35 frame px per take px: 0.9 at rest times the 1.5x zoom
+        self.assertAlmostEqual(k, 1.35, places=3)
+        self.assertAlmostEqual(x, 96 + (300 - view.x) * k - 15, delta=0.06)
+        self.assertAlmostEqual(y, 48 + (280 - view.y) * k - 9, delta=0.06)
+        self.assertAlmostEqual(w, 200 * k + 30, delta=0.06)
+        self.assertAlmostEqual(hh, 30 * k + 18, delta=0.06)
+        self.assertTrue(96 <= x and x + w <= 1824 and 48 <= y and y + hh <= 934)  # inside the window
+        self.assertFalse([w for w in plan.warnings if "outside what the window shows" in w])
+
+    def boxed(self, rect):
+        plan = self.plan([{**i, "highlights": [{"rect": rect}]} if "scene" in i else i for i in self.WIDE])
+        shot, h = plan.shots[0], plan.highlights[0]
+        return plan, shot, h, shot.zoom_rect(shot.zooms[0])
+
+    def test_a_zoom_aimed_away_from_its_box_shifts_to_keep_the_whole_box_in_view(self):
+        """The reported fault: a zoom that cuts through the thing it highlights reads as cropped."""
+        for rect in ([1600, 800, 200, 30], [20, 20, 200, 30], [900, 20, 300, 40]):
+            plan, shot, h, view = self.boxed(rect)
+            self.assertLessEqual(view.x, h.rect.x, rect)
+            self.assertLessEqual(view.y, h.rect.y, rect)
+            self.assertGreaterEqual(view.right, h.rect.right, rect)
+            self.assertGreaterEqual(view.bottom, h.rect.bottom, rect)
+            self.assertAlmostEqual(view.w, shot.crop.w / shot.zooms[0].scale, places=3)  # still the full zoom
+            self.assertTrue(shot.crop.x <= view.x and view.right <= shot.crop.right + 1e-6)
+            self.assertFalse([w for w in plan.warnings if "(Z3)" in w], rect)
+
+    def test_a_box_wider_than_the_zoomed_view_makes_the_zoom_gentler_not_cropped(self):
+        plan, shot, h, view = self.boxed([200, 300, 1500, 60])
+        self.assertGreater(view.w, shot.crop.w / shot.zooms[0].scale)
+        self.assertLessEqual(view.w, shot.crop.w + 1e-6)
+        self.assertAlmostEqual(view.w / view.h, shot.crop.w / shot.crop.h, places=3)
+        self.assertTrue(view.x <= h.rect.x and h.rect.right <= view.right)
+
+    def test_a_zoom_still_on_at_a_cut_carries_into_the_next_scene(self):
+        sequence = [{"card": "intro", "title": "Hello there", "subtitle": "Sub"},
+                    {"scene": "01", "stem": "01-a", "trim": [0, 4], "crop": [0, 0, 1920, 984.6],
+                     "zooms": [{"at": 2.0, "focus": [400, 300], "dur": 2.5}]},
+                    {"scene": "02", "stem": "02-b", "trim": [0, 6], "crop": [0, 0, 1920, 984.6], "wide": False},
+                    {"card": "end", "title": "Bye now"}]
+        plan = self.plan(sequence)
+        first, second = plan.shots
+        self.assertEqual(len(second.zooms), 1)
+        self.assertAlmostEqual(second.zooms[0].at, -2.0, places=6)
+        self.assertEqual(first.crop_at(4.0 - 1 / FPS), second.crop_at(0.0))  # no jump at the cut
+        self.assertEqual(second.crop_at(second.zooms[0].end), second.crop)
+
+    def test_the_content_is_drawn_per_frame_at_the_rest_size(self):
+        from keynote.compose import content_scale, shot_chain, wide_frames
+        zoom = Zoom(1.0, 1.5, (960, 458), 3.0)
+        shot = shot_with(zoom, crop=Rect(0, 0, 1920, 984.62))
+        self.assertEqual(content_scale(run_with(zoom)), 1.0)
+        frames = wide_frames(shot)
+        self.assertEqual(frames[0], (1728, 972, 0, 0))
+        w, h, x, y = frames[round((zoom.landed + 1) * FPS)]
+        self.assertEqual((w, h), (2592, 1458))  # the take drawn 1.5x larger behind the same window
+        self.assertEqual((x, y), (-432, -175))
+        graph = shot_chain("0:v", shot, "s0")
+        self.assertIn("eval=frame", graph)
+        self.assertIn("color=c=white:s=1728x886", graph)
+
+    def test_an_inside_zoom_adds_no_motion_blur(self):
+        from keynote.blur import sigmas
+        from types import SimpleNamespace
+        zoom = Zoom(1.0, 1.5, (900, 400), 3.0)
+        run, shot = run_with(zoom, frames=240), shot_with(zoom, frames=240)
+        plan = SimpleNamespace(total_frames=240, runs=[run], shots=[shot])
+        self.assertEqual(max(sigmas(plan, {0: run_frames(run)})), 0)
+
+    def test_a_template_that_names_camera_still_gets_the_camera_move(self):
+        looks.apply(looks.effective({"zoom": {"style": "camera", "scale": 1.8}}))
+        self.addCleanup(looks.reset)
+        self.assertEqual(spec.ZOOM_STYLE, "camera")
+        for focus in ((300, 200), (1700, 850), (960, 500)):
+            zoom = Zoom(1.0, 1.8, focus, 3.0)
+            frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
+            self.assertEqual((frame.w, frame.h), (3110, 1595))
+            self.assertLessEqual(frame.x, 40 * 1.8 + 1)
+            self.assertGreaterEqual(frame.x + frame.w, 1920 - 40 * 1.8 - 1)
+        centre = quantize(window_rect(run_with(Zoom(1.0, 1.8, (960, 500), 3.0)), 2.5))
+        self.assertEqual((centre.x, centre.y), (-595, -274))
+        corner = quantize(window_rect(run_with(Zoom(1.0, 1.8, (300, 200), 3.0)), 2.5))
+        self.assertEqual((corner.x, corner.y), (72, 72))
+        plan = self.plan(self.WIDE)
+        self.assertEqual(plan.shots[0].crop_at(4.0), plan.shots[0].crop)  # the content is not zoomed twice
+        looks.reset()
+        self.assertEqual(spec.ZOOM_STYLE, "inside")
+
+    def test_a_template_that_names_window_still_grows_the_window(self):
+        looks.apply(looks.effective({"window": {"rect": [180, 100, 1560, 800]}, "zoom": {"style": "window", "scale": 1.15}}))
+        self.addCleanup(looks.reset)
+        frame = quantize(window_rect(run_with(Zoom(1.0, 1.15, (960, 500), 3.0)), 2.5))
+        self.assertEqual((frame.x, frame.y, frame.w, frame.h), (63, 40, 1794, 920))
 
 
 class Clicks(unittest.TestCase):

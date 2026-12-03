@@ -166,7 +166,7 @@ cat > "$D/demo-short.json" <<'EOF2'
   { "scene": "01", "stem": "01-the-thread", "take": 1, "trim": [1.0, 5.0], "crop": [160, 150, 1400, 718],
     "callouts": [{ "at": 0.76, "dur": 3.0, "kind": "statement", "text": "The deal is agreed." }] },
   { "scene": "05", "stem": "05-approve", "take": 1, "trim": [0.5, 6.5], "crop": [160, 150, 1400, 718], "wide": false,
-    "zooms": [{ "at": 0.5, "focus": [700, 420], "dur": 2.5 }],
+    "zooms": [{ "at": 0.5, "focus": [1170, 690], "dur": 2.5 }],
     "highlights": [{ "rect": [1050, 670, 240, 40] }], "voiceover": "Approve it." },
   { "card": "outro", "kind": "end", "title": "Acme Invoice Bot", "accent": "Invoice", "subtitle": "acme.example.com", "duration": 3.0, "outro": 3.5,
     "voiceover": "Acme invoice bot." } ] }
@@ -193,6 +193,10 @@ exists "$D/editor-handoff/03-edited-segments/02-05.mp4"
 exists "$D/storyboard/index.html"; exists "$D/storyboard/storyboard.png"; exists "$D/storyboard/frames/02-01-wide.png"
 grep -q 'Opens on the whole page' "$D/storyboard/index.html" || die "storyboard does not show the wide opening"
 [ -e "$D/storyboard/.work" ] && die "storyboard left its work folder behind"; ok "storyboard renders the plan and cleans up"
+exists "$D/storyboard/looks/house-1.png"; exists "$D/storyboard/looks/paper-2.png"
+grep -q 'name="choice-look" value="paper"' "$D/storyboard/index.html" || die "preview does not offer the looks to pick"
+grep -q 'src="looks/paper-1.png"' "$D/storyboard/index.html" || die "preview does not show the demo drawn in each look"
+[ -e "$D/storyboard/.look-work" ] && die "look samples left their work folder behind"; ok "preview offers every look, drawn on this demo"
 
 step "narrate (own voice files, so it runs without say or an API key)"
 tone() {  # out seconds frequency: a speech-like test line (tone + soft pink noise, 4 syllables a second)
@@ -250,8 +254,10 @@ bar W7 "no background-only frame at the cut"
 bar W9 "tight scenes open on the whole page first"
 bar Z4 "zoom moves in 0.8 s"
 bar Z5 "zoom holds 2.4 to 4.5 s"
-grep -qE "^LOOK +Z2-Z3 .*camera push" "$TMP/bar.log" || die "camera zoom framing is listed for a look (Z2-Z3)"
-ok "camera zoom framing listed for a look by eye (Z2-Z3)"
+bar Z1 "window stays at rest while the content zooms inside it"
+grep -qE "^PASS +Z2-Z3 .*of the take at its peak" "$TMP/bar.log" || die "the inside zoom's peak view is not checked (Z2-Z3)"
+grep -qE "^LOOK +Z2-Z3 .*inside the window" "$TMP/bar.log" || die "inside zoom framing is listed for a look (Z2-Z3)"
+ok "inside zoom framing listed for a look by eye (Z2-Z3)"
 bar H1-H5 "highlight box 0.17 s after the zoom lands"
 bar H8 "UI under the highlight holds still"
 bar C4 "statement pill: short, in the product colour"

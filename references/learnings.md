@@ -160,8 +160,11 @@ reveal; sandbox accounts only; list everything created on camera in THROWAWAYS.m
   only while moving, a big arrow cursor, a short click on every press, no music. To study a reference,
   tile frames at 10 fps around each transition (`fps=10,tile=6x5`) and find clicks with
   `silencedetect`; measure, never copy its audio.
-- A camera zoom needs the pixels: plan a zoom on a wide page, then encode that take with
-  `OUT_SIZE=2880x1620`. At 1080p a 1.8x zoom looks soft at the peak.
+- A zoom needs the pixels: plan a zoom on a wide page, then encode that take with
+  `OUT_SIZE=2880x1620`. At 1080p a 1.5x zoom looks soft at the peak.
+- **The camera push read as cropped**: scaling the whole window to 1.8x ran it off the frame on three
+  sides and chopped app text at the frame edge. The house zoom now happens inside the window
+  (`zoom.style: "inside"`, 1.5x): the window keeps its padding and only its content zooms.
 
 - A zoom is only as sharp as its source. Takes are encoded at 1920x1080 and the motion engine also
   capped clips at 1920 wide, so a `uiFocus` into half the frame doubled every pixel and the owner

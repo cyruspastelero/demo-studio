@@ -5,7 +5,7 @@ Built-in look template `paper`, made by hand for demo-studio (no reference video
 - Frame: a small 1152x591 window at (384, 236) with wide cream margins, square corners, a hairline and a soft warm shadow
 - Type: Instrument Serif Regular 140 px titles, -2 tracking, one colour, no animation: they are simply there. Captions stay in Inter
 - Captions: above the window (centred at y 150), 56 px tall with 4 px corners
-- Motion: the house camera zoom (1.8x in 0.8 s, ease-out quint, motion blur); the window rises in over 0.9 s
+- Motion: the house zoom inside the window (1.5x in 0.8 s, ease-out quint); the window rises in over 0.9 s
 - Ending: a plain 6 s end card, no sweep
 - Audio: as the house look (-14 LUFS, music 13 dB under the voice)
 

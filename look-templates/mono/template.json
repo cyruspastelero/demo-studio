@@ -45,8 +45,8 @@
       "shadow": "0 0 0 1px rgba(0,0,0,0.16)"
     },
     "zoom": {
-      "style": "camera",
-      "scale": 1.8,
+      "style": "inside",
+      "scale": 1.5,
       "dur": 0.8,
       "ease": [
         0.22,

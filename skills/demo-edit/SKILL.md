@@ -14,6 +14,14 @@ P="${CLAUDE_PLUGIN_ROOT:-$(d=$PWD; while [ "$d" != / ] && [ ! -f "$d/.claude-plu
 Every render script checks its config against `$P/schemas/` first and prints `PROGRESS` and
 `OUTPUT <path>` lines. Look rules: `$P/references/style-guide.md`. The bar every cut must pass: `$P/docs/quality-bar.md`.
 
+## Step 0: was the preview approved?
+
+Open the demo's README.md. If "Decisions" has a `Preview approved` line and the plan has not changed
+since, go to Step 1. If not (the takes came from elsewhere, or the user asked to "cut it" or change
+the look), show a preview before any render: skill `demo-studio`, Step 4b, steps 2 to 7 (with the
+takes recorded, the page draws them and its button says "Approve and cut the video"). A cut takes
+many minutes; the preview takes about one, so the user corrects the framing, look and wording first.
+
 ## Step 1: review reel (always first)
 
 ```bash
@@ -58,14 +66,14 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    Zoom only where it helps (Z9): a wide page (dashboard, table) with a small target, at the moment the
    narration makes the point. On a tight crop or a small app that already fills the window, leave
    `zooms` out. If the build prints `zooms[N]: skipped, the crop already shows the UI at ...` or
-   `zooms to 1.3x, not 1.8x`, the engine judged the zoom unnecessary: remove it from demo.json (or set
+   `zooms to 1.3x, not 1.5x`, the engine judged the zoom unnecessary: remove it from demo.json (or set
    `scale` only if you really mean to force it).
 
    Times in a scene are seconds after `trim` and `speed`. Crop width: **1152 to 1920** (UI 2.0x to
    1.2x its size), as tight around the app as that allows: start from the app's own edges (the
    scout `region` rect) plus a small margin. Never go under 1152 to make small text bigger. If a detail is too small, that is what a zoom is for. Before building, run
    `python3 -I "$P/scripts/plan-lint.py" .`: a `FAIL W11` names the scene and the width to widen to. A first-scene pill at `at: 0.76` enters just
-   after the window lands. Old fields still build (`zoom` becomes one zoom of up to 1.8x, `caption` a pill)
+   after the window lands. Old fields still build (`zoom` becomes one zoom of up to 1.5x, `caption` a pill)
    but print `WARN`; switch them.
 
 2. Build it **in the background**, and never next to another build, render or test run:
@@ -126,7 +134,7 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `H8` the UI under the box moves / the box frames an empty area | The take scrolls or reflows under the box (it samples the raw take at the box's start, middle and end). Re-time `at`/`dur` to a still moment or re-measure `rect`; if the page must scroll there, re-record that scene with the target still while it is shown |
    | `P2` shot over 8 s | Add a zoom or cut the scene with `trim` |
    | `W12` too much empty page | Set `crop` to the one the line names (it hugs the app) |
-   | `W11` zoomed in too far | Widen that scene's `crop` to the width the line names (>= 1152); for a zoom peak over 2.4x, lower its `scale` or leave `scale` out |
+   | `W11` zoomed in too far | Widen that scene's `crop` to the width the line names (>= 1152); for a zoom peak over 2.1x, lower its `scale` or leave `scale` out |
    | `W10` crop edge cuts through text | Move that edge of `crop` into a gap between lines or columns. The window widens a crop to its shape, so check the widened edges too |
    | `W9` scene opens straight on a tight crop | Start its first zoom later or lengthen `trim`, so the whole page shows first; `"wide": false` only for a part that continues the scene before it |
    | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'auto'` |

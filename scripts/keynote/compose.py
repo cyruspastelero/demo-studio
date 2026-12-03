@@ -37,7 +37,10 @@ CONTENT_SCALE_MAX = 2.0  # the window content is drawn at most this many times i
 
 def content_scale(run: Run) -> float:
     """How much larger than the rest window the run's content is drawn: its deepest zoom, so a zoomed
-    window is scaled down to its frame size, never blown up from the rest size (Z2: sharp at peak)."""
+    window is scaled down to its frame size, never blown up from the rest size (Z2: sharp at peak).
+    1.0 in the inside style: the window stays at rest and each frame is scaled straight from the take."""
+    if spec.ZOOM_STYLE == "inside":
+        return 1.0
     return min(CONTENT_SCALE_MAX, max([1.0, *(z.scale for z in run.zooms)]))
 
 
@@ -46,7 +49,7 @@ def content_size(k: float) -> tuple[int, int]:
 
 
 def shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
-    if shot.wide is not None:
+    if shot.animated:
         return wide_shot_chain(label_in, shot, out, k)
     crop = shot.crop
     w, h, x, y = (int(round(v)) for v in (crop.w, crop.h, crop.x, crop.y))
@@ -58,7 +61,8 @@ def shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
 
 def wide_frames(shot, k: float = 1.0) -> list[tuple[int, int, int, int]]:
     """(scaled width, scaled height, x, y) per frame: the whole take scaled so that this frame's
-    crop_at() rect fills the rest window, and where it sits (negative, top left) inside it (W9)."""
+    crop_at() rect fills the rest window, and where it sits (negative, top left) inside it (W9, and
+    the inside zoom, Z1)."""
     sw, sh = shot.source_size
     out = []
     for i in range(shot.frames):
@@ -70,8 +74,9 @@ def wide_frames(shot, k: float = 1.0) -> list[tuple[int, int, int, int]]:
 
 
 def wide_shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
-    """A shot that opens on the whole page and pushes into its crop: the take is scaled per frame and
-    placed on a fixed rest-window canvas, so the window itself never moves (W7, W9)."""
+    """A shot that opens on the whole page and pushes into its crop, or zooms inside the window: the
+    take is scaled per frame and placed on a fixed rest-window canvas, so the window itself never
+    moves (W7, W9, Z1)."""
     frames = wide_frames(shot, k)
     w, h, x, y = (piecewise([f[i] for f in frames], 0) for i in range(4))
     rest_w, rest_h = content_size(k)
@@ -159,7 +164,7 @@ def composite(plan: Plan, windows: dict[int, list[WindowFrame]], work: Path, bg_
     # Fully opaque frames (the outro) come out of Chrome as RGB PNGs, the rest as RGBA. Without
     # -reinit_filter 0 that format change rebuilds the whole graph mid-cut and resets every trim.
     still = ["-reinit_filter", "0"]
-    inputs = [*still, "-framerate", str(int(1 / spec.BG_KEYFRAME_SECONDS)), "-i", bg_dir / "k%04d.png",
+    inputs = [*still, "-framerate", f"{1 / spec.BG_KEYFRAME_SECONDS:g}", "-i", bg_dir / "k%04d.png",
               *still, "-framerate", rate, "-i", over_dir / "f%05d.png",
               *still, "-framerate", rate, "-i", under_dir / "f%05d.png"]
     run_inputs = []

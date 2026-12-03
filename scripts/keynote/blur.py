@@ -1,4 +1,5 @@
-"""Motion blur while the window moves (Z8): zoom moves and the wide-first push into a crop.
+"""Motion blur while the window moves (Z8): camera and window zoom moves and the wide-first push into
+a crop. An inside zoom leaves the window at rest, so it adds none.
 
 For every frame of the cut we measure how far the window's corners (or the content under them during
 a push) travel per frame, and turn that into a gaussian sigma. compose.py applies it as a few gblur
@@ -54,7 +55,7 @@ def sigmas(plan: Plan, windows: dict[int, list[WindowFrame]]) -> list[float]:
             shot = plan.shots[shot_index]
             if shot.wide is None:
                 continue
-            for i in range(shot.frames):
+            for i in range(min(shot.frames, round(shot.settled * spec.FPS) + 2)):  # the push only
                 f = shot.start + i
                 if not 0 <= f < len(speed) or not 0 <= f - run.start < len(frames):
                     continue

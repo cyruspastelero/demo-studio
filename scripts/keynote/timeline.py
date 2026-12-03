@@ -10,7 +10,7 @@ from typing import Callable
 from . import spec
 from .voice_sync import Measure, WordCues
 from .model import (Callout, Card, Highlight, Plan, PlanError, Run, Shot, Zoom, _card_from, _shot_from,
-                    is_tight, rest_ui_scale, source_to_rest, wide_rect)
+                    is_tight, rest_to_source, rest_ui_scale, source_to_rest, wide_rect)
 
 Probe = Callable[[Path], tuple[float, tuple[int, int]]]
 
@@ -36,12 +36,15 @@ def build_plan(cfg: dict, raw_dir: Path, probe: Probe, measure: Measure | None =
     if any(c.kind == "end" for c in cards[:-1]) or (cards and cards[-1].kind == "end" and items[-1] is not cards[-1]):
         raise PlanError("an end card (kind \"end\") must be the last item of the sequence")
     runs = _runs(items, shots, sequence, warn, cues)
-    shots = _open_wide(shots, runs, sequence, warn)
+    shots = _open_wide(_shot_zooms(shots, runs), runs, sequence, warn)
     by_index = {s.index: s for s in shots}
     items = [by_index.get(i.index, i) if isinstance(i, Shot) else i for i in items]
     zoom_spans = [(r.start / spec.FPS + z.at, r.start / spec.FPS + z.end) for r in runs for z in r.zooms]
     callouts = _callouts(sequence, shots, runs, zoom_spans, warn, cues)
     highlights = _highlights(sequence, shots, runs, warn, cues)
+    shots = _keep_boxes_in_view(shots, highlights, warn)
+    by_index = {s.index: s for s in shots}
+    items = [by_index.get(i.index, i) if isinstance(i, Shot) else i for i in items]
     if items and isinstance(items[0], Shot) and spec.ENTRY_SECONDS > 0:  # window_in 0: already there
         warn.append("sequence[0]: the cut opens on footage, so frame 0 is an empty background; "
                     "start with a title card (bar O1)")
@@ -72,6 +75,24 @@ def _runs(items: list, shots: tuple[Shot, ...], sequence: list[dict], warn: list
     return tuple(runs)
 
 
+def _shot_zooms(shots: tuple[Shot, ...], runs: tuple[Run, ...]) -> tuple[Shot, ...]:
+    """Each shot gets the run's zooms that play over it, on its own clock and with the focus in px of
+    its take: what Shot.crop_at needs to zoom the content inside the window (Z1 inside). A zoom still
+    on when the next scene cuts in carries over (a negative `at`): the same part of the window stays
+    magnified on both sides of the cut, as it did when the whole window zoomed."""
+    out = list(shots)
+    for run in runs:
+        for n in run.shots:
+            shot = shots[n]
+            offset = (shot.start - run.start) / spec.FPS
+            end = offset + shot.frames / spec.FPS
+            own = tuple(Zoom(z.at - offset, z.scale, rest_to_source(z.focus, shot), z.hold)
+                        for z in run.zooms if z.at < end and z.end > offset)
+            if own:
+                out[n] = dataclasses.replace(shot, zooms=own)
+    return tuple(out)
+
+
 def _open_wide(shots: tuple[Shot, ...], runs: tuple[Run, ...], sequence: list[dict],
                warn: list[str]) -> tuple[Shot, ...]:
     """W9: a scene with a tight crop opens on the whole page, holds it WIDE_HOLD s once the window is
@@ -96,6 +117,8 @@ def _open_wide(shots: tuple[Shot, ...], runs: tuple[Run, ...], sequence: list[di
             starts = [z.at - offset for z in run.zooms if offset <= z.at < offset + seconds]
             starts += [float(h["at"]) for h in item.get("highlights", [])
                        if isinstance(h.get("at"), (int, float)) and not isinstance(h.get("at"), bool)]
+            if any(z.at < 0 for z in shot.inside_zooms):
+                starts.append(0.0)  # zoomed in from the scene before: no room to show the whole page
             limit = min([seconds - spec.WIDE_AFTER, *starts])
             hold = min(hold, limit - spec.WIDE_MOVE_SECONDS - lead)
             if hold < spec.WIDE_MIN_HOLD:
@@ -152,7 +175,7 @@ def _zooms(item: dict, shot: Shot, run_start: int, warn: list[str], cues: WordCu
             zooms.append(Zoom(offset + at, min(float(factor), spec.ZOOM_MAX),
                               source_to_rest(shot.from_plan((cx, cy)), shot), hold))
             warn.append(f"{where}.zoom: old [factor, x, y, start, seconds] form; converted to a {min(float(factor), spec.ZOOM_MAX)}x "
-                        "whole-window zoom. Switch to `zooms: [{at, scale, focus, dur}]`")
+                        "zoom. Switch to `zooms: [{at, scale, focus, dur}]`")
     return zooms
 
 
@@ -263,6 +286,49 @@ def _highlights(sequence: list[dict], shots: tuple[Shot, ...], runs: tuple[Run, 
                         f"{spec.HIGHLIGHT_MAX_ON_SCREEN} (H7)")
             break
     return tuple(out)
+
+
+BOX_MARGIN = 28  # frame px kept clear around a box inside a zoomed view (its padding, stroke and halo)
+
+
+def _keep_boxes_in_view(shots: tuple[Shot, ...], highlights: tuple[Highlight, ...],
+                        warn: list[str]) -> tuple[Shot, ...]:
+    """Inside style (Z3): each zoom's view is made to hold every box drawn while it is zoomed in, by
+    shifting it and, when the boxes are wider than the view, zooming in less. Without this a zoom
+    aimed a little off cuts through the very thing it highlights. Warns only when a box still does
+    not fit (it is larger than the scene's crop)."""
+    out = list(shots)
+    for n, shot in enumerate(shots):
+        if not shot.inside_zooms:
+            continue
+        base, margin = shot.start / spec.FPS, BOX_MARGIN / shot.scale
+        zooms = []
+        for zoom in shot.zooms:
+            boxes = [h.rect for h in highlights if h.shot == n and h.start < base + zoom.out_start
+                     and h.end > base + zoom.landed]
+            if not boxes:
+                zooms.append(zoom)
+                continue
+            x0, y0 = max(shot.crop.x, min(b.x for b in boxes) - margin), max(shot.crop.y, min(b.y for b in boxes) - margin)
+            x1 = min(shot.crop.right, max(b.right for b in boxes) + margin)
+            y1 = min(shot.crop.bottom, max(b.bottom for b in boxes) + margin)
+            zooms.append(dataclasses.replace(zoom, keep=spec.Rect(x0, y0, x1 - x0, y1 - y0)))
+        out[n] = dataclasses.replace(shot, zooms=tuple(zooms))
+    for h in highlights:
+        if _zoomed_out_of_view(h, out[h.shot]):
+            warn.append(f"{h.where}: the box is larger than what the window can show while zoomed in; "
+                        "widen the scene's `crop` or shrink the `rect` (Z3)")
+    return tuple(out)
+
+
+def _zoomed_out_of_view(h: Highlight, shot: Shot) -> bool:
+    """Inside style: the box sits in the scene's crop, but the zoom it shows over leaves part of it out."""
+    def holds(view: spec.Rect) -> bool:
+        return (view.x <= h.rect.x + 0.5 and view.y <= h.rect.y + 0.5 and h.rect.right <= view.right + 0.5
+                and h.rect.bottom <= view.bottom + 0.5)
+
+    shown = shot.crop_at(h.start + spec.HIGHLIGHT_IN - shot.start / spec.FPS)
+    return holds(shot.crop) and not holds(shown)
 
 
 def _shot_landings(run: Run, shot: Shot) -> list[tuple[float, float]]:

@@ -366,7 +366,7 @@
           "items": {
             "type": "number"
           },
-          "description": "Old form [factor, x, y, start, seconds]; becomes one 1.15x whole-window zoom. Prefer zooms."
+          "description": "Old form [factor, x, y, start, seconds]; becomes one zoom of at most the house scale (1.5x). Prefer zooms."
         },
         "voiceover": {
           "type": "string"
@@ -393,7 +393,7 @@
           "items": {
             "$ref": "#/$defs/zoomTarget"
           },
-          "description": "Whole-window zooms (1.15x, 1.1 s ease-in-out sine in and out)."
+          "description": "Zooms: the content inside the window eases toward the focus (house: 1.5x, 0.8 s in and out) while the window stays at rest."
         },
         "callouts": {
           "type": "array",
@@ -524,7 +524,7 @@
             "type": "number",
             "minimum": 0
           },
-          "description": "[x, y] in source px: what the zoom points at. The window moves up to 70 px toward it."
+          "description": "[x, y] in source px: what the zoom points at. The zoomed view centres on it and stays inside the scene's crop."
         },
         "dur": {
           "type": "number",

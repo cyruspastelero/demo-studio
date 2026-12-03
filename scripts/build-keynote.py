@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keynote cut from demo.json, built to docs/quality-bar.md: the product in one floating rounded
 window cropped to the UI that matters, rising in once and staying put while clips cut inside it;
-camera zooms (1.8x, ease-out quint, motion blur); red highlight boxes glued to the UI; callout pills
+zooms inside the window (1.5x, ease-out quint); red highlight boxes glued to the UI; callout pills
 under the window; word-by-word title cards in bundled Inter; a timed end card with a brand sweep
 and logo outro; a soft drifting pastel background. Video only: run narrate.py next for voice and music.
 
@@ -213,6 +213,23 @@ def cut_clicks(plan) -> list[float]:
     return sorted(out)
 
 
+def zoom_sidecar(plan, run) -> list[dict]:
+    """A run's zooms on the cut's clock. For an inside zoom, also the scene it lands in and the take
+    rect the window shows at the peak (check-cut.py Z2-Z3)."""
+    base = run.start / spec.FPS
+    out = []
+    for z in run.zooms:
+        entry = {"start": round(base + z.at, 3), "landed": round(base + z.landed, 3),
+                 "out": round(base + z.out_start, 3), "end": round(base + z.end, 3), "scale": z.scale}
+        landed = run.start + z.landed * spec.FPS
+        shot = next((s for s in (plan.shots[i] for i in run.shots) if s.start <= landed < s.start + s.frames), None)
+        if shot and shot.inside_zooms:
+            entry["scene"] = shot.key
+            entry["shows"] = [round(v, 2) for v in shot.crop_at(base + z.landed - shot.start / spec.FPS)]
+        out.append(entry)
+    return out
+
+
 def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict) -> Path:
     """timing.json (narrate.py) and plan.json (check-cut.py)."""
     items = []
@@ -226,11 +243,8 @@ def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_i
                                   "items": items}, indent=2) + "\n")
     runs = []
     for run in plan.runs:
-        base = run.start / spec.FPS
-        runs.append({"start": round(base, 3), "end": round(run.end / spec.FPS, 3),
-                     "zooms": [{"start": round(base + z.at, 3), "landed": round(base + z.landed, 3),
-                                "out": round(base + z.out_start, 3), "end": round(base + z.end, 3),
-                                "scale": z.scale} for z in run.zooms],
+        runs.append({"start": round(run.start / spec.FPS, 3), "end": round(run.end / spec.FPS, 3),
+                     "zooms": zoom_sidecar(plan, run),
                      "cuts": [round(plan.shots[s].start / spec.FPS, 3) for s in run.shots[1:]]})
     sidecar = {"video": final.name, "total": round(plan.seconds, 3), "runs": runs, "shots": shot_sidecar(plan, final.parent),
                "cards": [{"key": c.key, "kind": c.kind, "start": round(c.start / spec.FPS, 3),

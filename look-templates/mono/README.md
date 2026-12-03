@@ -5,7 +5,7 @@ Built-in look template `mono`, made by hand for demo-studio (no reference video)
 - Frame: a 1520x780 window at (200, 72), square corners and a 1 px line instead of a shadow, on one flat grey (no glow, even with a product accent)
 - Type: Geist Mono Medium 120 px titles, -3 tracking, fading in; captions in Geist Mono too
 - Captions: square 52 px tags under the window; highlight boxes 2 px, square, no fill or halo
-- Motion: the house camera zoom (1.8x in 0.8 s, ease-out quint, motion blur); the window rises in over 0.3 s
+- Motion: the house zoom inside the window (1.5x in 0.8 s, ease-out quint); the window rises in over 0.3 s
 - Ending: a short 3 s plain end card, no sweep or logo outro
 - Audio: as the house look (-14 LUFS, music 13 dB under the voice)
 

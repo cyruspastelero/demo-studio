@@ -1,7 +1,7 @@
 {
   "id": "quiet",
   "name": "Quiet",
-  "description": "Silent and to the point: one continuous take of a mid-size window on a dark graphite field, the camera drifting in on what the cursor does, shortcut keycaps under the window, no titles, no voice, no end card.",
+  "description": "Silent and to the point: one continuous take of a mid-size window on a dark graphite field, the view easing in on what the cursor does, shortcut keycaps under the window, no titles, no voice, no end card.",
   "best_for": [
     "dark ui",
     "developer tool",
@@ -46,7 +46,7 @@
       "shadow": "0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.10)"
     },
     "zoom": {
-      "style": "camera",
+      "style": "inside",
       "scale": 1.5,
       "dur": 0.9,
       "ease": [

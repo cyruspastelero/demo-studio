@@ -242,7 +242,7 @@ class Merge(TemplateCase):
     def test_house_defaults_match_spec(self):
         d = looks.defaults()
         self.assertEqual(d["window"]["rect"], [96, 48, 1728, 886])
-        self.assertEqual(d["zoom"], {"style": "camera", "scale": 1.8, "dur": 0.8, "ease": [0.22, 1, 0.36, 1], "blur": True})
+        self.assertEqual(d["zoom"], {"style": "inside", "scale": 1.5, "dur": 0.8, "ease": [0.22, 1, 0.36, 1], "blur": True})
         self.assertEqual(d["pill"]["center_y"], 996)
         self.assertEqual(d["audio"]["lufs"], -14.0)
 
@@ -252,11 +252,11 @@ class Merge(TemplateCase):
 
     def test_template_values_merge_over_defaults_without_touching_them(self):
         merged = looks.effective({"zoom": {"scale": 1.1}, "brand": {"background": {"base": "#000000"}}})
-        self.assertEqual(merged["zoom"], {"style": "camera", "scale": 1.1, "dur": 0.8, "ease": [0.22, 1, 0.36, 1],
+        self.assertEqual(merged["zoom"], {"style": "inside", "scale": 1.1, "dur": 0.8, "ease": [0.22, 1, 0.36, 1],
                                           "blur": True})
         self.assertEqual(merged["brand"]["background"]["base"], "#000000")
         self.assertEqual(len(merged["brand"]["background"]["fields"]), 5)
-        self.assertEqual(looks.defaults()["zoom"]["scale"], 1.8)
+        self.assertEqual(looks.defaults()["zoom"]["scale"], 1.5)
 
     def test_demo_brand_wins_over_template_brand(self):
         template = {"brand": {"accent": "#112233", "ink": "#000000", "background": {"base": "#101010"}}}
@@ -288,11 +288,11 @@ class Merge(TemplateCase):
         self.assertAlmostEqual(zoom_progress(zoom, 1.4), 0.5, places=6)  # symmetric ease, half of 0.8 s
         looks.reset()
         self.assertEqual(spec.WINDOW_REST, spec.Rect(96, 48, 1728, 886))
-        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.8, 5.0, 7.9))
+        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.5, 5.0, 7.9))
         # the house window plus the full shadow margins outgrow the layer, so they are trimmed to fit;
         # what goes lies past the frame edge anyway (side 96 = the window's own x)
         self.assertEqual((spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM), (96, 89, 165))
-        self.assertEqual((spec.WIDE_MOVE_SECONDS, spec.ZOOM_EDGE, spec.ZOOM_STYLE), (0.8, 40, "camera"))
+        self.assertEqual((spec.WIDE_MOVE_SECONDS, spec.ZOOM_EDGE, spec.ZOOM_STYLE), (0.8, 40, "inside"))
 
 
 TODO = REPO / "examples" / "todo-sample"

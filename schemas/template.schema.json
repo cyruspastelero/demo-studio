@@ -91,11 +91,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "style": { "enum": ["camera", "window"], "description": "camera (default): the view pushes deep into the target, fast off the mark with a long soft settle. window: the older keynote style, where the whole window grows a little and keeps zoom.edge px clear of the frame." },
+        "style": { "enum": ["inside", "camera", "window"], "description": "inside (default): the window stays at rest, padding, corners and shadow untouched, and the content inside it zooms toward the target, fast off the mark with a long soft settle. camera: the whole window scales past the frame as the view pushes deep into the target. window: the older keynote style, where the whole window grows a little and keeps zoom.edge px clear of the frame." },
         "scale": { "type": "number", "minimum": 1, "maximum": 3 },
-        "blur": { "type": "boolean", "description": "Motion blur while the window zooms or pushes into a crop (default true)." },
+        "blur": { "type": "boolean", "description": "Motion blur while the window moves in a camera or window zoom, or pushes into a crop (default true). An inside zoom never moves the window, so it has none." },
         "dur": { "type": "number", "minimum": 0.2, "maximum": 4, "description": "Seconds of the move, in and out; the wide-first push into a crop (W9) moves at the same pace." },
-        "edge": { "type": "number", "minimum": 0, "maximum": 200, "description": "Px the zoomed window keeps clear of every frame edge (Z3, default 40). 0 lets a near full-bleed window push in until it fills the frame." },
+        "edge": { "type": "number", "minimum": 0, "maximum": 200, "description": "Window style only: px the zoomed window keeps clear of every frame edge (Z3, default 40). 0 lets a near full-bleed window push in until it fills the frame." },
         "ease": {
           "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": -2, "maximum": 3 },
           "description": "cubic-bezier(x1, y1, x2, y2); x1 and x2 within 0..1."

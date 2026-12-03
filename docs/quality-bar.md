@@ -8,7 +8,7 @@ All sizes are px in a 1920x1080 frame. All times are seconds. "Ease-out cubic" m
 
 ## 1. The bar in one paragraph
 
-A finished cut opens directly on a title, with no black frame. It sits on a soft, slowly drifting background of warm greys with a faint glow in the product's own colour (ember only when a demo names no colour). The product appears in one floating rounded window that is cropped tight to the UI that matters, so app text reads at about 20 px cap height. That window rises in from below frame. It stays put while clips cut inside it, and the whole window (not just its contents) eases up to 1.15x to point at something, then eases back. An outline in the product's own accent colour marks the exact UI element being talked about. Short pill callouts sit centred under the window: a person (avatar + "Name, role") or a statement in the product's accent colour. All type is one grotesk (Inter) at medium weight with tight tracking, in one colour, and words blur in one by one. Narration runs under about 60% of the runtime, over a music bed 12 to 14 dB below it. The cut ends on a timed end card, a brand-gradient sweep, and a logo outro on dark.
+A finished cut opens directly on a title, with no black frame. It sits on a soft, slowly drifting background of warm greys with a faint glow in the product's own colour (ember only when a demo names no colour). The product appears in one floating rounded window that is cropped tight to the UI that matters, so app text reads at about 20 px cap height. That window rises in from below frame. It stays put while clips cut inside it, and to point at something the content inside it eases up to 1.5x toward the target while the window itself holds still, then eases back. An outline in the product's own accent colour marks the exact UI element being talked about. Short pill callouts sit centred under the window: a person (avatar + "Name, role") or a statement in the product's accent colour. All type is one grotesk (Inter) at medium weight with tight tracking, in one colour, and words blur in one by one. Narration runs under about 60% of the runtime, over a music bed 12 to 14 dB below it. The cut ends on a timed end card, a brand-gradient sweep, and a logo outro on dark.
 
 ---
 
@@ -43,35 +43,38 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 |---|---|---|
 | W1 | Rest rectangle | x 96 to 1824, y 48 to 934: **1728x886** (1.95:1), centred horizontally, so about a quarter of the frame is background (the reference's 1560x800 left 40%, which viewers read as too much padding). This leaves a 146 px band below it for callouts. |
 | W2 | Crop | The window shows a **crop** of the recorded UI, not the whole viewport. At rest, UI content is about 1.15x its recorded CSS size (W11 caps it at 2.0x). App body text has a cap height of **≥ 14 px** at rest (reference: 20 px). Empty sidebars and blank margins are cropped away. Never crop tighter to reach the text size: an app with small text gets a wider crop and, where the narration points at something small, a zoom. |
-| W3 | Corner radius | 22 px at rest. It scales with the window (about 40 px at 1.8x). |
+| W3 | Corner radius | 22 px at rest, and through every zoom (an inside zoom never changes the window). In the camera and window styles it scales with the window. |
 | W4 | Fill | `#FFFFFF` for light UI, `#1B1D21` for a dark UI section, with the same geometry |
 | W5 | Shadow | `0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)`. Measured against the bare background: −31 levels 6 px below the bottom edge, −13 at 54 px, −5 at 100 px; −18 just right of the side edge, −4 at 60 px. |
 | W6 | Entry | The window rises from below frame (top edge at y≈1000) to its rest y (48) over **0.70 s, ease-out cubic**. Reference top edge (rest y 100): 6.000→860, 6.200→377, 6.300→242, 6.400→160, 6.500→118, 6.600→102, 6.667→100. The previous card fades and blurs out over the same span. |
 | W7 | Continuity | Inside a sequence, clips **hard-cut inside a stationary window**. The frame never jumps or re-enters. A light-to-dark UI switch is a 3-frame cut with the same geometry. |
 | W8 | Exit to a title card | The window fades out in 4 frames (about 0.13 s), then the title's first word starts. There is no dip through an empty background between two window shots. |
 | W9 | Wide first | A scene with a tight crop (under 85% of the take's width) **opens on the whole page as recorded**, held about **1.2 s** once the window is at rest, so the viewer sees where they are. Then the content eases into the crop over 1.1 s (ease-in-out sine, like Z4) inside the stationary window, and stays there or cuts. A part that continues the scene right before it in the same window may open on its crop (`"wide": false`). A scene never opens straight on a tight crop. |
-| W11 | Not zoomed in too far | Each scene shows enough of the page to read it in context: at rest the UI is **1.0 to 2.0x** its CSS size, so a crop in demo.json px (a 1920 wide take) is at least **1152 px** wide; at a zoom's peak the UI is at most **2.4x**. demo.json positions (crop, focus, rect) are always px of a 1920 wide take, whatever size the take was encoded at (a 2880 wide take is mapped onto them). `plan-lint.py` and `check-cut.py` fail a scene past the bar, and the build warns. |
+| W11 | Not zoomed in too far | Each scene shows enough of the page to read it in context: at rest the UI is **1.0 to 2.0x** its CSS size, so a crop in demo.json px (a 1920 wide take) is at least **1152 px** wide; at a zoom's peak the UI is at most **2.1x**. demo.json positions (crop, focus, rect) are always px of a 1920 wide take, whatever size the take was encoded at (a 2880 wide take is mapped onto them). `plan-lint.py` and `check-cut.py` fail a scene past the bar, and the build warns. |
 | W12 | Hug the app | At most **30%** of the window is empty page around the app. `check-cut.py` finds the app's edges against the plain page in the raw take and fails a crop that could hug tighter, naming the crop to use. A small app that cannot fill the window without passing W11's 2.0x keeps some page around it; that passes. |
 | W10 | Crop edges | No edge of a crop (as widened to the window's shape) runs through a line of text, at any moment the scene shows that crop. An edge that is also the take's own edge does not count. `check-cut.py` reads each scene's raw take and warns with the scene, edge and time. |
 
 ### 2.4 Framing changes (zoom)
 
-The house zoom is a **camera move** (`zoom.style: "camera"`), modelled on Screen Studio-style product
-videos: the view snaps toward the target, settles slowly, pushes deep enough that the UI reads at a
-glance, and blurs while it moves. The older keynote zoom, where the whole window grows to 1.15x and
-stays inside the frame, is `zoom.style: "window"`; Z2 and Z3 give its numbers in brackets.
+The house zoom happens **inside the window** (`zoom.style: "inside"`), modelled on Screen Studio-style
+product videos: the window never moves or grows, and the content inside it snaps toward the target,
+settles slowly and eases back. Nothing is cut off by the frame edge and the padding around the window
+never changes. Two older styles still build for a template that names them: `"camera"`, where the
+whole window scales up past the frame (it reads as cropped, which is why it is no longer the default),
+and `"window"`, where the whole window grows to 1.15x and stays inside the frame. Z1 to Z3 give their
+numbers in brackets.
 
 | # | Property | Bar |
 |---|---|---|
-| Z1 | What moves | The **whole frame** is a camera: window, content and shadow scale together around the target. Content is never zoomed inside a fixed frame. (window: the whole window scales and translates.) |
-| Z2 | Factor | **1.8x** by default (1728x886 → 3110x1595). The take must hold the pixels: the content is drawn at the zoom's size, never blown up from rest (`OUT_SIZE=2880x1620` takes). (window: 1.15x, 1794x920.) |
-| Z3 | Framing | The target stays on screen. The view stays inside the rest window plus 40 px, so a zoom onto a corner shows at most a sliver of window edge and background. (window: ≥ 40 px clear on every side; the centre pans ≤ 70 px.) |
+| Z1 | What moves | Only the **content inside the window**. The window stays at its rest rectangle for the whole zoom: same padding, corners and shadow, never past the frame, never larger. (camera: window, content and shadow scale together around the target and run past the frame. window: the whole window scales and translates.) |
+| Z2 | Factor | **1.5x** by default: at the peak the window shows the scene's crop divided by the scale (same shape), so a 1320 px wide crop shows 880 px. Each frame is scaled straight from the take, so the take must hold the pixels (`OUT_SIZE=2880x1620` takes). (camera: the window grows by the scale, 1728x886 → 3110x1595 at 1.8x. window: 1.15x, 1794x920.) |
+| Z3 | Framing | The view centres on the target and never leaves the scene's crop: a zoom onto a corner stops at that corner, so the window never shows anything the scene did not. A highlight box must sit inside the zoomed view (the build warns when it does not). (camera: the view stays inside the rest window plus 40 px. window: ≥ 40 px clear on every side; the centre pans ≤ 70 px.) |
 | Z4 | Duration / easing | **0.8 s** both in and out, **ease-out quint** `cubic-bezier(0.22, 1, 0.36, 1)`: about 90% of the move lands in the first third, then a long soft settle. The zoom-out leaves just as fast. The wide-first push into a crop (W9) moves the same way. |
 | Z5 | Hold | 2.4 to 4.5 s at full zoom before easing back. |
 | Z6 | Frequency | About one zoom every 11 s. Zoom only to land a point that narration is making. |
-| Z7 | Callout interaction | The zoomed window covers the callout band, so a callout ends before a zoom and does not return until the zoom-out has finished. |
-| Z8 | Motion blur | While the window zooms or pushes into a crop, each frame gets a gaussian blur in proportion to how far the window's corners move that frame (sigma 0.18 per px, up to 8). Frames at rest and at full zoom stay sharp. `zoom.blur: false` turns it off. |
-| Z9 | Only when it helps | A zoom must make the target easier to read. Zoom onto small targets on wide pages (dashboards, tables); never onto a tight crop or a small app that already fills the window. The build caps a zoom so the UI is at most **2.4x** its CSS size at the peak, and drops it (the window holds still) when that leaves less than **1.25x** of zoom (a smaller push is barely seen). An explicit `scale` is kept. |
+| Z7 | Callout interaction | One thing moves at a time: a callout ends before a zoom and does not return until the zoom-out has finished. (In the camera and window styles the zoomed window also covers the callout band.) |
+| Z8 | Motion blur | Motion blur follows window movement. An inside zoom never moves the window, so it has **no motion blur**; that is intended. While the window pushes into a crop (W9), or zooms in the camera and window styles, each frame gets a gaussian blur in proportion to how far the window's corners (or the content under them) move that frame (sigma 0.18 per px, up to 8). Frames at rest and at full zoom stay sharp. `zoom.blur: false` turns it off. |
+| Z9 | Only when it helps | A zoom must make the target easier to read. Zoom onto small targets on wide pages (dashboards, tables); never onto a tight crop or a small app that already fills the window. The build caps a zoom so the UI is at most **2.1x** its CSS size at the peak, and drops it (the window holds still) when that leaves less than **1.25x** of zoom (a smaller push is barely seen). An explicit `scale` is kept. |
 
 ### 2.5 Highlight annotations (red outline on a UI element)
 
@@ -199,7 +202,7 @@ Measured the same way on an earlier sample cut (37.5 s), built by `scripts/build
 | Font | `system-ui` → SF Pro (not licensed to bundle; Linux renders a fallback). Titles 600, captions 600 | Bundled Inter, 500 titles, 400 subtitles | Wrong family and weight, not portable |
 | Callouts | Bare text, SF 600 44 px `#171918`, no pill, avatar or accent. **On screen for the whole scene (8.3 s and 22.6 s).** | 68 px pill at y=962, 30 px Inter 500, 3 to 5 s, person or accent variant | No callout component |
 | Highlights | None | 3 px box in the product's brand accent, radius 12, halo, eased in after a zoom | Missing |
-| Zoom model | Content-only zoompan inside a fixed frame. 1.5x, smoothstep 1.6 s. It crops arbitrarily (logo cut to "rkitekto") and leaves about 30% of the frame as empty grey sidebar (t=33 s). | Camera push 1.8x, 0.8 s ease-out quint, motion blur, target kept in view | Wrong model; too slow, no blur |
+| Zoom model | Content-only zoompan inside a fixed frame. 1.5x, smoothstep 1.6 s. It crops arbitrarily (logo cut to "rkitekto") and leaves about 30% of the frame as empty grey sidebar (t=33 s). | Zoom inside the window to 1.5x, 0.8 s ease-out quint, the view centred on the target and kept inside the scene's crop | Too slow; the view is not aimed, so it crops arbitrarily |
 | Window | Fixed 1600x900 at (160,44) showing the full 16:9 viewport at 0.83x. Body text cap ≈ 13 px at rest. | 1560x800 tight crop at 1.15x, body cap ≥ 18 px | UI about 35% too small; no crop |
 | Background | Flat `#F2F3F5` at every sample point | Five-field drift of warm greys (`#CFCDCA` grey, `#F3CDB4` ember, `#FBFBFA` glow) | No colour, no depth |
 | Transitions | Every cut dips through an empty background (0.4 s out + 0.4 s in; frame at t=3.0 s is blank) | Window rise 0.7 s ease-out, cuts inside a persistent window, no blank frames | Dead air at every join |
@@ -242,14 +245,14 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 - [ ] No uninterrupted window shot is longer than 8 s.
 - [ ] Every tightly cropped scene shows the whole page first and then pushes in, unless it continues the scene before it (`check-cut.py` W9, `plan-lint.py` W9).
 - [ ] No crop edge cuts through a line of text (`check-cut.py` W10).
-- [ ] No scene is zoomed in too far: UI 1.0 to 2.0x its size at rest, at most 2.4x at a zoom's peak (`plan-lint.py` and `check-cut.py` W11).
+- [ ] No scene is zoomed in too far: UI 1.0 to 2.0x its size at rest, at most 2.1x at a zoom's peak (`plan-lint.py` and `check-cut.py` W11).
 - [ ] At most 30% of the window is empty page, unless the app is too small to fill it within W11 (`check-cut.py` W12).
 
 **Every zoom**
-- [ ] The whole window scales with the camera; content does not zoom inside a fixed frame.
-- [ ] At the peak (1.8x) the target is in view and sharp, with at most a sliver of background past the window edge.
+- [ ] The window stays at its rest rectangle through the whole zoom, with its full padding, corners and shadow; only the content inside it zooms (`check-cut.py` Z1).
+- [ ] At the peak (1.5x) the target is in view and sharp, and the view is inside the scene's crop.
 - [ ] Move takes 0.7 to 0.9 s, most of it in the first third, then a soft settle; the zoom-out is just as quick.
-- [ ] Frames mid-move are motion-blurred; frames at rest and at the peak are sharp.
+- [ ] Frames at rest and at the peak are sharp. (Only the camera and window styles blur mid-move.)
 - [ ] Hold at zoom is 2.4 to 4.5 s.
 
 **Highlights and callouts**

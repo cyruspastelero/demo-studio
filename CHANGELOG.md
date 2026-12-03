@@ -4,6 +4,22 @@ Notable changes, newest first. Versions follow semver as described in CONTRIBUTI
 
 ## Unreleased
 
+- **A preview you approve before anything is recorded or cut**: the storyboard is no longer an
+  optional extra after a wall of plan text. Every demo now starts with a preview page: what the agent
+  will do, every scene drawn by the real engine, and the look (each template drawn on your own
+  product), colour tone and vibe to pick, each with "You decide" to leave it to the agent. "Approve"
+  and "Send changes" on the page end `storyboard.py --serve`, so the agent carries on without a reply
+  in chat; `storyboard.py --apply` writes the picked look and colours into demo.json. The preview
+  draws at 5 fps and builds in about a third of the time. After recording, the agent rebuilds it from
+  the real takes and checks the framing before the cut.
+- **Zooms happen inside the window**: the old default scaled the whole window to 1.8x, which ran it
+  off the frame and made cuts look cropped. The new default, `zoom.style: "inside"`, keeps the window
+  at rest (same padding, corners and shadow) and zooms the content inside it toward the target, the
+  way Screen Studio does. Gentler too: the house zoom is 1.5x (was 1.8x) and the UI peaks at 2.1x its
+  size at most (was 2.4x). All built-in looks use it. `zoom.style: "camera"` and `"window"` still
+  build as before for a template that names them. An inside zoom has no motion blur, since the window
+  does not move. `check-cut.py` has a new Z1 check that fails a cut whose window moves or grows
+  during a zoom.
 - **Less zoomed in, less padding**: the house window is bigger (1728x886 at 96, 48, so about a
   quarter of the frame is background, down from 40%), and pills sit at y 996. Two new checks guard
   the framing. W11 keeps the UI at 1.0 to 2.0x its size at rest (crop at least 1152 px of the 1920

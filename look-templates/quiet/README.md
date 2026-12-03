@@ -6,8 +6,8 @@ Silent and to the point: one continuous take, no titles, no voice, no end card.
 
 - Frame: a 920x582 window centred at (500, 262), about half the frame wide, on a dark graphite
   field with soft grey glows; 18 px corners, a deep shadow and a hairline edge
-- Motion: the window is there on frame 0 (no rise-in). Camera zooms 1.5x in 0.9 s with a smooth
-  in-out ease and no motion blur, onto what the cursor is doing, then back out
+- Motion: the window is there on frame 0 (no rise-in). The content zooms 1.5x inside the
+  window in 0.9 s with a smooth in-out ease, onto what the cursor is doing, then back out
 - Callouts: `keys` pills only, a dark keycap under the window (centred at y 995, 72 px tall, 18 px
   corners, 40 px glyphs) shown for about a second while a shortcut is pressed: `"⌥ ⌘ ↑"`
 - Highlights: a thin light outline, no fill or halo (the reference has none; use few)

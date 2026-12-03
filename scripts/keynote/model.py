@@ -21,10 +21,13 @@ class PlanError(ValueError):
 
 @dataclass(frozen=True)
 class Zoom:
-    at: float                      # run seconds when the zoom-in starts
+    """On a Run: `at` in run seconds, `focus` in frame px at rest. On a Shot (Shot.zooms, the inside
+    style): `at` in shot seconds, `focus` in px of that shot's take."""
+    at: float                      # seconds when the zoom-in starts
     scale: float
-    focus: tuple[float, float]     # frame px at rest
+    focus: tuple[float, float]
     hold: float
+    keep: Rect | None = None       # inside style: take px the zoomed view must still show (its boxes)
 
     @property
     def landed(self) -> float:
@@ -37,6 +40,27 @@ class Zoom:
     @property
     def end(self) -> float:
         return self.out_start + spec.ZOOM_MOVE_SECONDS
+
+
+def zoom_ease(x: float) -> float:
+    """Z4: ease-out quint by default; a look template may give its own cubic-bezier."""
+    return cubic_bezier(*spec.ZOOM_EASE)(x)
+
+
+def zoom_progress(zoom: Zoom, t: float) -> float:
+    """0 at rest, 1 at full zoom; eases in, holds, eases out (Z4, Z5)."""
+    if t < zoom.at or t >= zoom.end:
+        return 0.0
+    if t < zoom.landed:
+        return zoom_ease(progress(t, zoom.at, spec.ZOOM_MOVE_SECONDS))
+    if t < zoom.out_start:
+        return 1.0
+    return 1.0 - zoom_ease(progress(t, zoom.out_start, spec.ZOOM_MOVE_SECONDS))
+
+
+def blend(a: Rect, b: Rect, p: float) -> Rect:
+    """The rect p of the way from a to b."""
+    return Rect(*(u + (v - u) * p for u, v in zip(a, b)))
 
 
 @dataclass(frozen=True)
@@ -75,6 +99,7 @@ class Shot:
     wide: Rect | None = None       # W9: the whole page it opens on, None when it opens on its crop
     push_at: float = 0.0           # W9: shot seconds when the push from `wide` into `crop` starts
     continues: bool = False        # W9: `"wide": false` right after another scene in the same window
+    zooms: tuple[Zoom, ...] = ()   # Z1 inside: the run's zooms that play over this shot, on its clock
 
     @property
     def plan_scale(self) -> float:
@@ -95,14 +120,49 @@ class Shot:
         """Shot seconds from which the window shows `crop`."""
         return self.push_at + spec.WIDE_MOVE_SECONDS if self.wide else 0.0
 
+    @property
+    def inside_zooms(self) -> tuple[Zoom, ...]:
+        """The zooms that move the content inside the window: none in the camera and window styles
+        (there the window itself moves), and never one the build skipped (Z9)."""
+        if spec.ZOOM_STYLE != "inside":
+            return ()
+        return tuple(z for z in self.zooms if z.scale > 1)
+
+    @property
+    def animated(self) -> bool:
+        """The source rect changes during the shot, so compose.py draws it frame by frame."""
+        return self.wide is not None or bool(self.inside_zooms)
+
+    def zoom_rect(self, zoom: Zoom) -> Rect:
+        """Inside style (Z2, Z3): the source rect the window shows at full zoom. The crop's size over
+        the scale, centred on the focus, moved to stay inside the crop. With `keep` (the boxes drawn
+        during the zoom) the view widens and shifts as far as needed to show all of it, so a zoom
+        never cuts through the thing it points at."""
+        w, h = self.crop.w / zoom.scale, self.crop.h / zoom.scale
+        keep = zoom.keep
+        if keep is not None:
+            grow = min(max(1.0, keep.w / w, keep.h / h), zoom.scale)
+            w, h = w * grow, h * grow
+        x, y = zoom.focus[0] - w / 2, zoom.focus[1] - h / 2
+        if keep is not None:
+            x = min(max(x, keep.right - w), keep.x)
+            y = min(max(y, keep.bottom - h), keep.y)
+        x = min(max(x, self.crop.x), self.crop.right - w)
+        y = min(max(y, self.crop.y), self.crop.bottom - h)
+        return Rect(x, y, w, h)
+
     def crop_at(self, t: float) -> Rect:
-        """The source rect the window shows t seconds into the shot: the whole page, then eased into
-        the crop over WIDE_MOVE_SECONDS (W9). compose.py and the highlight boxes both use this."""
-        if self.wide is None:
-            return self.crop
-        p = cubic_bezier(*spec.ZOOM_EASE)(progress(t, self.push_at, spec.WIDE_MOVE_SECONDS))
-        a, b = self.wide, self.crop
-        return Rect(*(u + (v - u) * p for u, v in zip(a, b)))
+        """The source rect the window shows t seconds into the shot: the whole page eased into the
+        crop over WIDE_MOVE_SECONDS (W9), then, in the inside style, eased toward each zoom's
+        zoom_rect and back (Z1). compose.py and the highlight boxes both use this."""
+        rect = self.crop
+        if self.wide is not None:
+            rect = blend(self.wide, self.crop, zoom_ease(progress(t, self.push_at, spec.WIDE_MOVE_SECONDS)))
+        for zoom in self.inside_zooms:
+            p = zoom_progress(zoom, t)
+            if p > 0:
+                return blend(rect, self.zoom_rect(zoom), p)
+        return rect
 
 
 @dataclass(frozen=True)
@@ -200,6 +260,12 @@ def source_to_rest(point: tuple[float, float], shot: Shot) -> tuple[float, float
     """A source px point -> frame px with the window at rest."""
     k = shot.scale
     return (spec.WINDOW_REST.x + (point[0] - shot.crop.x) * k, spec.WINDOW_REST.y + (point[1] - shot.crop.y) * k)
+
+
+def rest_to_source(point: tuple[float, float], shot: Shot) -> tuple[float, float]:
+    """A frame px point with the window at rest -> px of the shot's take (source_to_rest backwards)."""
+    k = shot.scale
+    return (shot.crop.x + (point[0] - spec.WINDOW_REST.x) / k, shot.crop.y + (point[1] - spec.WINDOW_REST.y) / k)
 
 
 def card_kind(item: dict, is_last: bool) -> str:

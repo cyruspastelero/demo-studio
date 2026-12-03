@@ -151,7 +151,7 @@ def apply(look: dict) -> None:
     spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM = shadow_pads(rest)
     spec.ZOOM_MAX, spec.ZOOM_MOVE_SECONDS, spec.ZOOM_EASE = zoom["scale"], zoom["dur"], tuple(zoom["ease"])
     spec.ZOOM_EDGE = zoom.get("edge", _HOUSE_EDGE)
-    spec.ZOOM_STYLE, spec.ZOOM_BLUR = zoom.get("style", "camera"), zoom.get("blur", True)
+    spec.ZOOM_STYLE, spec.ZOOM_BLUR = zoom.get("style", _HOUSE["zoom"]["style"]), zoom.get("blur", True)
     spec.WIDE_MOVE_SECONDS = zoom["dur"]  # W9: the push into a crop moves at the look's zoom pace
     spec.HIGHLIGHT_STROKE, spec.HIGHLIGHT_RADIUS = box["stroke"], box["radius"]
     spec.HIGHLIGHT_PAD_X, spec.HIGHLIGHT_PAD_Y = box["pad"]
@@ -191,7 +191,8 @@ def problems(look: dict) -> list[str]:
     if not (0 <= x1 <= 1 and 0 <= x2 <= 1):
         out.append(f"zoom.ease {look['zoom']['ease']}: x1 and x2 must be within 0..1 (CSS cubic-bezier)")
     scale, edge = look["zoom"]["scale"], look["zoom"].get("edge", _HOUSE_EDGE)
-    window_style = look["zoom"].get("style", "camera") == "window"  # a camera zoom may run past the frame
+    # Only a window zoom must fit: a camera zoom may run past the frame, an inside zoom never moves the window.
+    window_style = look["zoom"].get("style", _HOUSE["zoom"]["style"]) == "window"
     if window_style and (w * scale > spec.FRAME_W - 2 * edge or h * scale > spec.FRAME_H - 2 * edge):
         out.append(f"zoom.scale {scale}: the zoomed window ({w * scale:.0f}x{h * scale:.0f}) must keep "
                    f"{edge} px clear of every edge (zoom.edge)")

@@ -421,7 +421,10 @@ def check_windows(r: Report, cut: Path, plan: dict, save) -> None:
                 f"run {n} longest uninterrupted window shot {longest:.1f}s (bar: <= {shot_max:g})")
         for k, z in enumerate(run["zooms"]):
             peak_t = (z["landed"] + z["out"]) / 2
-            if zoom_look.get("style", "camera") == "camera":
+            if zoom_look["style"] == "inside":
+                check_inside_zoom(r, (n, k), z, plan, lambda t: m.grab(cut, t), save, edge_step)
+                continue
+            if zoom_look["style"] == "camera":
                 check_camera_zoom(r, n, k, z, zoom_look, save)
                 continue
             peak = m.window_box(m.grab(cut, peak_t), edge_step, rest_box)
@@ -441,6 +444,43 @@ def check_windows(r: Report, cut: Path, plan: dict, save) -> None:
                     f"{mid_w:.0f} +-10)")
             hold = z["out"] - z["landed"]
             r.check(2.4 <= hold <= 4.5, "Z5", f"zoom {k} holds {hold:.1f}s (bar: 2.4 to 4.5)")
+
+
+def check_inside_zoom(r: Report, where: tuple[int, int], z: dict, plan: dict, grab, save,
+                      edge_step: float | None = None) -> None:
+    """Z1 to Z5 for an inside zoom. Z1 is measured on the cut: while the content zooms, the window must
+    stay at its rest rect (it never moves or grows). How far and where the content zooms comes from
+    the plan (`shows`, the take rect in the window at the peak). `grab(t)` gives the cut's frame."""
+    n, k = where
+    look = plan_look(plan)
+    rest_box, dur = tuple(look["window"]["rect"]), look["zoom"]["dur"]
+    if z["scale"] <= 1:
+        r.add("PASS", "Z9", f"zoom {k} skipped: the crop already shows the UI large, so the content holds still")
+        return
+    peak_t = (z["landed"] + z["out"]) / 2
+    save(f"20-run{n}-zoom{k}-peak", peak_t)
+    moved = []
+    for name, t in (("zooming in", z["start"] + dur / 6), ("at the peak", peak_t), ("zooming out", z["out"] + dur / 6)):
+        frame = grab(t)
+        box = m.window_box(frame, edge_step or m.edge_threshold(frame, rest_box), rest_box)
+        if box is None or any(abs(a - b) > 4 for a, b in zip(box, rest_box)):
+            moved.append(f"{box} {name} ({t:.2f}s)")
+    r.check(not moved, "Z1", f"zoom {k}: the window stays at rest while the content zooms inside it"
+            + (f"; found {', '.join(moved)}" if moved else "") + f" (bar: {rest_box} +-4 through the zoom)")
+    shot = next((s for s in plan.get("shots", []) if s["scene"] == z.get("scene") and "crop" in s), None)
+    if shot and z.get("shows"):
+        x, y, w, h = z["shows"]
+        cx, cy, cw, ch = shot["crop"]
+        inside = x >= cx - 1 and y >= cy - 1 and x + w <= cx + cw + 1 and y + h <= cy + ch + 1
+        r.check(inside and cw / z["scale"] - 2 <= w <= cw + 2, "Z2-Z3",
+                f"zoom {k} shows {z['shows']} of the take at its peak (bar: the scene's crop {shot['crop']} over "
+                f"{z['scale']:g}, {cw / z['scale']:.0f} px wide or wider to keep its box in view, inside that crop)")
+    r.add("LOOK", "Z2-Z3", f"zoom {k} to {z['scale']:g}x inside the window: open 20-run{n}-zoom{k}-peak and check "
+          "the target is in view and sharp, and the window sits at rest with its full padding")
+    move = z["landed"] - z["start"]
+    r.check(abs(move - dur) <= 0.1, "Z4", f"zoom {k} move {move:.2f}s (bar: {dur:g} +-0.1 s)")
+    hold = round(z["out"] - z["landed"], 2)  # plan times are rounded to the ms: 2.4 must not read as 2.3999
+    r.check(2.4 <= hold <= 4.5, "Z5", f"zoom {k} holds {hold:.1f}s (bar: 2.4 to 4.5)")
 
 
 def check_camera_zoom(r: Report, n: int, k: int, z: dict, zoom_look: dict, save) -> None:

@@ -11,7 +11,7 @@ records each scene, builds the cut, adds narration and music, and checks the res
 | Deliverable | What it is |
 | --- | --- |
 | Plan | BRIEF, RUN-SHEET (beats and exact on-camera text), SHOT-LIST, VOICEOVER draft, PREP checklist |
-| Storyboard (optional) | Every scene drawn by the real engine before recording: the whole page, then the part it zooms into, titles in the product's font, with a comment box per scene |
+| Preview page | Every scene drawn by the real engine before recording: the whole page, then the part it zooms into, titles in the product's font. You pick the look, colours and vibe (or leave them to the agent), comment per scene, then approve or send changes |
 | Raw takes | One clean clip per scene: 1920x1080, 30fps, H.264, crisp 2x capture, secrets blurred in the page, logged in `takes.csv` |
 | Review reel | The keeper takes joined uncut in story order, for the first review |
 | Keynote cut | Built to the [quality bar](quality-bar.md): footage in a floating window in the product's colours, each scene opening on the whole page before it zooms in, highlight boxes, callout pills, word-by-word titles in the product's own font, end card and logo outro |
@@ -28,8 +28,8 @@ records each scene, builds the cut, adds narration and music, and checks the res
  goal or brief
       |
   [plan]      demo-plan     BRIEF, RUN-SHEET, SHOT-LIST, VOICEOVER, PREP, demo.json
-  [approve]   you           the agent shows the plan; nothing is recorded until you say go
-  [storyboard] demo-studio  optional: each scene drawn in the final look, with a comment box each
+  [preview]   demo-studio   each scene drawn in the final look; you pick look, colours, vibe and comment
+  [approve]   you           nothing is recorded until you press Approve on the preview page
   [prep]      demo-plan     sandbox accounts, seeded demo user, reset scripts, test sweep
   [record]    demo-record   2x screencast per scene, secrets masked, contact-sheet QA, takes.csv
   [review]    demo-edit     review reel of the kept takes, checked by the agent
@@ -57,8 +57,8 @@ The house look, in short. The full guide an agent follows is
 - **Human typing.** 45 to 75ms a key for short text; long text is pasted.
 - **Room to breathe.** A still second at the start of every take, a hold at the end, and about two
   seconds on every result. Waits are trimmed in the edit, not hidden.
-- **Deep, quick zooms.** A camera push to 1.8x in 0.8 s that snaps toward the target, settles
-  softly and blurs while it moves, about one every 11 s, only where the narration makes a point, with a red box on the element it names.
+- **Quick zooms inside the window.** The window holds still while its content zooms to 1.5x in
+  0.8 s, snapping toward the target and settling softly, about one every 11 s, only where the narration makes a point, with a red box on the element it names.
 - **Short callouts.** A pill under the window for 3 to 5 s: a person (name, role) or a statement of
   six words at most.
 - **A measured bar.** Every number above is in [docs/quality-bar.md](quality-bar.md), and
