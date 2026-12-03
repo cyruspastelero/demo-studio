@@ -240,14 +240,14 @@ WHAT'S HERE
 STYLE (docs/quality-bar.md in demo-studio is the full spec)
   Font:     Inter (bundled, SIL OFL); titles Inter Display 500 with tight tracking (132 px hero,
             104 px end card), subtitles 400, callout pills Inter 500 30 px.
-  Colours:  Ink #24272B, secondary #5F656D, one accent word per title #D9463B, pastel background
-            (#E3E3E4 base with soft blue, pink and warm fields), outro gradient #EF4849 to #F68C41
-            over #1B1D21.
-  Layout:   Footage cropped to the UI that matters, in a 1728x886 window at x=96 y=48, corners
-            22 px, soft shadow; pills centred under it at y=996, 68 px tall.
-  Motion:   the window rises in over 0.7 s and clips cut inside it; whole-window zooms to 1.15x
-            (1.1 s ease-in-out sine); red highlight boxes 0.17 s after a zoom lands; words blur in
-            one by one; end card, brand sweep and logo lockup.
+  Colours:  Ink #1A1A1A, secondary #5E5E5E, titles in one colour, one flat grey background
+            #ECEDEF (no gradient or glow), captions near-black #16181F with white text.
+  Layout:   Footage cropped to the UI that matters, in a 1840x1024 window at x=40 y=28 (the app
+            fills 91% of the frame), corners 14 px, hairline edge and soft shadow; captions on the
+            window, centred at y=984, 68 px tall; titles set left at x=160.
+  Motion:   the window rises in over 0.7 s and clips cut inside it; the content zooms to 1.5x
+            inside the window (0.8 s ease-out quint); highlight boxes in the product colour 0.17 s
+            after a zoom lands; words blur in one by one; a plain end card with the logo.
 
 SECRETS
   Tokens, API keys and secret values are blurred in the footage itself. Do not sharpen or

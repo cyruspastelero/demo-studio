@@ -1,7 +1,7 @@
 {
   "id": "midnight",
   "name": "Midnight",
-  "description": "Bold and ad-like: the app in a large window on one deep, flat shade of the product's own colour, white captions on the window, big left-set Geist titles in white, a plain end card on the same colour.",
+  "description": "Bold and ad-like: the app in a large window on one deep, flat shade of the product's own colour, dark captions on the window, big left-set Geist titles in white, a plain end card on the same colour.",
   "best_for": [
     "dark ui",
     "developer tool",
@@ -76,7 +76,7 @@
         "statement",
         "person"
       ],
-      "style": "light"
+      "style": "ink"
     },
     "title": {
       "size": 150,

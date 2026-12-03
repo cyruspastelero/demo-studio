@@ -75,7 +75,7 @@ The numbers it holds a cut to (same as the bar):
 
 | Area | Bar |
 | --- | --- |
-| Encode | H.264 High 4.1, 1920x1080, 30 fps CFR, yuv420p tagged BT.709/tv, >= 3.5 Mbps, keyframe every 2.0 s, `moov` before `mdat`; AAC 48 kHz stereo >= 160 kbps |
+| Encode | H.264 High 4.1, 1920x1080, 30 fps CFR, yuv420p tagged BT.709/tv, >= 1.5 Mbps, keyframe every 2.0 s, `moov` before `mdat`; AAC 48 kHz stereo >= 160 kbps |
 | Loudness | -14 LUFS +-1, true peak <= -1 dBTP, LRA <= 15 LU; bed between lines -24 to -32 LUFS momentary; narration >= 50% of the runtime; silent last 3 s |
 | Opening | frame 0 already shows the title blurring in; words reveal one by one; one accent word; 132 px hero (96 px cap); first UI by 6 s |
 | Window | rest 1840x1024 at (40, 28) +-4, radius 12 to 16, hairline edge and soft shadow (checked by eye); rises to 28 in 0.7 s; window present on both sides of every cut; no shot over 8 s |

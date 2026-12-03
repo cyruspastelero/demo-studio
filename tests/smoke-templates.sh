@@ -61,11 +61,11 @@ folder = next(Path(sys.argv[1]).iterdir())
 t = json.load(open(folder / "template.json"))
 meas = json.load(open(sys.argv[2]))
 look = t["look"]
-assert all(abs(a - b) <= 4 for a, b in zip(look["window"]["rect"], [96, 48, 1728, 886])), look["window"]
+assert all(abs(a - b) <= 4 for a, b in zip(look["window"]["rect"], [40, 28, 1840, 1024])), look["window"]
 # The todo sample's crop already shows the UI large, so the build skips its zooms (Z9) and the cut has
 # none to measure; the copier's zoom fit is covered by tests/test_templates.py.
 assert "zoom" not in look, look.get("zoom")
-assert abs(look["pill"]["center_y"] - 996) <= 3 and abs(look["pill"]["height"] - 68) <= 2, look["pill"]
+assert abs(look["pill"]["center_y"] - 984) <= 3 and abs(look["pill"]["height"] - 68) <= 2, look["pill"]
 assert look["end"]["kind"] == "sweep-logo", look["end"]
 assert meas["zoom"]["count"] == 0, meas["zoom"]["count"]
 src = json.load(open(folder / "source.json"))

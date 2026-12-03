@@ -166,7 +166,7 @@ cat > "$D/demo-short.json" <<'EOF2'
   { "scene": "01", "stem": "01-the-thread", "take": 1, "trim": [1.0, 5.0], "crop": [160, 150, 1400, 718],
     "callouts": [{ "at": 0.76, "dur": 3.0, "kind": "statement", "text": "The deal is agreed." }] },
   { "scene": "05", "stem": "05-approve", "take": 1, "trim": [0.5, 6.5], "crop": [160, 150, 1400, 718], "wide": false,
-    "zooms": [{ "at": 0.5, "focus": [1170, 690], "dur": 2.5 }],
+    "zooms": [{ "at": 0.5, "focus": [1170, 690], "dur": 2.5, "scale": 1.15 }],
     "highlights": [{ "rect": [1050, 670, 240, 40] }], "voiceover": "Approve it." },
   { "card": "outro", "kind": "end", "title": "Acme Invoice Bot", "accent": "Invoice", "subtitle": "acme.example.com", "duration": 3.0, "outro": 3.5,
     "voiceover": "Acme invoice bot." } ] }
@@ -241,14 +241,14 @@ PYEOF
 bar E1 "H.264 High"
 bar E2 "1920x1080 at 30 fps"
 bar E3 "yuv420p tagged BT.709"
-bar E4 "video bitrate >= 3.5 Mbps"
+bar E4 "video bitrate >= 1.5 Mbps"
 bar E5 "keyframe every 2.0 s"
 bar E6 "AAC 48 kHz stereo >= 160 kbps"
 bar E7 "faststart (moov before mdat)"
 bar A2 "loudness -14 +-1 LUFS"
 bar A3 "true peak <= -1 dBTP"
 bar O1 "frame 0 shows the title, not a blank"
-bar W1 "rest window 1728x886 at (96, 48)"
+bar W1 "rest window 1840x1024 at (40, 28)"
 bar W6 "window rises in over 0.7 s"
 bar W7 "no background-only frame at the cut"
 bar W9 "tight scenes open on the whole page first"
@@ -261,7 +261,7 @@ ok "inside zoom framing listed for a look by eye (Z2-Z3)"
 bar H1-H5 "highlight box 0.17 s after the zoom lands"
 bar H8 "UI under the highlight holds still"
 bar C4 "statement pill: short, in the product colour"
-bar C1-C2 "callout pill at y 996, 68 px"
+bar C1-C2 "callout pill at y 984, 68 px"
 bar X2 "brand sweep"
 bar T1 "bundled font painted"
 else
