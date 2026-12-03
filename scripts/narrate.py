@@ -19,6 +19,7 @@ Timing comes from recordings/exports/<slug>-keynote-cut.timing.json, written by 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import shlex
@@ -36,6 +37,7 @@ from narration.core import (ESTIMATE, KEY_ENV, KEY_FIX, KEYCHAIN_ENV, KEYCHAIN_E
 from narration.mix import *  # noqa: E402,F401,F403
 from narration.mix import ebur128, is_placeholder_bed, loudness_report, mux  # noqa: E402
 from narration import core as narration_core  # noqa: E402
+from narration.cues import plan_cues  # noqa: E402
 from narration.core import OUTRO_FADE  # noqa: E402
 from narration.providers import *  # noqa: E402,F401,F403
 from narration.providers import (check_voice_files, find_api_key, has_voice_files, keychain_service,  # noqa: E402
@@ -221,6 +223,16 @@ def plan_word_cues(cut: Path) -> list[dict]:
         return []
 
 
+def with_context(lines: list[Line], voice: Voice) -> list[Line]:
+    """ElevenLabs only: each line carries the text around it (previous_text / next_text), so the lines
+    keep one pitch and pace and join without hiccups. voice.elevenlabs.context: false turns it off."""
+    if not voice.context:
+        return lines
+    texts = [line.text for line in lines]
+    return [dataclasses.replace(line, before=" ".join(texts[:i])[-CONTEXT_CHARS:],
+                                after=" ".join(texts[i + 1:])[:CONTEXT_CHARS]) for i, line in enumerate(lines)]
+
+
 def narrate(args: argparse.Namespace) -> int:
     cfg_path = Path(args.config).resolve()
     cfg = lib.load_config(cfg_path, "demo", "narrate")
@@ -238,7 +250,8 @@ def narrate(args: argparse.Namespace) -> int:
                            "the cut) is missing. Build the cut again, then narrate:", (REBUILD, "{cmd}"))
     timings, total = timeline(cfg, cut, rec / "raw", keynote_command(args))
     outro = timing_outro(timing_file) if timing_file.exists() else derive_outro(cfg["sequence"])
-    lines = plan_lines(cfg["sequence"], timings, total - outro, voice.lead_in)
+    lines = with_context(plan_lines(cfg["sequence"], timings, total - outro, voice.lead_in), voice)
+    cues = plan_cues(cfg["sequence"], timings, total - outro, cfg.get("voice", {}).get("sfx"))
     if not lines:
         raise NarrateError(f"{cfg_path.name} has no voiceover lines, so there is nothing to narrate",
                            ('Add "voiceover": "What to say over this part." to the sequence items in {config}',
@@ -286,7 +299,9 @@ def narrate(args: argparse.Namespace) -> int:
     if outro_audio:  # the clip brings its own sound: the bed is gone before it starts
         tail = outro
     mux(cut, spoken, total, music, voice, out, tail=tail, fade_out=fade_out, clicks=timing_clicks(timing_file),
-        outro_audio=outro_audio)
+        outro_audio=outro_audio, cues=cues)
+    if cues:
+        print(f"narrate: {len(cues)} sound cue(s): " + ", ".join(f"{c.name} {c.at:.1f}s" for c in cues), flush=True)
     if not music:
         print("narrate: no music bed. The quality bar wants one under the narration (A6). Make one with the\n"
               f"  ElevenLabs MCP compose_music (instrumental, music_length_ms {(int(total) + 2) * 1000}) or use your own\n"

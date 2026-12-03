@@ -59,6 +59,7 @@ def use_audio(audio: dict | None) -> None:
 
 
 SAMPLE_RATE = 48000
+CONTEXT_CHARS = 600   # previous_text / next_text sent to ElevenLabs, each at most this long
 KEY_ENV = "ELEVENLABS_API_KEY"
 KEYCHAIN_ENV = "ELEVENLABS_KEYCHAIN_SERVICE"
 KEYCHAIN_EXAMPLE = "elevenlabs-api"
@@ -111,6 +112,10 @@ class Voice:
     similarity_boost: float
     keychain_service: str
     music_gap_db: float = MUSIC_GAP_DB
+    style: float | None = None              # ElevenLabs extras: sent only when set, so caches stay valid
+    speed: float | None = None
+    use_speaker_boost: bool | None = None
+    context: bool = True                    # send previous_text / next_text with each line
     music_dips: tuple[tuple[float, float], ...] = ()
     fade_out_set: bool = False
 
@@ -127,6 +132,8 @@ class Voice:
                    stability=eleven.get("stability", 0.5),
                    similarity_boost=eleven.get("similarity_boost", 0.75),
                    keychain_service=eleven.get("keychain_service", ""),
+                   style=eleven.get("style"), speed=eleven.get("speed"),
+                   use_speaker_boost=eleven.get("use_speaker_boost"), context=eleven.get("context", True),
                    music_gap_db=raw.get("music_gap_db", MUSIC_GAP_DB),
                    music_dips=tuple((float(d["at"]), float(d.get("dur", 1.5))) for d in raw.get("music_dips", [])),
                    fade_out_set="music_fade_out" in raw)
@@ -146,6 +153,8 @@ class Line:
     text: str
     start: float    # seconds into the cut
     budget: float   # seconds until the next voiced item starts (or the end)
+    before: str = ""  # ElevenLabs context: the lines before and after this one (voice.elevenlabs.context)
+    after: str = ""
 
 
 @dataclass(frozen=True)

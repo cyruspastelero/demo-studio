@@ -55,6 +55,7 @@ jobs:
           python3 -I tests/test_check_cut.py
           python3 -I tests/test_config_errors.py
           python3 -I tests/test_outro_clip.py
+          python3 -I tests/test_cues.py
       - name: Node unit tests (title card inputs, fonts, frame receiver, scene helpers)
         run: |
           node tests/test_card_safety.mjs

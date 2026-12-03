@@ -69,11 +69,20 @@ def cache_key(provider: str, voice: str, model: str, settings: dict, text: str) 
 
 
 def eleven_settings(voice: Voice) -> dict:
-    return {"stability": voice.stability, "similarity_boost": voice.similarity_boost}
+    settings = {"stability": voice.stability, "similarity_boost": voice.similarity_boost}
+    for name in ("style", "speed", "use_speaker_boost"):  # only when set: older caches keep their keys
+        if getattr(voice, name) is not None:
+            settings[name] = getattr(voice, name)
+    return settings
 
 
-def eleven_cache_path(text: str, voice: Voice, cache_dir: Path) -> Path:
-    key = cache_key("elevenlabs", voice.voice_id, voice.model_id, eleven_settings(voice), text)
+def eleven_context(before: str, after: str) -> dict:
+    return {k: v for k, v in (("previous_text", before), ("next_text", after)) if v}
+
+
+def eleven_cache_path(text: str, voice: Voice, cache_dir: Path, before: str = "", after: str = "") -> Path:
+    settings = {**eleven_settings(voice), **eleven_context(before, after)}
+    key = cache_key("elevenlabs", voice.voice_id, voice.model_id, settings, text)
     return cache_dir / f"{key}.mp3"
 
 
@@ -82,8 +91,10 @@ def say_cache_path(text: str, voice: Voice, cache_dir: Path) -> Path:
     return cache_dir / f"{key}.aiff"
 
 
-def build_tts_request(text: str, voice: Voice, api_key: str) -> urllib.request.Request:
-    body = {"text": text, "model_id": voice.model_id, "voice_settings": eleven_settings(voice)}
+def build_tts_request(text: str, voice: Voice, api_key: str, before: str = "",
+                      after: str = "") -> urllib.request.Request:
+    body = {"text": text, "model_id": voice.model_id, "voice_settings": eleven_settings(voice),
+            **eleven_context(before, after)}
     return urllib.request.Request(
         ELEVENLABS_URL.format(voice_id=urllib.parse.quote(voice.voice_id, safe="")),
         data=json.dumps(body).encode(), method="POST",
@@ -119,10 +130,10 @@ def http_fixes(code: int, message: str) -> tuple[str, ...]:
 def render_elevenlabs(line: Line, voice: Voice, api_key: str, cache_dir: Path,
                       opener: Callable = urllib.request.urlopen) -> Path:
     """Returns the cached mp3 for this line, calling ElevenLabs only on a cache miss."""
-    target = eleven_cache_path(line.text, voice, cache_dir)
+    target = eleven_cache_path(line.text, voice, cache_dir, line.before, line.after)
     if target.exists():
         return target
-    request = build_tts_request(line.text, voice, api_key)
+    request = build_tts_request(line.text, voice, api_key, line.before, line.after)
     try:
         with opener(request, timeout=HTTP_TIMEOUT) as response:
             audio = response.read()
@@ -270,7 +281,7 @@ def speak(line: Line, ctx: Context) -> Spoken:
     elif ctx.provider == "say":
         audio = render_say(line, ctx.voice, ctx.cache_dir)
     elif ctx.provider == "elevenlabs":
-        cached = eleven_cache_path(line.text, ctx.voice, ctx.cache_dir)
+        cached = eleven_cache_path(line.text, ctx.voice, ctx.cache_dir, line.before, line.after)
         if ctx.dry_run:
             audio = cached if cached.exists() else None
         else:

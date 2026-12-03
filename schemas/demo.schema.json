@@ -168,6 +168,26 @@
               "type": "string",
               "pattern": "^[Ee][Ll][Ee][Vv][Ee][Nn][Ll][Aa][Bb][Ss][A-Za-z0-9._ -]{0,117}$",
               "description": "macOS Keychain service name holding the ElevenLabs key; must start with elevenlabs. Read with `security find-generic-password -s <name> -w` only when ELEVENLABS_API_KEY is unset and you ran narrate.py with --voice elevenlabs. The env var ELEVENLABS_KEYCHAIN_SERVICE wins over this. Holds a name, never the key."
+            },
+            "style": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Style exaggeration. Sent only when set. Copy it from a supplied ElevenLabs file name (se25 = 0.25)."
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.7,
+              "maximum": 1.2,
+              "description": "Speaking speed. Sent only when set (sp105 in a supplied file name = 1.05)."
+            },
+            "use_speaker_boost": {
+              "type": "boolean",
+              "description": "Speaker boost (a trailing _b in a supplied file name). Sent only when set."
+            },
+            "context": {
+              "type": "boolean",
+              "description": "Send the lines before and after each line (previous_text / next_text) so the lines keep one pitch and pace and join without hiccups. Default true."
             }
           }
         },
@@ -204,6 +224,23 @@
           "minimum": 6,
           "maximum": 24,
           "description": "dB the bed sits under the narration between lines. Default 13 (bar: 12 to 14)."
+        },
+        "sfx": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sound cues from motion/sfx-kit under the narration (narration/cues.py). Clicks come from the takes' .clicks.json.",
+          "properties": {
+            "page_change": {
+              "type": "boolean",
+              "description": "A soft swish just before each scene that opens a new page (any scene but the first item and \"wide\": false). Default true."
+            },
+            "page_change_gain": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 0,
+              "description": "Level of the page swish in dB. Default -24."
+            }
+          }
         },
         "music_dips": {
           "type": "array",
@@ -317,6 +354,14 @@
           "minLength": 1,
           "description": "The one word of subtitle shown in the accent colour."
         },
+        "cues": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/cue"
+          },
+          "description": "Sound cues in this item: a pop when a result lands, success when a task finishes. narrate.py mixes them under the voice."
+        },
         "outro": {
           "type": "number",
           "minimum": 0,
@@ -421,12 +466,61 @@
           },
           "description": "Pills on the window near its bottom edge, one at a time, 3 to 5 s each."
         },
+        "cues": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/cue"
+          },
+          "description": "Sound cues in this item: a pop when a result lands, success when a task finishes. narrate.py mixes them under the voice."
+        },
         "highlights": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/highlight"
           },
           "description": "Red outline boxes on one UI element, after a zoom lands."
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "required": [
+        "at",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds into this item (after trim and speed)."
+        },
+        "name": {
+          "enum": [
+            "click",
+            "close",
+            "drop",
+            "error",
+            "notify",
+            "open",
+            "pop",
+            "scroll",
+            "select",
+            "sparkle",
+            "success",
+            "swish",
+            "tick",
+            "toggle",
+            "typing"
+          ],
+          "description": "A sound in motion/sfx-kit."
+        },
+        "gain": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 0,
+          "description": "dB. Default -20: felt, not heard over the voice."
         }
       }
     },
