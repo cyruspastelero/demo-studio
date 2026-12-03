@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import demolib as lib  # noqa: E402
 from keynote import spec  # noqa: E402
 from keynote.storyboard_comments import make_server  # noqa: E402
-from keynote.preview_choices import AUTO, TONES, VIBES, apply_choices, read_choices  # noqa: E402
+from keynote.preview_choices import AUTO, BEDS, MUSIC_LIBRARY, TONES, VIBES, apply_choices, music_source, read_choices  # noqa: E402
 from keynote.storyboard_page import Frame, LookOption, Options, page  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
 
@@ -137,7 +137,7 @@ class Page(unittest.TestCase):
 
     def test_look_colours_and_vibe_can_each_be_picked_or_left_to_the_agent(self):
         html = page_for(options=Options(looks=LOOKS))
-        for group in ("look", "colours", "vibe"):
+        for group in ("look", "colours", "vibe", "music"):
             self.assertEqual(html.count(f'name="choice-{group}" value="{AUTO}" checked'), 1, group)
         for look in LOOKS:
             self.assertIn(f'name="choice-look" value="{look.id}"', html)
@@ -145,10 +145,20 @@ class Page(unittest.TestCase):
             self.assertIn(f'name="choice-colours" value="{tone}"', html)
         for vibe in VIBES:
             self.assertIn(f'name="choice-vibe" value="{vibe}"', html)
-        self.assertEqual(html.count(" checked"), 3)  # only the three "You decide"
+        self.assertEqual(html.count(" checked"), 4)  # only the four "You decide"
         self.assertIn('src="looks/house-1.png"', html)
         self.assertIn("it would pick Paper", html)
         self.assertIn("The default &lt;b&gt;.", html)
+
+    def test_music_offers_each_free_bed_to_listen_to_no_music_or_your_own_file(self):
+        html = page_for(options=Options(looks=LOOKS))
+        self.assertGreaterEqual(len(BEDS), 4)
+        for bed in BEDS:
+            self.assertIn(f'name="choice-music" value="{bed.id}"', html)
+            self.assertIn(f'<audio controls preload="none" src="music/{bed.id}.mp3"', html)
+        self.assertIn('name="choice-music" value="none"', html)
+        self.assertIn('name="choice-music" value="own"', html)
+        self.assertIn('type="file" id="own-music" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav"', html)
 
     def test_the_agents_notes_are_shown_escaped(self):
         html = page_for(options=Options(notes="Create: one <draft> invoice"))
@@ -247,7 +257,7 @@ class Comments(unittest.TestCase):
     def test_picks_are_saved_with_the_comments(self):
         body = json.dumps({"choice-look": "paper", "choice-colours": "warm", "choice-vibe": "auto", "01": "Wider"}).encode()
         self.assertEqual(self.request("/comments", body)[0], 200)
-        self.assertEqual(read_choices(self.saved()), {"look": "paper", "colours": "warm", "vibe": "auto"})
+        self.assertEqual(read_choices(self.saved()), {"look": "paper", "colours": "warm", "vibe": "auto", "music": "auto"})
         self.assertIsNone(self.server.decision)
 
     def test_a_decision_is_saved_and_stops_the_server_so_the_agent_carries_on(self):
@@ -274,6 +284,34 @@ class Comments(unittest.TestCase):
         (self.folder / "looks" / "paper.key").write_text("k")
         self.assertEqual(self.request("/looks/paper-1.png"), (200, b"png"))
         self.assertEqual(self.request("/looks/paper.key")[0], 404)
+
+    def test_the_free_beds_are_served_to_listen_to_and_nothing_else_from_the_library(self):
+        bed = BEDS[0].id
+        status, body = self.request(f"/music/{bed}.mp3")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, (MUSIC_LIBRARY / f"{bed}.mp3").read_bytes())
+        for path in ("/music/notes.json", "/music/profile.py", "/music/ad-live-funk-115.mp3", "/music/../README.md",
+                     "/music/bed-nope-1.mp3"):
+            self.assertEqual(self.request(path)[0], 404, path)
+
+    def test_your_own_music_is_saved_and_played_back(self):
+        mp3 = b"ID3" + b"\0" * 64
+        status, body = self.request("/music", mp3, "audio/mpeg")
+        self.assertEqual(status, 200, body)
+        self.assertEqual(json.loads(body)["file"], "music/own")
+        self.assertEqual((self.folder / "music" / "own.mp3").read_bytes(), mp3)
+        self.assertEqual(self.request("/music/own"), (200, mp3))
+        wav = b"RIFF" + b"\0" * 4 + b"WAVE" + b"\0" * 32
+        self.assertEqual(self.request("/music", wav, "audio/wav")[0], 200)
+        self.assertEqual(sorted(p.name for p in (self.folder / "music").iterdir()), ["own.wav"])
+
+    def test_an_upload_that_is_not_audio_or_comes_from_elsewhere_is_refused(self):
+        for body, kind in ((b"<html>hi</html>", "audio/mpeg"), (b"ID3" + b"\0" * 8, "text/plain"),
+                           (b"ID3" + b"\0" * 8, "multipart/form-data"), (b"", "audio/mpeg")):
+            self.assertIn(self.request("/music", body, kind)[0], (400, 415), kind)
+        self.assertEqual(self.request("/music", b"ID3", "audio/mpeg", host="evil.example:80")[0], 403)
+        self.assertFalse((self.folder / "music").exists())
+        self.assertEqual(self.request("/music/own")[0], 404)
 
     def test_bad_comments_are_refused_and_nothing_is_written(self):
         for body, kind in ((b"not json", "application/json"), (b"[1, 2]", "application/json"),
@@ -309,7 +347,7 @@ class Choices(unittest.TestCase):
     def test_you_decide_changes_nothing_and_hands_each_pick_to_the_agent(self):
         out, notes = apply_choices(self.CFG, read_choices({}), {"house", "paper"})
         self.assertEqual(out, self.CFG)
-        self.assertEqual([n.split(":")[1].strip()[:10] for n in notes], ["you decide"] * 3)
+        self.assertEqual([n.split(":")[1].strip()[:10] for n in notes], ["you decide"] * 4)
 
     def test_a_picked_look_and_tone_are_written_and_the_plan_still_validates(self):
         for tone in TONES:
@@ -327,8 +365,40 @@ class Choices(unittest.TestCase):
         self.assertNotIn("background", back["brand"])
         self.assertNotIn("ink", back["brand"])
 
+    def test_a_picked_free_bed_is_copied_in_as_the_narration_bed(self):
+        out, notes = apply_choices(self.CFG, {"music": BEDS[0].id}, set())
+        self.assertEqual(out["voice"]["music"], "music/bed.mp3")
+        self.assertEqual(music_source(BEDS[0].id, None), MUSIC_LIBRARY / f"{BEDS[0].id}.mp3")
+        self.assertIn(BEDS[0].name, notes[3])
+        self.assertEqual(lib.validate(out, "demo"), [])
+
+    def test_your_own_music_keeps_its_format_and_no_music_removes_the_bed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            own = Path(tmp) / "own.wav"
+            own.write_bytes(b"RIFF")
+            out, _ = apply_choices(self.CFG, {"music": "own"}, set(), own_music=own)
+            self.assertEqual(out["voice"]["music"], "music/bed.wav")
+            self.assertEqual(music_source("own", own), own)
+        missing, notes = apply_choices(self.CFG, {"music": "own"}, set())
+        self.assertEqual(missing, self.CFG)
+        self.assertIn("nothing changed", notes[3])
+        cfg = {**self.CFG, "voice": {"music": "music/bed.m4a", "rate_wpm": 150}}
+        quiet, _ = apply_choices(cfg, {"music": "none"}, set())
+        self.assertEqual(quiet["voice"], {"rate_wpm": 150})
+        self.assertIsNone(music_source("none", None))
+
+    def test_apply_copies_the_picked_bed_into_the_demo_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            demo = Path(tmp)
+            (demo / "demo.json").write_text(json.dumps(self.CFG))
+            (demo / "storyboard").mkdir()
+            (demo / "storyboard" / "comments.json").write_text(json.dumps({"choice-music": BEDS[0].id}))
+            storyboard.apply_saved(demo / "demo.json")
+            self.assertEqual(json.loads((demo / "demo.json").read_text())["voice"]["music"], "music/bed.mp3")
+            self.assertEqual((demo / "music" / "bed.mp3").read_bytes(), (MUSIC_LIBRARY / f"{BEDS[0].id}.mp3").read_bytes())
+
     def test_an_unknown_pick_changes_nothing_and_says_so(self):
-        out, notes = apply_choices(self.CFG, {"look": "neon", "colours": "plaid", "vibe": "loud"}, {"house"})
+        out, notes = apply_choices(self.CFG, {"look": "neon", "colours": "plaid", "vibe": "loud", "music": "kazoo"}, {"house"})
         self.assertEqual(out, self.CFG)
         self.assertTrue(all("nothing changed" in n for n in notes))
 

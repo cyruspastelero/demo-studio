@@ -1,6 +1,6 @@
 ---
 name: demo-studio
-description: Make a product demo video end to end. The user logs in or hands over demo credentials once, then sees a preview page (the plan drawn in the final look, with the look, colours and vibe to pick or leave to the agent, and a comment box per scene) and approves it before anything is recorded or cut. After that it runs without further questions. Turns a goal or a client brief into a plan (story arc, run sheet, shot list, voiceover draft, prep checklist), records crisp 1080p browser takes with Playwright MCP and masked secrets, builds a review reel, a keynote-style cut with free narration, a promo cut and a how-to cut, optional 4:5 and 9:16 social versions, and an editor handoff zip. Use when someone asks to "make a demo of X", record or film a product walkthrough, produce demo footage, hand demo videos to an editor, or just wants to try demo-studio.
+description: Make a product demo video end to end. The user logs in or hands over demo credentials once, then sees a preview page (the plan drawn in the final look, with the look, colours, vibe and music to pick or leave to the agent, free music beds to listen to or their own track to add, and a comment box per scene) and approves it before anything is recorded or cut. After that it runs without further questions. Turns a goal or a client brief into a plan (story arc, run sheet, shot list, voiceover draft, prep checklist), records crisp 1080p browser takes with Playwright MCP and masked secrets, builds a review reel, a keynote-style cut with free narration, a promo cut and a how-to cut, optional 4:5 and 9:16 social versions, and an editor handoff zip. Use when someone asks to "make a demo of X", record or film a product walkthrough, produce demo footage, hand demo videos to an editor, or just wants to try demo-studio.
 ---
 
 # Demo studio
@@ -70,8 +70,9 @@ Records and cuts `$P/examples/todo-sample` (a public todo app) so the user sees 
    and the scenes `01-add-todos`, `02-complete-and-filter`, `03-clear-completed`, in that order.
    The scene bodies already exist in `recordings/scenes/`.
 3. Follow skill `demo-edit` Steps 1, 2, 3 and 2b (review reel, keynote cut, narration with
-   a real music bed: ElevenLabs MCP `compose_music` (instrumental, about 40 s) or the user's own
-   track; `make-bed.py` only as a labelled placeholder, then the quality-bar checklist). The sample's demo.json already plans the crop, zooms, highlights, pills
+   a real music bed: the user's own track, else a free bed from `$P/motion/music/` (for example
+   `bed-warm-rhodes-90.mp3` copied to `music/bed.mp3`), else ElevenLabs MCP `compose_music`;
+   `make-bed.py` only as a labelled placeholder, then the quality-bar checklist). The sample's demo.json already plans the crop, zooms, highlights, pills
    and cards; after recording, update its rects from `recordings/scout/`.
 4. Open `recordings/exports/todo-app-sample-keynote-cut-narrated.mp4` for the user.
 
@@ -97,8 +98,9 @@ Send one message with only the missing items:
 - how you get in: "Log in yourself in the Playwright browser" (way A) or "give me demo
   credentials" (way B). Say that sandbox or test accounts only are used.
 - the style, as an offer and not a question to wait on: "If you already have a look, colours or a
-  vibe in mind (calm, punchy, cinematic, playful, minimal), say so. Otherwise I pick what suits the
-  product and you choose on the preview page."
+  vibe in mind (calm, punchy, cinematic, playful, minimal) or music of your own, say so. Otherwise I
+  pick what suits the product and you choose on the preview page, where you can listen to the free
+  music beds or add your own track."
 
 Never ask about resolution, pacing, cursor, zoom, which videos or whether to create test data. The
 style is picked on the preview page (Step 4b), never in a chat question. The defaults below and `$P/references/style-guide.md` answer those. Default videos: review
@@ -151,8 +153,9 @@ README.md says which way was used and the login email (never the password).
 Nothing is recorded, seeded or cut until the user has seen the preview and approved it. Do this after
 skill `demo-plan` Step 8, every time, even if the plan looks obvious. Skip it only if the user said
 in this conversation to skip the preview. The preview is one page: what you will do, the look,
-colours and vibe to pick (each has "You decide", which hands the pick to you), and every scene drawn
-by the real engine in the final look with a comment box.
+colours, vibe and music to pick (each has "You decide", which hands the pick to you), and every scene
+drawn by the real engine in the final look with a comment box. The music picker plays each free bed
+from `$P/motion/music/` and takes the user's own MP3, M4A or WAV.
 
 1. **Screenshots (read only).** In the Playwright browser, at the recording size, open the page
    each scene starts on and save a screenshot as `<demo>/recordings/scout/<stem>.png`
@@ -176,20 +179,25 @@ by the real engine in the final look with a comment box.
    post a short message, not the plan as a wall of text:
    ```
    Preview of <demo name> (about <total seconds> s, <N> scenes): <url>
-   Nothing is recorded until you approve. On the page you can pick the look, colours and vibe (or
-   leave "You decide" and I choose), comment on any scene, then press "Approve and record" or
-   "Send changes". You can also just tell me here.
+   Nothing is recorded until you approve. On the page you can pick the look, colours, vibe and
+   music (press play to hear each free track, or add your own), or leave "You decide" and I choose.
+   Comment on any scene, then press "Approve and record" or "Send changes". You can also just tell
+   me here.
    ```
    The command exits by itself when the user presses a button, printing `DECISION approved` or
-   `DECISION changes`, a `PICK` line for look, colours and vibe, and a `COMMENT` line per comment.
+   `DECISION changes`, a `PICK` line for look, colours, vibe and music, and a `COMMENT` line per comment.
    A reply in chat counts the same ("go", "approved", or a change request): stop the server then.
 5. **Apply the picks**, on either decision:
    ```bash
    python3 -I "$P/scripts/storyboard.py" --apply demo.json
    ```
-   It writes a picked look (`template`) and colour tone (`brand`) into demo.json and prints one line
-   per pick. For every `you decide`, choose yourself: the look from `templates.py suggest`, colours
-   from the product, the vibe from the story. Apply a picked or chosen vibe by hand:
+   It writes a picked look (`template`) and colour tone (`brand`) into demo.json, copies a picked
+   music bed (a free one, or the file the user added) to `music/bed.<ext>` and sets `voice.music`, and
+   prints one line per pick. `none` removes `voice.music`. For every `you decide`, choose yourself:
+   the look from `templates.py suggest`, colours from the product, the vibe from the story, and the
+   music from the free beds (copy `$P/motion/music/<bed>.mp3` to `music/bed.mp3`, set `voice.music`).
+   Never leave a narrated cut without music because none was supplied. Apply a picked or chosen vibe
+   by hand:
 
    | Vibe | Change in the plan |
    | --- | --- |
@@ -199,6 +207,10 @@ by the real engine in the final look with a comment box.
    | playful | friendly wording in pills and titles, a light bouncy bed, a smiling voice |
    | minimal | no hero or section cards, pills only where needed, no voiceover unless asked, quiet or no music |
 
+   Bed by vibe, when music is "You decide": calm `bed-acoustic-light-96`, punchy `bed-tech-minimal-110`,
+   cinematic `bed-ambient-pulse-100`, playful `bed-warm-rhodes-90`, minimal `bed-ambient-pulse-100`
+   (or none). A user's own track always wins over a free one.
+
 6. **`DECISION changes`** (or a change request in chat): apply each comment to the plan files and
    demo.json (a key is a scene id, `card-<id>` or `overall`). Move
    `<demo>/storyboard/comments.json` to `<demo>/storyboard/comments-done/<YYYY-MM-DD-HHMM>.json`,
@@ -207,7 +219,7 @@ by the real engine in the final look with a comment box.
 7. **`DECISION approved`** (or a clear go in chat): if a pick changed the look or colours since the
    page was built, that is fine, go on. Write `Preview approved <YYYY-MM-DD>: "<their words, or
    Approve button>"` under "Decisions" in the demo's README.md, with a line
-   `Style: look <id>, colours <tone>, vibe <vibe> (<picked by the user | chosen by the agent: why>)`.
+   `Style: look <id>, colours <tone>, vibe <vibe>, music <bed id | own file | none> (<picked by the user | chosen by the agent: why>)`.
 
 Done when: the README has the "Preview approved" and "Style" lines. Then go on to Step 5.
 
@@ -319,7 +331,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Pointer motion | eased glides on a slight arc, 300 to 600ms pause before clicks, park after |
 | Typing | 45 to 75ms per key; paste anything longer than about 2 lines |
 | Look of the cut | `$P/docs/quality-bar.md`: one flat grey, a 1840x1024 window (91% of the frame) cropped to the UI, rise-in, left-set Inter titles in one colour |
-| Look, colours, vibe | What the user picked on the preview page or named in chat; for each left on "You decide", the agent chooses (look: `templates.py suggest` from BRIEF.md's "Look traits", `house` when no tag matches) and says which and why |
+| Look, colours, vibe, music | What the user picked on the preview page or named in chat; for each left on "You decide", the agent chooses (look: `templates.py suggest` from BRIEF.md's "Look traits", `house` when no tag matches) and says which and why |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
 | Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1227 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
 | Zoom | camera push to 1.8x (cut down so the UI peaks at 2.4x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
@@ -327,7 +339,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
 | Voiceover | spoken English, about 2.5 words per second, URLs and amounts spelled out |
 | Narration voice | own recordings in `voiceover/`, else macOS `say`; ElevenLabs only when the user asks (`--voice elevenlabs`) |
-| Music | always a real bed (ElevenLabs `compose_music` or the user's licensed track; `make-bed.py` is a placeholder only), 13 dB under the voice, held down under speech, one dip; mix at -14 LUFS, true peak under -1 dBTP |
+| Music | always a real bed: the user's own track, else a free bed from `$P/motion/music/` (picked on the preview page or by vibe), else ElevenLabs `compose_music`; `make-bed.py` is a placeholder only; 13 dB under the voice, held down under speech, one dip; mix at -14 LUFS, true peak under -1 dBTP |
 | Videos | keynote cut + narration; promo about 1:30 and how-to about 3:00 for an editor |
 | Social | 4:5 1080x1350 and 9:16 1080x1920, blurred footage background, caption band |
 | Demo folder | `$DEMO_ROOT/<name>`, default `./demos/<name>` |

@@ -57,10 +57,17 @@ Each line still has to fit its budget; narrate.py reports a long line, it never 
 
 ## Music bed
 
-The quality bar asks for a bed under every narrated cut (`docs/quality-bar.md` A6). The default
-source is the ElevenLabs MCP (`compose_music`, `force_instrumental: true`, `music_length_ms` from
-`voiceover/lines.json`) or the user's own licensed instrumental track. The Higgsfield MCP
-(`generate_audio` with a music model) also works. Save it as `music/bed.m4a`.
+The quality bar asks for a bed under every narrated cut (`docs/quality-bar.md` A6). In order:
+
+1. **The user's own track**, added on the preview page (Music, "Your own music") or handed over in
+   chat. Only music they have the rights to use.
+2. **A free bed that ships with demo-studio**, in `motion/music/` (`bed-*.mp3`, 90 s instrumentals,
+   listed with what each suits in `motion/music/README.md`). The user can play each one on the
+   preview page. `storyboard.py --apply` copies the picked one to `music/bed.mp3` and sets
+   `voice.music`. Picked by hand: copy it there yourself.
+3. **A new bed** from the ElevenLabs MCP (`compose_music`, `force_instrumental: true`,
+   `music_length_ms` from `voiceover/lines.json`) or the Higgsfield MCP (`generate_audio` with a
+   music model). Save it as `music/bed.m4a`.
 `scripts/make-bed.py` makes only a **placeholder bed, replace before sharing**: sine-pad test tones
 for checking timing and levels. It tags the file, and narrate.py prints a warning on every render
 that uses it. Then set

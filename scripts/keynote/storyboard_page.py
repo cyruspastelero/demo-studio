@@ -1,6 +1,7 @@
 """The preview page (scripts/storyboard.py): what the video will look like, shown to the user before
-anything is recorded or cut. Top to bottom: what the agent will do, the look, colours and vibe to
-pick (each with "You decide", which hands the pick to the agent), then every scene and card in cut
+anything is recorded or cut. Top to bottom: what the agent will do, the look, colours, vibe and music
+to pick (each with "You decide", which hands the pick to the agent; each free music bed can be played,
+and the user can add their own file), then every scene and card in cut
 order with the frames the real engine drew, its length, narration and on-screen text and a comment
 box, and a bar with the two ways to finish: approve, or send changes. The same page, with small
 inline pictures and nothing to fill in, is screenshotted into the contact sheet. All text is escaped."""
@@ -13,7 +14,7 @@ from typing import Callable
 
 from . import spec
 from .model import Card, Plan, Shot
-from .preview_choices import AUTO, TONES, VIBES
+from .preview_choices import AUTO, BEDS, NO_MUSIC, OWN_MUSIC, TONES, VIBES
 from .spec import Rect
 
 
@@ -106,6 +107,9 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .option .pics img { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; border: 1px solid var(--line); }
 .tag { display: inline-block; margin-left: 6px; padding: 0 7px; font-size: 12px; font-weight: 500; border-radius: 99px;
   border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }
+.option audio { display: block; width: 100%; height: 32px; margin-bottom: 8px; }
+.option input[type=file] { position: static; opacity: 1; display: block; width: 100%; margin-bottom: 8px; font-size: 13px; }
+.option.offline audio, .option.offline input[type=file] { display: none; }
 .tone { display: flex; height: 26px; border-radius: 5px; overflow: hidden; margin-bottom: 8px; border: 1px solid var(--line); }
 .tone i { flex: 1; }
 .bar { position: sticky; bottom: 0; z-index: 2; margin-top: 18px; padding: 12px 16px; background: var(--card);
@@ -223,10 +227,25 @@ def vibe_picker() -> str:
     return f'<fieldset><legend>Vibe</legend><div class="options">{"".join(cards)}</div></fieldset>'
 
 
+def music_picker() -> str:
+    cards = [option("music", AUTO, "You decide", "The agent picks a free bed below that fits the vibe.", checked=True)]
+    for bed in BEDS:
+        player = (f'<audio controls preload="none" src="music/{escape(bed.id)}.mp3" '
+                  f'aria-label="Listen to {escape(bed.name)}"></audio>')
+        cards.append(option("music", bed.id, bed.name, bed.says, player, "free"))
+    cards.append(option("music", NO_MUSIC, "No music", "Only the voice and the clicks."))
+    own = ('<input type="file" id="own-music" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav">'
+           '<audio controls preload="none" id="own-player" hidden aria-label="Listen to your music"></audio>')
+    cards.append(option("music", OWN_MUSIC, "Your own music",
+                        "An MP3, M4A or WAV you have the rights to use. Instrumental works best.", own))
+    return ('<fieldset><legend>Music</legend><p class="muted">Plays under the narration, about 13 dB below the '
+            f'voice. Press play to listen.</p><div class="options music">{"".join(cards)}</div></fieldset>')
+
+
 def pickers(options: Options, src: Callable[[Path], str]) -> str:
     return ('<section class="choices"><h2>Style</h2><p class="muted">Pick what you like, or leave "You decide" '
             "and the agent chooses for this product and tells you why.</p>"
-            + look_picker(options.looks, src) + tone_picker() + vibe_picker() + "</section>")
+            + look_picker(options.looks, src) + tone_picker() + vibe_picker() + music_picker() + "</section>")
 
 
 def decision_bar(recorded: bool) -> str:
@@ -309,9 +328,39 @@ SCRIPT = r"""
       say('Could not reach the agent (' + error.message + '): use Copy for the agent and paste it in the chat');
     }
   }));
-  if (!served) { fill(local()); return say('Opened as a file: use Copy for the agent when you are done'); }
+  const players = [...document.querySelectorAll('audio')];
+  players.forEach((a) => a.addEventListener('play', () => players.forEach((b) => { if (b !== a) b.pause(); })));
+  const ownRadio = radios.find((r) => r.name === 'choice-music' && r.value === 'own');
+  const ownPlayer = document.getElementById('own-player');
+  const showOwn = () => { ownPlayer.src = 'music/own?' + Date.now(); ownPlayer.hidden = false; };
+  const upload = document.getElementById('own-music');
+  if (upload) upload.addEventListener('change', async () => {
+    const file = upload.files[0];
+    if (!file) return;
+    if (!served) return say('Open the page from the link the agent gave you to add your own music');
+    say('Adding ' + file.name + '...');
+    try {
+      const response = await fetch('/music', { method: 'POST', headers: { 'Content-Type': file.type || 'audio/mpeg' }, body: file });
+      const answer = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(answer.error || response.statusText);
+      showOwn();
+      ownRadio.checked = true;
+      changed();
+    } catch (error) {
+      say('Could not add ' + file.name + ' (' + error.message + ')');
+    }
+  });
+  if (!served) {
+    fill(local());
+    players.forEach((a) => a.closest('.option')?.classList.add('offline'));
+    return say('Opened as a file: use Copy for the agent when you are done');
+  }
   fetch('/comments').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
-    .then((saved) => { fill(Object.keys(saved).length ? saved : local()); say('Your picks and comments save for the agent as you go'); })
+    .then((saved) => {
+      fill(Object.keys(saved).length ? saved : local());
+      if (ownRadio.checked) showOwn();
+      say('Your picks and comments save for the agent as you go');
+    })
     .catch(() => { fill(local()); say('Could not reach the preview server: use Copy for the agent'); });
 })();
 """

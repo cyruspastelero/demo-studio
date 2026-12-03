@@ -115,8 +115,9 @@ Use a sandbox or test account, and pick one of two ways:
 1. The agent writes the plan and opens a preview page: every scene drawn in the final look (the
    framing, zooms, titles, your product's font and colours), the voiceover, and anything it will
    create in the app. It takes a minute or two to draw.
-2. On the page you pick the look, the colours and the vibe, or leave "You decide" and the agent
-   chooses what suits the product. Type notes under any scene. Nothing is recorded until you press
+2. On the page you pick the look, the colours, the vibe and the music, or leave "You decide" and
+   the agent chooses what suits the product. Press play to hear each free music bed, or add your
+   own MP3, M4A or WAV. Type notes under any scene. Nothing is recorded until you press
    "Approve and record"; "Send changes" sends your picks and notes back and you get a new preview.
 3. Then it runs every stage to the end without asking, and shows you the results: the plan, a clean
    1080p take per scene, a review reel, the finished video and a narrated version. Promo and how-to

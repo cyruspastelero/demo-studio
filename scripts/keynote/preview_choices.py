@@ -1,17 +1,45 @@
 """What the user can pick on the preview page (scripts/storyboard.py): the look template, the colour
-tone and the vibe, each with "You decide" first, which hands the choice to the agent.
+tone, the vibe and the music bed, each with "You decide" first, which hands the choice to the agent.
 
-The page saves a pick as `choice-look`, `choice-colours` and `choice-vibe` in storyboard/comments.json,
-next to the comments and the `decision` (approved | changes). apply_choices() writes the parts that
-are plain data (template, background colours) into a demo.json dict; the vibe changes pacing, music
-and voice, which the agent applies by hand from VIBES[...]["agent"]."""
+The page saves a pick as `choice-look`, `choice-colours`, `choice-vibe` and `choice-music` in
+storyboard/comments.json, next to the comments and the `decision` (approved | changes). apply_choices()
+writes the parts that are plain data (template, background colours, voice.music) into a demo.json dict;
+the vibe changes pacing and voice, which the agent applies by hand from VIBES[...]["agent"]. The music
+file itself is copied by the caller from music_source()."""
 from __future__ import annotations
 
 import copy
+import json
+from dataclasses import dataclass
+from pathlib import Path
 
 AUTO = "auto"  # "You decide": the agent picks and says why
 DECISIONS = ("approved", "changes")
-CHOICE_KEYS = ("choice-look", "choice-colours", "choice-vibe")
+CHOICE_KEYS = ("choice-look", "choice-colours", "choice-vibe", "choice-music")
+NO_MUSIC, OWN_MUSIC = "none", "own"
+MUSIC_LIBRARY = Path(__file__).resolve().parents[2] / "motion" / "music"
+MUSIC_BED = "music/bed"  # voice.music without the extension: the picked file is copied here
+
+
+@dataclass(frozen=True)
+class Bed:
+    """A free instrumental bed that ships in motion/music/ (see its README for the licence)."""
+    id: str
+    name: str
+    says: str
+
+
+def library_beds(folder: Path = MUSIC_LIBRARY) -> tuple[Bed, ...]:
+    """The narration beds (bed-*.mp3) listed in the library's notes.json, in that order."""
+    try:
+        notes = json.loads((folder / "notes.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ()
+    return tuple(Bed(key, key.removeprefix("bed-").rsplit("-", 1)[0].replace("-", " ").capitalize(), str(says))
+                 for key, says in notes.items() if key.startswith("bed-") and (folder / f"{key}.mp3").is_file())
+
+
+BEDS = library_beds()
 
 # Colour tones: brand.background as demo.json takes it, always flat (the base colour five times: no
 # gradient or glow), plus title colours where the tone needs them to stay readable.
@@ -47,13 +75,42 @@ _TONE_FIELDS = ("background", "ink", "secondary")
 
 
 def read_choices(saved: dict) -> dict[str, str]:
-    """{look, colours, vibe} from a comments.json dict; a missing or empty pick is AUTO."""
+    """{look, colours, vibe, music} from a comments.json dict; a missing or empty pick is AUTO."""
     return {key.removeprefix("choice-"): str(saved.get(key) or AUTO) for key in CHOICE_KEYS}
 
 
-def apply_choices(cfg: dict, choices: dict[str, str], looks: set[str]) -> tuple[dict, list[str]]:
-    """A new demo.json dict with the picked look and colour tone written in, and one line per pick
-    saying what was done or what is left to the agent. Unknown picks change nothing and say so."""
+def music_source(pick: str, own_music: Path | None) -> Path | None:
+    """The file to copy to MUSIC_BED + its suffix for a music pick, or None (no file to copy)."""
+    bed = next((b for b in BEDS if b.id == pick), None)
+    if bed:
+        return MUSIC_LIBRARY / f"{bed.id}.mp3"
+    return own_music if pick == OWN_MUSIC else None
+
+
+def apply_music(out: dict, pick: str, own_music: Path | None) -> str:
+    """Writes the music pick into `out` (a copy) and says what was done."""
+    if pick == AUTO:
+        return "music: you decide (a free bed from motion/music/ that fits the vibe, or none)"
+    if pick == NO_MUSIC:
+        voice = {k: v for k, v in out.get("voice", {}).items() if k != "music"}
+        out["voice"] = voice
+        if not voice:
+            del out["voice"]
+        return "music: none, voice.music removed"
+    source = music_source(pick, own_music)
+    if source is None:
+        what = "no file was added on the page" if pick == OWN_MUSIC else f"{pick!r} is not a bed here"
+        return f"music: {what}; nothing changed"
+    out["voice"] = {**out.get("voice", {}), "music": MUSIC_BED + source.suffix.lower()}
+    name = next((b.name for b in BEDS if b.id == pick), "your own file")
+    return f"music: {name} copied to {MUSIC_BED}{source.suffix.lower()} and set as voice.music"
+
+
+def apply_choices(cfg: dict, choices: dict[str, str], looks: set[str],
+                  own_music: Path | None = None) -> tuple[dict, list[str]]:
+    """A new demo.json dict with the picked look, colour tone and music bed written in, and one line
+    per pick saying what was done or what is left to the agent. Unknown picks change nothing and say
+    so. `own_music` is the file the user added on the page (storyboard/music/own.*), if any."""
     out, notes = copy.deepcopy(cfg), []
     look, tone, vibe = (choices.get(k, AUTO) for k in ("look", "colours", "vibe"))
     if look == AUTO:
@@ -77,4 +134,5 @@ def apply_choices(cfg: dict, choices: dict[str, str], looks: set[str]) -> tuple[
         notes.append(f"vibe: {VIBES[vibe]['name']}, for you to apply: {VIBES[vibe]['agent']}")
     else:
         notes.append(f"vibe: {vibe!r} is not a vibe; nothing changed")
+    notes.append(apply_music(out, choices.get("music", AUTO), own_music))
     return out, notes

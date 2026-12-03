@@ -29,6 +29,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -43,8 +44,8 @@ from keynote.brand import check_font_files, load_brand  # noqa: E402
 from keynote.compose import composite  # noqa: E402
 from keynote.model import Card, PlanError, Shot, is_tight  # noqa: E402
 from keynote.render import title_family  # noqa: E402
-from keynote.storyboard_comments import make_server  # noqa: E402
-from keynote.preview_choices import apply_choices, read_choices  # noqa: E402
+from keynote.storyboard_comments import make_server, own_music  # noqa: E402
+from keynote.preview_choices import CHOICE_KEYS, apply_choices, music_source, read_choices  # noqa: E402
 from keynote.storyboard_page import Frame, LookOption, Options, page, push_marks  # noqa: E402
 from keynote.templates import TemplateError, available, find  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
@@ -288,23 +289,33 @@ def decision_report(out_dir: Path, decision: str) -> str:
     saved = saved_comments(out_dir)
     choices = read_choices(saved)
     lines = [f"DECISION {decision}", *(f"PICK {name}: {value}" for name, value in choices.items())]
-    skip = {"decision", "updated", "choice-look", "choice-colours", "choice-vibe"}
+    skip = {"decision", "updated", *CHOICE_KEYS}
     lines += [f"COMMENT {key}: {' '.join(str(text).split())}" for key, text in saved.items() if key not in skip]
-    lines.append("Next: storyboard.py --apply writes the picked look and colours into demo.json. "
+    lines.append("Next: storyboard.py --apply writes the picked look, colours and music into demo.json. "
                  + ("Then apply the comments and build the preview again." if decision == "changes"
                     else "Then carry on with the next step."))
     return "\n".join(lines)
 
 
 def apply_saved(cfg_path: Path) -> None:
-    """--apply: the picked look and colour tone from storyboard/comments.json into demo.json."""
+    """--apply: the picked look, colour tone and music from storyboard/comments.json into demo.json
+    (a picked music file is copied to music/bed.<ext> in the demo folder)."""
     demo_dir = cfg_path.parent
     cfg = lib.load_config(cfg_path, "demo", TOOL)
     choices = read_choices(saved_comments(demo_dir / "storyboard"))
-    updated, notes = apply_choices(cfg, choices, {i for i, _, _ in available(demo_dir)})
+    own = own_music(demo_dir / "storyboard")
+    updated, notes = apply_choices(cfg, choices, {i for i, _, _ in available(demo_dir)}, own)
     errors = lib.validate(updated, "demo")
     if errors:
         fail("the picks would make demo.json invalid:\n  " + "\n  ".join(errors))
+    source = music_source(choices["music"], own)
+    if source:
+        try:
+            target = lib.safe_join(demo_dir, updated["voice"]["music"], "voice.music")
+        except lib.UnsafePath as error:
+            fail(str(error))
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(source, target)
     if updated != cfg:
         temp = cfg_path.with_suffix(".json.tmp")
         temp.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
