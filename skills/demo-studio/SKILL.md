@@ -240,9 +240,11 @@ final report, and offer the fix (usually a re-shoot). The bar is `$P/docs/qualit
 
 **Readable, not zoomed in (W11).** The commonest way a cut fails a viewer is a crop so tight the
 video looks zoomed in: a few huge words, no sense of the page. `plan-lint.py` (before recording and
-again before the build) and `check-cut.py` both FAIL a scene whose UI sits above 1.6x its size at
-rest (a crop narrower than 1300 px of the 1920 take) or above 2.2x at a zoom's peak. Fix it by
-widening the crop, never by forcing a `scale`. Then open the `10-run*-rest` frames and confirm by
+again before the build) and `check-cut.py` both FAIL a scene whose UI sits above 2.0x its size at
+rest (a crop narrower than 1152 px of the 1920 take) or above 2.4x at a zoom's peak. Fix it by
+widening the crop, never by forcing a `scale`. The opposite fault is padding: `check-cut.py` W12
+fails a crop that leaves over 30% of the window as empty page when it could hug the app tighter,
+and names the crop to use. Then open the `10-run*-rest` frames and confirm by
 eye that the app text reads easily and the page around the action is visible.
 
 ### The cold read (after the checkers pass, before the user sees the result)
@@ -290,11 +292,11 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Pointer | `PROJECT.cursor = 'auto'`: a big arrow that turns into a hand over clickable things, click sound on every press; never a dot |
 | Pointer motion | eased glides on a slight arc, 300 to 600ms pause before clicks, park after |
 | Typing | 45 to 75ms per key; paste anything longer than about 2 lines |
-| Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1560x800 window cropped to the UI, rise-in, Inter titles with one accent word |
+| Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1728x886 window (a quarter of the frame is background) cropped to the UI, rise-in, Inter titles with one accent word |
 | Look template | The one the user named, else `templates.py suggest` picks from BRIEF.md's "Look traits" (`house` when no tag matches); the user is told which and why, never asked |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
-| Framing | crop >= 1300 px of the 1920 take: the UI at 1.0 to 1.6x its size at rest, so the video never looks zoomed in (W11) |
-| Zoom | camera push to 1.8x (cut down so the UI peaks at 2.2x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
+| Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1152 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
+| Zoom | camera push to 1.8x (cut down so the UI peaks at 2.4x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
 | Callouts | pills under the window, 3 to 5 s: person (name, role) or a statement of 6 words at most |
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
 | Voiceover | spoken English, about 2.5 words per second, URLs and amounts spelled out |

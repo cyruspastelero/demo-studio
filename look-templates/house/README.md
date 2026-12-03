@@ -5,10 +5,10 @@ Built-in look template `house`: the demo-studio default, the look every demo get
 [docs/quality-bar.md](../../docs/quality-bar.md). Naming it in demo.json changes nothing
 (`tests/smoke-templates.sh` checks the plan is identical).
 
-- Window: 1560x800 at (180, 100), 22 px corners, soft two-layer shadow, rises in over 0.7 s
+- Window: 1728x886 at (96, 48), 22 px corners, soft two-layer shadow, rises in over 0.7 s
 - Zoom: camera push to 1.8x in 0.8 s, ease-out quint (fast off the mark, long soft settle), motion blur while it moves
 - Highlight boxes: 3 px stroke, 12 px corners, 15x9 px padding, 7% fill and a 6 px halo at 10%, 0.17 s after a zoom lands
-- Pills: 68 px tall, fully round, centred at y 962, 30 px Inter Medium
+- Pills: 68 px tall, fully round, centred at y 996, 30 px Inter Medium
 - Titles: Inter Display Medium 132 px, -4 tracking, words blur in one by one, one colour
 - Background: base #E4E3E1 with five drifting warm-grey fields and one faint ember glow
 - Ending: 7.9 s end card, ember sweep, logo on #121212

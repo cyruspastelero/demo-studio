@@ -102,15 +102,16 @@ The frame shows the product and nothing else.
 
 ## 8. Window, highlights and callouts (bar 2.3, 2.5, 2.6)
 
-- **Crop to the UI that matters** (`crop: [x, y, w, h]` in source px): the window is 1560x800 at
-  (180, 100), app body text at least 14 px cap height, no empty sidebar over 15% of the window.
-  Never so tight that the video looks zoomed in (W11): a crop is at least 1300 px wide in demo.json
-  px (always px of a 1920 wide take, even for a 2880 take), so the UI sits at 1.6x its size or less.
+- **Crop to the UI that matters** (`crop: [x, y, w, h]` in source px): the window is 1728x886 at
+  (96, 48), app body text at least 14 px cap height, no empty sidebar over 15% of the window.
+  Hug the app (W12: at most 30% empty page), but never so tight that the video looks zoomed in
+  (W11): a crop is at least 1152 px wide in demo.json px (always px of a 1920 wide take, even for a
+  2880 take), so the UI sits at 2.0x its size or less.
 - **The window rises in once** (0.7 s, ease-out) and clips cut inside it. Never a dip through an
   empty background between two window shots.
 - **Highlights:** a 3 px outline in the product's brand accent (never a stock red), radius 12, on the one element the narration names,
   0.17 s after a zoom lands, glued to the UI while the window eases back. At most two at once.
-- **Callout pills** sit centred under the window at y = 962, 68 px tall, Inter 500 30 px, 3 to 5 s,
+- **Callout pills** sit centred under the window at y = 996, 68 px tall, Inter 500 30 px, 3 to 5 s,
   one at a time, never during a zoom. Two kinds: a **person** (50 px avatar, "Name," in ink, role in
   grey) or a **statement** in the accent colour, at most six words, sentence case, a period, no em
   dashes, exclamation marks or filler. Claim only what that scene's footage shows.

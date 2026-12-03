@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import demolib as lib  # noqa: E402
 from keynote import measure as m  # noqa: E402
 from keynote import look as looks  # noqa: E402
-from keynote import crop_edges, motion, spec  # noqa: E402
+from keynote import content_box as cb, crop_edges, motion, spec  # noqa: E402
 from keynote.model import PlanError, confine_take  # noqa: E402
 from keynote.spec import Rect  # noqa: E402
 from keynote.easing import cubic_bezier  # noqa: E402
@@ -706,6 +706,43 @@ def check_background(r: Report, cut: Path, plan: dict) -> None:
             "for encode)")
 
 
+def check_padding(r: Report, plan: dict, plan_dir: Path, demo_dir: Path, grab=crop_edges.grab_gray) -> None:
+    """W12: the crop hugs the app. At most READ_BLANK_MAX of the window is empty page, unless hugging
+    tighter would push the UI past the W11 cap (a small app: then the window keeps some page)."""
+    try:
+        shots, _ = crop_sources(plan, plan_dir, demo_dir)
+    except (lib.UnsafePath, PlanError) as error:
+        r.check(False, "W12", f"padding not checked: {error}")
+        return
+    x, y, w, h = plan_look(plan)["window"]["rect"]
+    limit = spec.READ_BLANK_MAX
+    for shot in shots:
+        name, crop, size = f"scene {shot['scene']}", shot["crop"], tuple(shot["take_size"])
+        try:
+            frames = [grab(shot["take"], shot["trim_in"] + (t - shot["start"]) * shot["speed"], size)
+                      for t in sample_times(shot)[::3]]
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            r.add("LOOK", "W12", f"{name}: could not read its take ({error}); check the empty page around the app by eye")
+            continue
+        content = cb.union([cb.content_box(f, crop) for f in frames])
+        if content is None:
+            r.add("LOOK", "W12", f"{name}: no content found against a plain page; check the padding by eye")
+            continue
+        blank = cb.blank_share(content, crop)
+        min_w = w * size[0] / spec.CSS_WIDTH / spec.READ_UI_MAX
+        target = cb.hug(content, size, w / h, min_w)
+        k = spec.PLAN_WIDTH / size[0]
+        suggest = [round(v * k) for v in target]
+        if blank <= limit + 0.005:
+            r.check(True, "W12", f"{name}: {blank:.0%} of the window is empty page (bar: <= {limit:.0%})")
+        elif crop.w > target.w * 1.03:
+            r.check(False, "W12", f"{name}: {blank:.0%} of the window is empty page around the app (bar: <= "
+                    f"{limit:.0%}). Tighten its crop to about {suggest} (demo.json px), which hugs the app")
+        else:
+            r.add("PASS", "W12", f"{name}: {blank:.0%} empty page, but the crop already hugs the app as far as "
+                  f"W11 allows (UI at {spec.READ_UI_MAX:g}x); a small app keeps some page around it")
+
+
 def check_readability(r: Report, plan: dict, plan_dir: Path, demo_dir: Path) -> None:
     """W11: every scene shows enough of the page to read it, without being zoomed in too far. The UI's
     size in the window, as a multiple of its CSS size, is (window px / crop px) x (take px / CSS px):
@@ -778,6 +815,7 @@ def main() -> int:
     check_highlight_motion(r, plan, plan_path.parent, demo_folder(plan_path))
     check_crop_edges(r, plan, plan_path.parent, demo_folder(plan_path))
     check_readability(r, plan, plan_path.parent, demo_folder(plan_path))
+    check_padding(r, plan, plan_path.parent, demo_folder(plan_path))
     check_ending(r, cut, plan, save)
     own = [f for f in (plan.get("brand", {}).get(k) for k in ("font", "title_font")) if f and f.startswith("fonts/")]
     if own:  # the product's own font file; build-keynote.py already refused a system fallback

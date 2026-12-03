@@ -11,10 +11,10 @@
     { "card": "intro", "kind": "hero", "title": "A todo list in three moves.", "accent": "three", "subtitle": "Recorded and cut with demo-studio.", "duration": 3.0,
       "voiceover": "A todo list should take seconds. Type what needs doing, press Enter, and it lands in the list." },
     { "scene": "01", "stem": "01-add-todos", "take": 1, "trim": [0.8, 10.2], "speed": 1.5,
-      "crop": [300, 130, 1320, 677],
+      "crop": [400, 140, 1152, 591],
       "callouts": [{ "at": 0.76, "dur": 3.5, "kind": "statement", "text": "Type it. Press Enter." }] },
     { "scene": "02", "stem": "02-complete-and-filter", "take": 1, "trim": [0.8, 12.8], "speed": 1.25, "wide": false,
-      "crop": [300, 130, 1320, 677],
+      "crop": [400, 140, 1152, 591],
       "zooms": [
         { "at": 0.3, "focus": [800, 380], "dur": 2.4 },
         { "at": 6.4, "focus": [1150, 528], "dur": 2.6 }
@@ -25,7 +25,7 @@
       ],
       "voiceover": "Tick things off as you finish them. The filters show what is still active, and what is already done." },
     { "scene": "03", "stem": "03-clear-completed", "take": 1, "trim": [0.0, 5.4], "speed": 1, "wide": false,
-      "crop": [300, 130, 1320, 677],
+      "crop": [400, 140, 1152, 591],
       "callouts": [{ "at": 1.7, "dur": 3.2, "kind": "statement", "text": "Done ones, gone." }],
       "voiceover": "Then clear the finished ones in one click, and the list is clean again." },
     { "card": "outro", "kind": "end", "title": "Real app. Real clicks.", "accent": "clicks.", "subtitle": "github.com/cyruspastelero/demo-studio", "duration": 7.9, "outro": 5.0,

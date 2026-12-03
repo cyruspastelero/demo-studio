@@ -101,7 +101,7 @@ Expected (a 90 s video takes about a minute):
 template-from-video: downloading <link> into ... (up to 1080p, with sound)    (links only)
 template-from-video: <file or title>: 1920x1080 at 30.0 fps, 95.9s; id <slug>-<6 hex>; scratch ...
 scenes: N change(s)
-measured: window [x, y, w, h], zooms N at 1.15x over 1.1s, pill y 962, loudness -14 LUFS, end sweep-logo
+measured: window [x, y, w, h], zooms N at 1.15x over 1.1s, pill y 996, loudness -14 LUFS, end sweep-logo
 review: K contact sheet(s) in .../sheets; measurements .../measurements.json
 fill by eye: 9 item(s), listed in ./demos/_templates/<id>/README.md
 next: python3 -I .../template-validate.py <id> --templates ... --reference ... --measurements ... --work ...
@@ -113,7 +113,7 @@ Keep the `next:` line; it is Step 5's command.
 | If you see | Do this |
 | --- | --- |
 | `exists. Pass --force` | Same video measured before. Re-run with `--force` to redo the draft, or use the existing id |
-| `measured: window [180, 100, 1560, 800]` but the video has no floating window | Measurement found a UI edge. Fix `window.rect` by eye in Step 4 |
+| `measured: window [96, 48, 1728, 886]` but the video has no floating window | Measurement found a UI edge. Fix `window.rect` by eye in Step 4 |
 | `zooms 0` | No whole-window zoom found. Look at the sheets: if the video zooms, set `zoom` in Step 4 |
 | `no floating window found` in README.md | Full-frame footage. Set `window.rect` to the region the UI fills, `radius` 0, `shadow` "none" |
 

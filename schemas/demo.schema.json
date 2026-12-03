@@ -379,7 +379,7 @@
             "type": "number",
             "minimum": 0
           },
-          "description": "[x, y, w, h] in source px (the 1920x1080 take) around the UI that matters. Widened to the window's 1.95:1 shape. Px of a 1920 wide take even when the take was encoded larger. At least 1300 wide, so the UI stays at or under 1.6x its size and the video does not look zoomed in (W11)."
+          "description": "[x, y, w, h] in source px (the 1920x1080 take) around the UI that matters. Widened to the window's 1.95:1 shape. Px of a 1920 wide take even when the take was encoded larger. At least 1152 wide, so the UI stays at or under 2.0x its size (W11); otherwise as tight around the app as that allows (W12: at most 30% empty page)."
         },
         "wide": {
           "anyOf": [

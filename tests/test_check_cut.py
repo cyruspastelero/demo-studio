@@ -195,8 +195,10 @@ class WindowInEveryLook(unittest.TestCase):
 
     def test_a_window_that_has_not_risen_yet_has_no_top(self):
         look = LOOKS["house"]
-        frame = Canvas(rgb(look["brand"]["background"]["base"])).text(300, 500, 1300, 80, (30, 30, 30)).frame()
-        self.assertIsNone(m.rising_top(frame, tuple(look["window"]["rect"]), 10))
+        canvas = Canvas(rgb(look["brand"]["background"]["base"]))
+        for x in range(300, 1600, 160):  # a title line still on screen: words with gaps between them
+            canvas.text(x, 500, 120, 80, (30, 30, 30), cell=7)
+        self.assertIsNone(m.rising_top(canvas.frame(), tuple(look["window"]["rect"]), 10))
 
 
 class ShadowInEveryLook(unittest.TestCase):
@@ -399,19 +401,55 @@ class CheckCutReadability(unittest.TestCase):
         rows = self.rows([540, 150, 840, 430.77])
         self.assertEqual([r[:2] for r in rows], [("FAIL", "W11")])
         self.assertIn("zoomed in too far", rows[0][2])
-        self.assertIn("2.48x", rows[0][2])
+        self.assertIn("2.74x", rows[0][2])
 
     def test_a_wide_enough_crop_passes_at_any_encode_size(self):
         self.assertEqual([r[:2] for r in self.rows([300, 120, 1320, 677])], [("PASS", "W11")])
         self.assertEqual([r[:2] for r in self.rows([450, 180, 1980, 1015.5], (2880, 1620))], [("PASS", "W11")])
 
-    def test_a_zoom_peak_past_2_2x_fails(self):
+    def test_a_zoom_peak_past_2_4x_fails(self):
         zooms = [{"start": 4.0, "scale": 1.8}]
         rows = self.rows([300, 120, 1320, 677], zooms=zooms)
         self.assertEqual([r[:2] for r in rows], [("PASS", "W11"), ("FAIL", "W11")])
-        self.assertIn("2.84x", rows[1][2])
-        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.39}])
+        self.assertIn("3.14x", rows[1][2])
+        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.35}])
         self.assertEqual([r[0] for r in rows], ["PASS", "PASS"])
+
+
+
+class CheckCutPadding(unittest.TestCase):
+    """W12: a crop that leaves over 30% of the window as empty page fails and names a crop that hugs
+    the app; a small app that cannot fill the window within W11's cap passes."""
+    def rows(self, crop, app):
+        page = Canvas((244, 244, 246)).box(*app, (255, 255, 255)).text(app[0] + 40, app[1] + 40, app[2] - 80, 30,
+                                                                         (40, 40, 40))
+        frame = page.gray()
+        with tempfile.TemporaryDirectory() as tmp:
+            demo = Path(tmp) / "acme"
+            (demo / "recordings" / "raw").mkdir(parents=True)
+            (demo / "recordings" / "exports").mkdir()
+            (demo / "recordings" / "raw" / "01-home-t1.mp4").write_bytes(b"not read")
+            shot = {"scene": "01", "start": 0.0, "end": 4.0, "tight": False, "opens": "crop", "continues": False,
+                    "take": "../raw/01-home-t1.mp4", "take_size": [1920, 1080], "crop": crop, "trim_in": 0,
+                    "speed": 1}
+            report = check_cut.Report()
+            check_cut.check_padding(report, {"shots": [shot], "look": LOOKS["house"]},
+                                    demo / "recordings" / "exports", demo, lambda take, t, size: frame)
+            return [(r["status"], r["item"], r["text"]) for r in report.rows]
+
+    def test_a_crop_with_lots_of_empty_page_fails_and_names_a_hugging_crop(self):
+        rows = self.rows([0, 0, 1920, 984.6], (300, 150, 1300, 640))
+        self.assertEqual([r[:2] for r in rows], [("FAIL", "W12")])
+        self.assertIn("Tighten its crop to about [248, 110, 1404, 720]", rows[0][2])
+
+    def test_a_crop_that_hugs_the_app_passes(self):
+        rows = self.rows([248, 110, 1404, 720], (300, 150, 1300, 640))
+        self.assertEqual([r[:2] for r in rows], [("PASS", "W12")])
+
+    def test_a_small_app_at_the_w11_cap_passes_with_a_note(self):
+        rows = self.rows([384, 70, 1152, 591], (660, 200, 600, 300))
+        self.assertEqual([r[:2] for r in rows], [("PASS", "W12")])
+        self.assertIn("as far as W11 allows", rows[0][2])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ const box = { w: 0.2, h: 0.06 }; // text box size as frame fractions
 describe('text layout', () => {
   it('puts handoff text low and centred, and demo pills where the keynote render puts them', () => {
     expect(defaultTextPos('onscreen')).toEqual([0.5, 0.88]);
-    expect(defaultTextPos('pill')).toEqual([0.5, 962 / 1080]);
+    expect(defaultTextPos('pill')).toEqual([0.5, 996 / 1080]);
   });
 
   it('picks the pill for demo clips and the on-screen box for handoff shots', () => {
