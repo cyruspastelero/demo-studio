@@ -14,7 +14,8 @@ Usage: plan-lint.py DEMO_DIR_OR_DEMO_JSON [--strict] [--json OUT.json]
       another scene in the same window, or a first zoom so early that the engine cannot show
       the whole page first. "Tight" is a crop under 85% of a 1920 px take's width.
   W11 a crop so narrow the video is zoomed in too far: the UI would sit above 2.0x its CSS size at
-      rest in the house window (a 1440 CSS px page in a 1920 px take, shown 1728 px wide). Always FAILs.
+      rest in the demo's window (a 1440 CSS px page in a 1920 px take, shown in the house window 1728
+      px wide, or in the window of the look template demo.json names). Always FAILs.
 Exit code 0 unless a line FAILs. Python standard library only; no footage needed.
 """
 from __future__ import annotations
@@ -34,8 +35,8 @@ RUN_LENGTH = 3            # N2: this many scenes in a row is monotony
 TAKE_WIDTH = 1920         # W9: the take width the crops are measured in
 # W9: the engine's numbers (scripts/keynote/spec.py), copied so this lint stays standard-library only.
 WIDE_TIGHT, WIDE_MIN_HOLD, WIDE_MOVE, WINDOW_IN = 0.85, 0.6, 1.1, 0.7
-# W11: the engine's numbers (spec.WINDOW_REST.w, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT).
-WINDOW_W, CSS_WIDTH, READ_UI_MAX, WINDOW_ASPECT = 1728, 1440, 2.0, 1728 / 886
+# W11: the engine's numbers (spec.WINDOW_REST, CSS_WIDTH, READ_UI_MAX), copied to stay stdlib-only.
+HOUSE_WINDOW, CSS_WIDTH, READ_UI_MAX = (1728, 886), 1440, 2.0
 EARLY_ZOOM_SECONDS = 1.0  # N2: a zoom that starts this soon after the scene begins
 
 Finding = tuple[str, str]  # (check id, message)
@@ -217,10 +218,25 @@ def check_opening(sequence: list[dict]) -> list[Finding]:
     return findings
 
 
-def check_readable(sequence: list[dict]) -> list[Finding]:
+def look_window(demo: dict, demo_dir: Path | None) -> tuple[float, float] | None:
+    """(w, h) of the window the cut is drawn in: the house window, or the one of the look template
+    demo.json names (None when that template cannot be read; the build will say why)."""
+    if not demo.get("template"):
+        return HOUSE_WINDOW
+    from keynote import templates  # standard library only, like this lint
+    try:
+        template = templates.find(demo["template"], demo_dir)
+    except (templates.TemplateError, OSError, ValueError):
+        return None
+    rect = ((template.look or {}).get("window") or {}).get("rect")
+    return (float(rect[2]), float(rect[3])) if rect else HOUSE_WINDOW
+
+
+def check_readable(sequence: list[dict], window: tuple[float, float] = HOUSE_WINDOW) -> list[Finding]:
     """W11: no crop is so narrow that the scene is zoomed in too far. The engine widens a crop to the
     window's shape first, so a tall crop counts at its widened width."""
     findings = []
+    WINDOW_W, WINDOW_ASPECT = window[0], window[0] / window[1]
     need = WINDOW_W * TAKE_WIDTH / CSS_WIDTH / READ_UI_MAX
     for index, item in enumerate(sequence):
         crop = item.get("crop")
@@ -235,9 +251,10 @@ def check_readable(sequence: list[dict]) -> list[Finding]:
     return findings
 
 
-def lint(demo: dict) -> list[Finding]:
+def lint(demo: dict, demo_dir: Path | None = None) -> list[Finding]:
+    window = look_window(demo, demo_dir)
     return (check_numbers(demo["sequence"])[0] + check_monotony(demo["sequence"]) + check_opening(demo["sequence"])
-            + check_readable(demo["sequence"]))
+            + (check_readable(demo["sequence"], window) if window else []))
 
 
 # ---------------------------------------------------------------- command line
@@ -267,7 +284,8 @@ def main() -> int:
     numbers, checked = check_numbers(demo["sequence"])
     monotony = check_monotony(demo["sequence"])
     opening = check_opening(demo["sequence"])
-    readable = check_readable(demo["sequence"])
+    window = look_window(demo, path.parent)
+    readable = check_readable(demo["sequence"], window) if window else []
     print(f"Plan lint for {path} ({len(demo['sequence'])} items). Bar: docs/quality-bar.md.")
     for check, group, ok_text in (("N1", numbers, f"{checked} on-screen number(s) with a voiceover are all said"),
                                   ("N2", monotony, "no run of three scenes zooming at once or repeating a pill spot"),
@@ -278,7 +296,10 @@ def main() -> int:
             add("PASS", check, ok_text)
     for _, text in readable:
         add("FAIL", "W11", text)
-    if not readable:
+    if window is None:
+        add("LOOK", "W11", f"template {demo['template']!r} could not be read, so crops were not checked; "
+            "build-keynote.py names the problem")
+    elif not readable:
         add("PASS", "W11", f"no crop zooms the UI past {READ_UI_MAX:g}x its size")
     if args.json:
         Path(args.json).write_text(json.dumps(rows, indent=2) + "\n")

@@ -208,7 +208,7 @@ def main():
                       f"    On screen: {notes.get(raw_name, {}).get('notes', '')}",
                       f"    Source:   02-raw-footage/{dest}  "
                       f"({f'{trim[0]}s-{trim[1]}s' if trim else 'full'}, {item.get('speed', 1)}x speed)",
-                      f"    Crop:     {item.get('crop', 'full width')} (source px)",
+                      f"    Crop:     {item.get('crop', 'full width')} (px of the 1920x1080 take)",
                       f"    Motion:   {motion_note(item)}"]
         if vo:
             lines += voiceover_lines(item, vo.get(key))

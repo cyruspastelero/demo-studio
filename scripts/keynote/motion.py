@@ -138,6 +138,7 @@ def highlight_warnings(plan) -> list[str]:
                             f"changes) at scene {scene(lo):.2f} to {scene(hi):.2f}s, while the box shows at scene "
                             f"{a - first:.2f} to {b - first:.2f}s; {FIX} (H8)")
         elif series and spread(series[0][1]) < EMPTY_SPREAD:
-            warnings.append(f"{h.where}: the box frames an empty area of the take (rect {list(h.rect)}); "
+            asked = [round(v * spec.PLAN_WIDTH / shot.source_size[0]) for v in h.rect]  # demo.json px
+            warnings.append(f"{h.where}: the box frames an empty area of the take (rect {asked}); "
                             f"{FIX} (H8)")
     return warnings

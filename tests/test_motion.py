@@ -94,7 +94,8 @@ class CheckCutHighlightMotion(Fixtures):
     def test_box_over_a_scroll_fails_naming_scene_time_rect_and_fix(self):
         ok, text = check_cut.highlight_motion(sidecar(self.scroll), self.scroll.parent)
         self.assertFalse(ok)
-        for part in ("sequence[2].highlights[0] (scene 02)", str(RECT), "moves between", "re-time `at`/`dur`",
+        asked = str([v * 1920 // SIZE[0] for v in RECT])  # named in demo.json px (a 1920 wide take)
+        for part in ("sequence[2].highlights[0] (scene 02)", asked, "moves between", "re-time `at`/`dur`",
                      "re-measure `rect`"):
             self.assertIn(part, text)
 

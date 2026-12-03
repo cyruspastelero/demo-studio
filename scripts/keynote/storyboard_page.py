@@ -126,8 +126,8 @@ def item_section(item, entry: dict, frames: list[Frame], source: str, src: Calla
         texts = on_screen(entry)
         rows.append(("On screen", " / ".join(texts) if texts else "no pill"))
         rows.append(("Picture", source))
-        crop = ", ".join(f"{v:.0f}" for v in item.crop)
-        rows.append(("Framing", f"crop [{crop}] of the {item.source_size[0]}x{item.source_size[1]} take"
+        crop = ", ".join(f"{v / item.plan_scale:.0f}" for v in item.crop)  # as written in demo.json
+        rows.append(("Framing", f"crop [{crop}] (demo.json px) of the {item.source_size[0]}x{item.source_size[1]} take"
                      + (", opens on the whole page first" if item.wide else "")))
     rows.insert(1, ("Narration", entry.get("voiceover", "").strip() or "none"))
     details = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in rows)

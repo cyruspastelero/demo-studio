@@ -258,6 +258,14 @@ class ReadableTests(unittest.TestCase):
     def test_a_crop_of_1152_or_more_passes(self):
         self.assertEqual(self.readable(scene("01", crop=[300, 120, 1152, 591]), scene("02")), [])
 
+    def test_the_look_template_window_is_used(self):
+        """quiet draws a 920 px window: a 700 px crop is 1.75x there (passes), 3.29x in the house window."""
+        crop = [600, 200, 700, 359]
+        self.assertEqual(len(self.readable(scene("01", crop=crop))), 1)
+        self.assertEqual(items(plan_lint.lint({**demo(scene("01", crop=crop)), "template": "quiet"}), "W11"), [])
+        midnight = {**demo(scene("01", crop=[400, 140, 1152, 591])), "template": "midnight"}  # 1792 px: 2.07x
+        self.assertEqual(len(items(plan_lint.lint(midnight), "W11")), 1)
+
     def test_the_cli_fails_on_w11_even_without_strict(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "demo.json"
