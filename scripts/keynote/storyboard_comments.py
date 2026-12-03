@@ -19,6 +19,7 @@ import os
 import re
 import threading
 from datetime import datetime, timezone
+import socketserver
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -224,8 +225,18 @@ def handler_for(folder: Path):
     return Handler
 
 
+class LocalServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer without the reverse DNS lookup: HTTPServer.server_bind calls
+    socket.getfqdn(host), which can stall for many seconds on macOS before the url is printed."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name, self.server_port = host, port
+
+
 def make_server(folder: Path, port: int = 0) -> ThreadingHTTPServer:
     """A server for folder on 127.0.0.1 only; port 0 picks a free one (server.server_address[1])."""
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler_for(folder))
+    server = LocalServer(("127.0.0.1", port), handler_for(folder))
     server.decision = None  # set by the page's Approve / Send changes buttons
     return server

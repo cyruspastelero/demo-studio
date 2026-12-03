@@ -349,6 +349,23 @@ class Comments(unittest.TestCase):
             self.assertEqual(response.read(), b"")
 
 
+class ServerStart(unittest.TestCase):
+    def test_starting_the_preview_server_does_no_dns_lookup(self):
+        """http.server's server_bind calls socket.getfqdn, a reverse DNS lookup that can stall for
+        many seconds on macOS (CI timed out waiting for --serve's url). Bind to 127.0.0.1 without it."""
+        import socket
+        from unittest import mock
+        folder = Path(tempfile.mkdtemp())
+        try:
+            with mock.patch.object(socket, "getfqdn", side_effect=AssertionError("getfqdn called")):
+                server = make_server(folder)
+            self.assertEqual(server.server_address[0], "127.0.0.1")
+            self.assertGreater(server.server_address[1], 0)
+            server.server_close()
+        finally:
+            shutil.rmtree(folder)
+
+
 class Choices(unittest.TestCase):
     CFG = {"title": "Acme", "template": "house", "brand": {"accent": "#0A6FA8", "ink": "#111111"}, "sequence": SEQUENCE}
 
