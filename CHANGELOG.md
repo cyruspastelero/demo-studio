@@ -4,6 +4,16 @@ Notable changes, newest first. Versions follow semver as described in CONTRIBUTI
 
 ## Unreleased
 
+- **Less zoomed in, less padding**: the house window is bigger (1728x886 at 96, 48, so about a
+  quarter of the frame is background, down from 40%), and pills sit at y 996. Two new checks guard
+  the framing. W11 keeps the UI at 1.0 to 2.0x its size at rest (crop at least 1152 px of the 1920
+  take) and at most 2.4x at a zoom's peak; `plan-lint.py` and `check-cut.py` fail a scene past it.
+  W12 in `check-cut.py` fails a crop that leaves over 30% of the window as empty page and names a
+  crop that hugs the app. Zooms that would add less than 1.25x are now skipped (was 1.2x).
+- **Fix: crops on 2880x1620 takes**: `crop`, zoom `focus` and highlight `rect` in demo.json are px of
+  a 1920 wide take (what `scoutRects` measures), and the build now maps them onto a take encoded at
+  `OUT_SIZE=2880x1620`. Before, such takes were framed 1.5x too tight and shifted up and left.
+  **If you wrote a demo's positions in 2880 px to work around this, divide them by 1.5.**
 - **Screen Studio-style motion by default**: zooms are now a camera push to 1.8x in 0.8 s on an
   ease-out quint (most of the move in the first third, then a long soft settle), with motion blur
   while the window zooms or pushes into a crop. Zoomed content is drawn at full zoom size, so the peak

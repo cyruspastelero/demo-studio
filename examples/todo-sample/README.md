@@ -69,7 +69,8 @@ python3 -I "$P/scripts/check-cut.py" recordings/exports/todo-app-sample-keynote-
 - The pointer clicks the right end of the input, so it does not sit on top of the text being typed.
 - The app is small in a 1440 wide page. The raw takes are left unzoomed; `demo.json` crops the
   window to hug the app (`crop: [400, 140, 1152, 591]`, UI at 2.0x its size, the bar's limit) and
-  pushes in gently (about 1.2x, capped by Z9) on the second tick and on Clear completed, each with a highlight box.
+  plans a zoom on the second tick and on Clear completed, each with a highlight box. The build skips both
+  zooms (Z9: the app already fills the window at 2.0x) and the boxes mark the items with the window still.
 - The shipped takes were recorded with the arrow cursor. Re-recording uses the pointing hand
   (`cursor: 'hand'` in `_project.js`), the house default.
 - While the list is short (scene 01 before the first todo, scene 03 after Clear completed) the

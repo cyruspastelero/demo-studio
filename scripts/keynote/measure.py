@@ -279,12 +279,12 @@ def _run_start(bright, xs) -> int | None:
     return None
 
 
-def pill_box(frame: Frame, center_y: float = 996, bright_from: float = 246,
+def pill_box(frame: Frame, center_y: float = 962, bright_from: float = 246,
              height: float | None = None) -> tuple[int, int, int, int] | None:
     """The callout pill: rows of a band around center_y that are mostly bright (>= bright_from)
     across x 835 to 1085 (text breaks the white, so half is enough), then its left and right ends.
     The band is the pill's height plus 20 px each way when the look gives it, else y -57 to +114
-    (the house band, 939 to 1080 for a pill centred at 996)."""
+    (a wide band, 905 to 1075 for the default 962: it also holds the house pill at 996)."""
     def bright(x: int, y: int) -> bool:
         return frame.luma(x, y) >= bright_from
 

@@ -532,11 +532,17 @@ def highlight_take(h: dict, plan_dir: Path, demo_dir: Path) -> Path:
     return lib.ensure_inside(demo_dir, plan_dir / value, "highlights[].take")
 
 
+def plan_px(values, take_w: float) -> list[float]:
+    """Take px -> demo.json px (px of a 1920 wide take), for messages the user acts on in demo.json."""
+    return [round(v * spec.PLAN_WIDTH / take_w) for v in values]
+
+
 def highlight_motion(h: dict, plan_dir: Path, demo_dir: Path | None = None) -> tuple[bool, str]:
     """H8: the take under one box, sampled at the start, middle and end of its time on screen (cut
     time mapped onto the take through the build plan): still, not blank, and inside its scene."""
     where = f"{h['where']} (scene {h['scene']})"
     rect = motion.Rect(*h["rect"])
+    asked = plan_px(h["rect"], h["take_size"][0])  # as written in demo.json
     take = highlight_take(h, plan_dir, plan_dir if demo_dir is None else demo_dir)
     last = h["shot_end"] - 1 / 30
     if h["end"] + spec.HIGHLIGHT_OUT > h["shot_end"] + 0.01:
@@ -550,12 +556,12 @@ def highlight_motion(h: dict, plan_dir: Path, demo_dir: Path | None = None) -> t
     (a, b), worst = max(changes.items(), key=lambda kv: kv[1])
     fix = f"Fix: {motion.FIX}"
     if worst >= motion.MOVING_FRACTION:
-        return False, (f"{where} rect {h['rect']}: the UI under the box moves between {times[a]:.2f}s and "
+        return False, (f"{where} rect {asked}: the UI under the box moves between {times[a]:.2f}s and "
                        f"{times[b]:.2f}s ({worst:.0%} of the area changes; bar: still, under "
                        f"{motion.MOVING_FRACTION:.0%}). {fix}")
     blank = [(t, s) for t, p in zip(times, patches) if (s := motion.spread(p)) < motion.EMPTY_SPREAD]
     if blank:
-        return False, (f"{where} rect {h['rect']}: the box frames an empty area at {blank[0][0]:.2f}s "
+        return False, (f"{where} rect {asked}: the box frames an empty area at {blank[0][0]:.2f}s "
                        f"(grey spread {blank[0][1]:.1f}; bar: >= {motion.EMPTY_SPREAD}). {fix}")
     return True, f"{where}: the UI under the box holds still ({worst:.0%} change) at {', '.join(f'{t:.2f}s' for t in times)}"
 
@@ -644,7 +650,7 @@ def check_crop_edges(r: Report, plan: dict, plan_dir: Path, demo_dir: Path, grab
             r.add("LOOK", "W10", f"scene {shot['scene']}: could not read its take ({error}); check its crop edges by eye")
             continue
         cuts = crop_edges.scan(frames, shot["crop"])
-        crop = [round(v) for v in shot["crop"]]
+        crop = plan_px(shot["crop"], shot["take_size"][0])  # as written in demo.json, widened
         for edge, (t, count) in cuts.items():
             limit = crop_edges.ACROSS_MIN if edge in ("top", "bottom") else crop_edges.SIDE_MIN
             r.add("WARN", "W10", f"scene {shot['scene']} at {t:.2f}s: the {edge} edge of crop {crop} cuts through "
@@ -770,9 +776,9 @@ def check_readability(r: Report, plan: dict, plan_dir: Path, demo_dir: Path) -> 
             r.check(False, "W11", f"{name} is zoomed in too far: the window shows {shown:.0f} of the page's "
                     f"{spec.CSS_WIDTH} CSS px, so the UI is {ui:.2f}x its size at rest (bar: {lo:g} to {hi:g}x). "
                     f"Widen its crop to at least {need:.0f} px wide (demo.json px)")
-        elif ui < lo - 0.005:
-            r.check(False, "W11", f"{name} is too small to read: the UI is {ui:.2f}x its size at rest (bar: "
-                    f"{lo:g} to {hi:g}x). Tighten its crop")
+        elif ui < lo - 0.005:  # a WARN: small-window looks (paper, quiet) show the whole page by design
+            r.add("WARN", "W11", f"{name} may be hard to read: the UI is {ui:.2f}x its size at rest (bar: "
+                  f"{lo:g} to {hi:g}x). Tighten its crop, unless the look shows the whole page on purpose")
         else:
             r.check(True, "W11", f"{name}: the UI is {ui:.2f}x its size at rest, {shown:.0f} of "
                     f"{spec.CSS_WIDTH} CSS px shown (bar: {lo:g} to {hi:g}x; crops from {source})")
