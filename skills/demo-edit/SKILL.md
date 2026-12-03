@@ -64,6 +64,12 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    otherwise (earlier shortens the wide hold). Set `"wide": false` only on a part that continues the
    scene right before it.
 
+   No jump on the same page (W13): the framing must never snap in one frame. A `"wide": false` part
+   on the same take with another crop glides there from the previous crop (0.8 s). From another take
+   it cuts, so keep the previous crop. To show a detail on a page already on screen, prefer a zoom
+   over a tighter crop. `plan-lint.py` FAILs a cross-take jump; check frames around every
+   `"wide": false` cut either way.
+
    Zoom only where it helps (Z9): a wide page (dashboard, table) with a small target, at the moment the
    narration makes the point. On a tight crop or a small app that already fills the window, leave
    `zooms` out. If the build prints `zooms[N]: skipped, the crop already shows the UI at ...` or
@@ -138,6 +144,7 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `W11` zoomed in too far | Widen that scene's `crop` to the width the line names (>= 1227); for a zoom peak over 2.1x, lower its `scale` or leave `scale` out |
    | `W10` crop edge cuts through text | Move that edge of `crop` into a gap between lines or columns. The window widens a crop to its shape, so check the widened edges too |
    | `W9` scene opens straight on a tight crop | Start its first zoom later or lengthen `trim`, so the whole page shows first; `"wide": false` only for a part that continues the scene before it |
+   | `W13` a continuing scene jumps to another crop | Same crop as the scene before plus a zoom, or drop `"wide": false` |
    | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'auto'` |
    | `X2` / `X3` | The last item must be a card (`kind: end`, `outro` > 0) |
 
@@ -232,6 +239,24 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    staying down through pauses under 1.2 s, so it never pumps), dips it at each `music_dips` moment (pick
    one key visual beat, in cut seconds from the timing file), and with an end card fades it out
    over 4 s so the last 3 s are silent. It prints `loudness: I -14.0 LUFS, true peak -2.1 dBTP`.
+
+   **Sound cues** (subtle, from `motion/sfx-kit`): every scene that opens a new page gets a quiet
+   swish just before it lands (`voice.sfx.page_change: false` turns it off,
+   `page_change_gain` sets the level, -24 dB default). For a moment the viewer should feel, add
+   `"cues": [{"at": 2.0, "name": "success", "gain": -20}]` to the item (`at` in seconds into the
+   item, after trim and speed): `pop` for a result appearing, `success` for a task done, `notify`
+   for a message. Two or three per cut at most. narrate.py prints `narrate: N sound cue(s)`.
+
+   **Supplied footage** (takes the user recorded, so no click log): find the clicks with
+   `python3 -I "$P/scripts/find-clicks.py" <take.mp4>` (add `--region x,y,w,h` for small changes),
+   check each candidate on the frames, then `--write 3.6,5.7` to save `<take>.clicks.json`. The
+   build maps them onto the cut and narrate.py plays the click sound at each.
+
+   **Supplied voiceover**: never cut one long recording at its pauses into per-scene lines; the
+   joins hiccup. Regenerate each line with the same voice and settings (often in the file name):
+   `voice.elevenlabs` takes `voice_id`, `model_id`, `stability`, `similarity_boost`, `style`,
+   `speed` and `use_speaker_boost`. Each line is sent with the lines around it (`context`, on by
+   default), so the read flows like one take.
 
 7. Listen: `open recordings/exports/<slug>-keynote-cut-narrated.mp4`.
 8. Open the studio on the demo (Step 6's command, with the demo folder's absolute path) so the user
