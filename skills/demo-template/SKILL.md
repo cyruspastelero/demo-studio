@@ -101,7 +101,7 @@ Expected (a 90 s video takes about a minute):
 template-from-video: downloading <link> into ... (up to 1080p, with sound)    (links only)
 template-from-video: <file or title>: 1920x1080 at 30.0 fps, 95.9s; id <slug>-<6 hex>; scratch ...
 scenes: N change(s)
-measured: window [x, y, w, h], zooms N at 1.15x over 1.1s, pill y 996, loudness -14 LUFS, end sweep-logo
+measured: window [x, y, w, h], zooms N at 1.5x over 0.8s, pill y 984, loudness -14 LUFS, end card
 review: K contact sheet(s) in .../sheets; measurements .../measurements.json
 fill by eye: 9 item(s), listed in ./demos/_templates/<id>/README.md
 next: python3 -I .../template-validate.py <id> --templates ... --reference ... --measurements ... --work ...
