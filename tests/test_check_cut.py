@@ -452,5 +452,104 @@ class CheckCutPadding(unittest.TestCase):
         self.assertIn("as far as W11 allows", rows[0][2])
 
 
+
+class CheckCutVisibility(unittest.TestCase):
+    """V1/V2: check-cut.py fails a highlight or zoom the build measured as off screen and saves its frame."""
+    def rows(self, plan):
+        saved = []
+        report = check_cut.Report()
+        check_cut.check_visibility(report, plan, lambda name, t: saved.append((name, t)))
+        return [(r["status"], r["item"], r["text"]) for r in report.rows], saved
+
+    def test_an_element_off_screen_fails_and_its_frame_is_saved(self):
+        rows, saved = self.rows({"visibility": [
+            {"kind": "highlight", "where": "sequence[1].highlights[0]", "scene": "02", "shown": 0.4, "at": 3.2},
+            {"kind": "zoom", "where": "sequence[1] zoom at 2.00s", "scene": "02", "shown": 1.0, "at": 2.8}]})
+        self.assertEqual([r[:2] for r in rows], [("FAIL", "V1"), ("PASS", "V2")])
+        self.assertIn("only 40%", rows[0][2])
+        self.assertEqual(saved, [("50-hidden-highlight", 3.2)])
+
+    def test_a_zoom_target_off_screen_fails(self):
+        rows, saved = self.rows({"visibility": [
+            {"kind": "zoom", "where": "sequence[1] zoom at 2.00s", "shown": 0.0, "at": 2.8}]})
+        self.assertEqual([r[:2] for r in rows], [("FAIL", "V2")])
+        self.assertEqual(saved, [("50-hidden-zoom", 2.8)])
+
+    def test_a_plan_without_the_measure_asks_for_a_look(self):
+        rows, _ = self.rows({})
+        self.assertEqual([r[:2] for r in rows], [("LOOK", "V1-V2")])
+
+
+def load_final_check():
+    module_spec = importlib.util.spec_from_file_location("final_check", REPO / "scripts" / "final-check.py")
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
+
+final_check = load_final_check()
+
+
+class FinalCheck(unittest.TestCase):
+    """final-check.py finds every finished video of a demo once, picks the right checker, and flags UI
+    text sliced off at the picture's edge (V3)."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.demo = Path(self.tmp.name) / "acme"
+        self.exports = self.demo / "recordings" / "exports"
+        for folder in (self.exports / ".keynote", self.exports / "checklist", self.demo / "final",
+                       self.demo / "motion" / "out", self.demo / "recordings" / "editor-handoff" / "x" / "social"):
+            folder.mkdir(parents=True)
+        (self.demo / "demo.json").write_text("{}")
+
+    def touch(self, *parts) -> Path:
+        path = self.demo.joinpath(*parts)
+        path.write_bytes(b"mp4")
+        return path
+
+    def test_every_finished_video_is_found_once_and_work_files_are_not(self):
+        cut = self.touch("recordings", "exports", "acme-keynote-cut-narrated.mp4")
+        self.touch("recordings", "exports", ".keynote", "part-01.mp4")
+        self.touch("recordings", "exports", "checklist", "old.mp4")
+        social = self.touch("recordings", "editor-handoff", "x", "social", "PROMO_9x16.mp4")
+        ad = self.touch("motion", "out", "ad-4x5.mp4")
+        (self.demo / "final" / "acme.mp4").symlink_to(cut)
+        outside = Path(self.tmp.name) / "elsewhere.mp4"
+        outside.write_bytes(b"mp4")
+        (self.demo / "final" / "leak.mp4").symlink_to(outside)
+        found = final_check.deliverables(self.demo)
+        self.assertEqual(sorted(found), sorted(p.resolve() for p in (cut, social, ad)))
+
+    def test_a_keynote_cut_is_checked_against_its_plan(self):
+        silent = self.touch("recordings", "exports", "acme-keynote-cut.mp4")
+        narrated = self.touch("recordings", "exports", "acme-keynote-cut-narrated.mp4")
+        promo = self.touch("recordings", "exports", "acme-promo.mp4")
+        plan = self.exports / "acme-keynote-cut.plan.json"
+        self.assertIsNone(final_check.plan_for(silent))
+        plan.write_text("{}")
+        self.assertEqual(final_check.plan_for(silent), plan)
+        self.assertEqual(final_check.plan_for(narrated), plan)
+        self.assertIsNone(final_check.plan_for(promo))
+
+    def test_v3_text_sliced_by_the_picture_edge_warns_with_the_time(self):
+        cut_off = Canvas((246, 246, 248), (640, 360)).text(500, 100, 140, 30, (30, 30, 30), cell=7).gray()
+        rows = final_check.edge_rows(Path("social.mp4"), 6.0, (640, 360), self.exports / "checklist",
+                                     lambda video, t, size: cut_off)
+        self.assertEqual([(r["status"], r["item"]) for r in rows], [("WARN", "V3")])
+        self.assertIn("right edge", rows[0]["text"])
+
+    def test_v3_a_frame_with_room_around_the_ui_passes(self):
+        clear = Canvas((246, 246, 248), (640, 360)).text(100, 100, 300, 30, (30, 30, 30), cell=7).gray()
+        rows = final_check.edge_rows(Path("social.mp4"), 6.0, (640, 360), self.exports / "checklist",
+                                     lambda video, t, size: clear)
+        self.assertEqual([(r["status"], r["item"]) for r in rows], [("PASS", "V3")])
+
+    def test_a_demo_with_no_finished_video_fails(self):
+        result = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "final-check.py"), str(self.demo)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no finished video found", result.stdout)
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

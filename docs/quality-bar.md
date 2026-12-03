@@ -178,6 +178,19 @@ stays inside the frame, is `zoom.style: "window"`; Z2 and Z3 give its numbers in
 
 The 1 s in G1 was set on demo-studio's own sample videos. The house look holds about 0.33 s of flat dark between the brand sweep and the outro words, so a shorter bar fails good cuts. The 6 s and 15 s in G2 and G3 are starting points borrowed from the film gate in the open-source huashu-art-motion project (MIT), where they were calibrated on art films. That is why they only ask for a look.
 
+### 2.13b Everything visible (`check-cut.py` V1 and V2, `scripts/final-check.py` V3)
+
+What the story points at must be on screen. A viewer who hears "click Export" and cannot see the
+Export button has lost the thread, however sharp the rest of the frame is.
+
+| # | Property | Bar | Result |
+|---|---|---|---|
+| V1 | Highlighted element on screen | On every frame a highlight box shows, at least **98%** of the element it marks (its `rect`, unpadded) lies inside the visible window. The build measures it from the same numbers the render uses and writes it to plan.json `visibility`; it warns, `check-cut.py` fails and saves a `50-hidden-highlight` frame | FAIL |
+| V2 | Zoom target on screen | Every zoom that moves keeps its `focus` point inside the visible window for its whole hold | FAIL |
+| V3 | Nothing sliced off at the picture's edge | In a video without a plan (social cut, promo, how-to, ad), no frame edge runs through a line of UI text, sampled every 2 s. A full-bleed take or a social crop that cuts the app off is the usual cause | WARN, frame saved |
+
+`scripts/final-check.py <demo>` runs the right checker on every finished video in the demo (the keynote cuts through `check-cut.py`, everything else through `video-gate.py` and V3) and writes a contact sheet of each. It is the last step before any video is called done; the sheets are then read by eye, because what the checkers cannot measure (a label under a pill, text too small on a phone) still shows there.
+
 ### 2.14 Plan checks (`scripts/plan-lint.py`)
 
 These read only `demo.json`, so they run before anything is recorded. Every line is a LOOK unless the tool runs with `--strict`, which turns each LOOK into a FAIL.
@@ -259,6 +272,11 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 - [ ] Person pills: 50 px avatar, name in ink, role in grey. Statement pills: text in the product's brand accent (readable on white), ≤ 6 words.
 - [ ] Each pill is on screen 3 to 5 s, enters within 0.1 s of the window landing, and never overlaps a zoomed window.
 - [ ] Pill text cap height is 22 ±2 px (30 px Inter 500).
+
+**Everything visible**
+- [ ] Every highlighted element and every zoom target is on screen, whole, while it is shown (`check-cut.py` V1, V2).
+- [ ] No frame of a social, promo, how-to or ad cut slices UI text at the picture's edge (`final-check.py` V3).
+- [ ] `final-check.py <demo>` reports 0 fail on every finished video, run after the last render, and every contact sheet it writes has been read: nothing the voiceover names is cut off, covered or too small.
 
 **Cursor**
 - [ ] The cursor is the drawn arrow that turns into a hand over links and buttons; no dot or click circle appears.

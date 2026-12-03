@@ -52,6 +52,11 @@ For a single keynote cut with no promo and how-to split, run
 
 ## Step 3: check before sending
 
+0. Run the final check on the demo after the handoff build (it made the social versions):
+   `python3 -I "$P/scripts/final-check.py" .` from the demo folder. It must end `0 fail`; then read
+   every `recordings/exports/checklist/*-sheet.png` and saved frame and confirm everything the story
+   points at is on screen, whole and readable in every video, social versions included. Fix and
+   rebuild before zipping (skill `demo-edit` Step 5b).
 1. Watch each `00_ROUGH-ASSEMBLY.mp4` and timing preview in `recordings/editor-handoff/` end to end.
 2. Read `1-READ-ME-FIRST.txt` as the editor: could you finish without asking anything?
 3. Look through `reference/take-contact-sheets/` for secrets, personal data and stray test data.
@@ -75,4 +80,5 @@ voiceover to the finished cut, not the rough assembly.
 - [ ] Demo-only servers (frame receiver, helper servers) are stopped and demo windows closed
 - [ ] The user was asked before deleting `recordings/frames/` (several GB). Raw takes and exports stay
 - [ ] `app/.env` is in no zip and no commit
+- [ ] `final-check.py` reported `0 fail` on the demo after the last render, and every sheet was read
 - [ ] `python3 -I check.py` in the demos folder (if there is one) reports nothing for this demo

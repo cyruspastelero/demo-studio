@@ -82,6 +82,7 @@ The numbers it holds a cut to (same as the bar):
 | Zoom | camera push (house 1.8x, cut down so the UI peaks at 2.4x its size, Z9), 0.8 s moves, hold 2.4 to 4.5 s; window looks: the whole window to 1794 +-10 wide, >= 40 px clear |
 | Readable, not over-zoomed (W11) | UI 1.0 to 2.0x its CSS size at rest (crop >= 1152 demo.json px wide), at most 2.4x at a zoom's peak |
 | Hugs the app (W12) | <= 30% of the window is empty page, unless the app is too small to fill it within W11 |
+| Everything visible (V1, V2) | every highlighted element (>= 98% of it) and every zoom target is inside the visible window while shown |
 | Highlights, pills | 3 px box in the brand accent, 0.1 to 0.3 s after a zoom lands; pill centred at y 996 +-3, 68 +-2 tall, 3 to 5 s, never over a zoom, statements <= 6 words |
 | Ending | brand sweep, then a logo lockup held >= 3 s, last frame the logo |
 | Type | the painted font is the bundled Inter (or Geist) |
@@ -95,8 +96,14 @@ how-to, social and ad cuts that `check-cut.py` does not. `scripts/plan-lint.py <
 `demo.json` before recording (numbers on screen that the voiceover does not say, three alike scenes
 in a row). A FAIL is fixed; a LOOK is fixed or explained.
 
-Done when: 0 FAIL, every LOOK frame read and fine, and anything accepted below the bar is named in
-the final report with its measured value.
+**The final check (always last).** Once every video is rendered, and after any re-render, run
+`python3 -I "$P/scripts/final-check.py" <demo>`. It finds every finished video in the demo, runs
+`check-cut.py` on the keynote cuts and `video-gate.py` plus V3 (UI text sliced off at the picture's
+edge) on the rest, and writes a contact sheet of each to `recordings/exports/checklist/`. Read every
+sheet: everything the story points at must be on screen, whole and readable in every video.
+
+Done when: `final-check.py` reports 0 fail on every video, every sheet and LOOK frame read and fine,
+and anything accepted below the bar is named in the final report with its measured value.
 
 ## 4c. Cold read (after the checkers pass, before the user sees it)
 

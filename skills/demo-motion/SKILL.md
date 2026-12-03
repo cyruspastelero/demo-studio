@@ -215,12 +215,17 @@ hidden behind a panel, a scene that starts before the previous one has gone, a w
 1080 wide, the wrong UI moment. Fix the storyboard and re-render only what changed (`--from`/`--to`
 renders a window for a quick look).
 
-Then gate each rendered size (a FAIL is a blank stretch of 1 s or more or a file that does not decode
-to the end; a LOOK is a stretch to watch):
+Then run the final check on the demo. It gates each rendered size with `video-gate.py` (a FAIL is
+a blank stretch of 1 s or more or a file that does not decode to the end; a LOOK is a stretch to
+watch), flags UI text sliced off at the picture's edge (V3) and sheets every video:
 
 ```bash
-python3 -I "$P/scripts/video-gate.py" motion/out/ad-16x9.mp4
+python3 -I "$P/scripts/final-check.py" .     # from the demo folder; checks motion/out/*.mp4 too
 ```
+
+It must end `0 fail`. Read the `ad-*-sheet.png` sheets it writes to `recordings/exports/checklist/`
+and every `edge-*` frame: every word and every UI panel the ad shows is whole and readable in each
+size.
 
 `--check` also warns when three or more scenes in a row share a `type` or an exit. Vary one of them
 or keep the run on purpose.
@@ -257,7 +262,8 @@ set), compare side by side with
   true peak under -1 dBTP.
 - You read a contact sheet of each size and the frames at every scene change, and looked at every
   zoom at full size (a still at 1920 wide): text in the zoom is as sharp as the headline.
-- `--check` printed no `warnings`, and `video-gate.py` shows no FAIL on any size.
+- `--check` printed no `warnings`, and `final-check.py` reports `0 fail` on every size after the last
+  render, with every sheet and saved frame read.
 - Every claim on screen is true and every UI shot is the demo's own.
 - The user was told the style and why (the `tell the user:` line from Step 6).
 - `motion/README.md` lists the decisions (story, style, music source and its licence, anything not

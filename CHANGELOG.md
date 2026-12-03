@@ -4,6 +4,14 @@ Notable changes, newest first. Versions follow semver as described in CONTRIBUTI
 
 ## Unreleased
 
+- **Always check the final output; everything must be visible**: `scripts/final-check.py <demo>`
+  finds every finished video in a demo (cuts, `final/`, social versions, launch ads), runs
+  `check-cut.py` on the keynote cuts and `video-gate.py` on the rest, and writes a contact sheet of
+  each. New checks: V1 fails a cut where a highlighted element is not fully on screen while its box
+  shows, V2 one where a zoom target leaves the visible window, and V3 warns when UI text runs off
+  the picture's edge in a social cut or ad. The build measures V1/V2 from the plan and writes them to
+  plan.json `visibility`. The skills now make the final check, and reading every sheet, the last
+  step before any video is called done.
 - **Less zoomed in, less padding**: the house window is bigger (1728x886 at 96, 48, so about a
   quarter of the frame is background, down from 40%), and pills sit at y 996. Two new checks guard
   the framing. W11 keeps the UI at 1.0 to 2.0x its size at rest (crop at least 1152 px of the 1920

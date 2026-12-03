@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import demolib as lib  # noqa: E402
 from keynote import measure as m  # noqa: E402
 from keynote import look as looks  # noqa: E402
-from keynote import content_box as cb, crop_edges, motion, spec  # noqa: E402
+from keynote import content_box as cb, crop_edges, motion, spec, visibility  # noqa: E402
 from keynote.model import PlanError, confine_take  # noqa: E402
 from keynote.spec import Rect  # noqa: E402
 from keynote.easing import cubic_bezier  # noqa: E402
@@ -712,6 +712,26 @@ def check_background(r: Report, cut: Path, plan: dict) -> None:
             "for encode)")
 
 
+def check_visibility(r: Report, plan: dict, save) -> None:
+    """V1/V2: everything the cut points at is on screen. The build measured each highlight's element
+    and each zoom's target on every frame with the render's own geometry (plan.json `visibility`)."""
+    entries = plan.get("visibility")
+    if entries is None:
+        r.add("LOOK", "V1-V2", "plan.json predates the visibility measure; rebuild the cut, or check by eye that "
+              "every highlighted element and zoom target is fully inside the window")
+        return
+    if not entries:
+        r.add("PASS", "V1-V2", "no highlight or zoom to check")
+        return
+    for e in entries:
+        item = "V1" if e["kind"] == "highlight" else "V2"
+        if e["shown"] < visibility.SHOWN_MIN:
+            save(f"50-hidden-{e['kind']}", e["at"])
+            r.check(False, item, visibility.message(e))
+        else:
+            r.check(True, item, f"{e['where']} (scene {e.get('scene', '?')}): fully on screen ({e['shown']:.0%} at worst)")
+
+
 def check_padding(r: Report, plan: dict, plan_dir: Path, demo_dir: Path, grab=crop_edges.grab_gray) -> None:
     """W12: the crop hugs the app. At most READ_BLANK_MAX of the window is empty page, unless hugging
     tighter would push the UI past the W11 cap (a small app: then the window keeps some page)."""
@@ -822,6 +842,7 @@ def main() -> int:
     check_crop_edges(r, plan, plan_path.parent, demo_folder(plan_path))
     check_readability(r, plan, plan_path.parent, demo_folder(plan_path))
     check_padding(r, plan, plan_path.parent, demo_folder(plan_path))
+    check_visibility(r, plan, save)
     check_ending(r, cut, plan, save)
     own = [f for f in (plan.get("brand", {}).get(k) for k in ("font", "title_font")) if f and f.startswith("fonts/")]
     if own:  # the product's own font file; build-keynote.py already refused a system fallback

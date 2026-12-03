@@ -445,6 +445,35 @@ class Plans(unittest.TestCase):
             self.assertAlmostEqual(a.focus[0], b.focus[0], delta=0.05)
             self.assertAlmostEqual(a.focus[1], b.focus[1], delta=0.05)
 
+    VISIBLE = {"scene": "02", "stem": "02-b", "trim": [0, 6], "crop": [300, 100, 1300, 667]}
+
+    def shown(self, **extra):
+        from keynote import visibility
+        return visibility.report(self.plan([{**self.VISIBLE, **extra}]))
+
+    def test_v1_v2_an_element_and_zoom_target_inside_the_crop_are_fully_on_screen(self):
+        entries = self.shown(zooms=[{"at": 0.5, "focus": [900, 300], "dur": 2.5}],
+                             highlights=[{"rect": [800, 280, 200, 30]}])
+        self.assertEqual([(e["kind"], e["shown"]) for e in entries], [("highlight", 1.0), ("zoom", 1.0)])
+
+    def test_v1_a_highlight_outside_the_crop_is_not_on_screen(self):
+        from keynote import visibility
+        entries = self.shown(highlights=[{"rect": [1700, 900, 150, 30], "at": 1, "dur": 2}])
+        self.assertEqual(visibility.misses(entries), entries)
+        self.assertEqual((entries[0]["shown"], entries[0]["at"]), (0.0, 1.0))
+        self.assertIn("(V1)", visibility.message(entries[0]))
+
+    def test_v1_a_zoom_elsewhere_that_pushes_the_highlight_off_the_frame_is_caught(self):
+        entries = self.shown(zooms=[{"at": 0.5, "focus": [1500, 700], "dur": 2.5}],
+                             highlights=[{"rect": [300, 110, 200, 30], "at": 1.5, "dur": 1}])
+        self.assertEqual([(e["kind"], e["shown"]) for e in entries], [("highlight", 0.0), ("zoom", 1.0)])
+
+    def test_v2_a_zoom_target_outside_the_crop_is_off_screen(self):
+        from keynote import visibility
+        entries = self.shown(zooms=[{"at": 0.5, "focus": [1800, 1000], "dur": 2.5}])
+        self.assertEqual([(e["kind"], e["shown"]) for e in entries], [("zoom", 0.0)])
+        self.assertIn("(V2)", visibility.message(entries[0]))
+
     def test_a_crop_that_zooms_the_ui_past_2x_warns(self):
         plan = self.plan(self.SEQUENCE)  # 900 px wide: the UI at 2.56x its size
         found = [w for w in plan.warnings if "too zoomed in" in w]

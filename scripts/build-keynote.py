@@ -38,6 +38,7 @@ from keynote.brand import background_keyframes, check_font_files, load_brand  # 
 from keynote.compose import composite, encode  # noqa: E402
 from keynote.model import Card, PlanError, is_tight  # noqa: E402
 from keynote.motion import highlight_warnings  # noqa: E402
+from keynote import visibility  # noqa: E402
 from keynote.overlay import OverlayTimeline, pill_state, title_card_state  # noqa: E402
 from keynote.render import Renderer, RenderError, check_fonts, image_uri, window_statics  # noqa: E402
 from keynote.timeline import build_plan  # noqa: E402
@@ -213,7 +214,8 @@ def cut_clicks(plan) -> list[float]:
     return sorted(out)
 
 
-def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict) -> Path:
+def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_info: dict,
+                   shown: list[dict] | None = None) -> Path:
     """timing.json (narrate.py) and plan.json (check-cut.py)."""
     items = []
     for n, item in enumerate(plan.items):
@@ -240,6 +242,7 @@ def write_sidecars(final: Path, cfg: dict, plan, fonts: list[str], brand, look_i
                              **({"pos": list(c.pos)} if c.pos else {})}
                             for c in plan.callouts],
                "highlights": highlight_sidecar(plan, final.parent),
+               "visibility": shown if shown is not None else visibility.report(plan),
                "word_cues": list(plan.word_cues),
                "brand": {"accent": brand.accent, "sweep": list(brand.sweep), "highlight": brand.highlight,
                          "pill": brand.pill_text, "font": brand.font, **({"title_font": brand.title_font} if brand.title_font else {})},
@@ -276,6 +279,8 @@ def main() -> None:
     except (PlanError, lib.UnsafePath) as error:
         fail(f"{error}\nFix {cfg_path.name}, then run: python3 -I {Path(__file__).resolve()} {args.config}")
     extra = list(highlight_warnings(plan))
+    shown = visibility.report(plan)  # V1, V2: is everything the cut points at on screen?
+    extra += [visibility.message(e) for e in visibility.misses(shown)]
     if look["transitions"]["cut"] != "inside-window":
         extra.append(f"template transitions.cut is {look['transitions']['cut']!r}; this engine renders clips cut "
                      "inside the window (W7), so the cut style is recorded but not drawn")
@@ -312,7 +317,7 @@ def main() -> None:
         look_info["title_cap"] = samples["title_cap"]
     if template_id:
         look_info["template"] = template_id
-    timing = write_sidecars(final, cfg, plan, fonts, brand, look_info)
+    timing = write_sidecars(final, cfg, plan, fonts, brand, look_info, shown)
     card_stills(final, plan, work)
     print(f"{final} ({lib.duration(final):.1f}s)\ntiming: {timing}\n"
           f"Next: narrate it (voice + music):  python3 -I {Path(__file__).resolve().parent / 'narrate.py'} "

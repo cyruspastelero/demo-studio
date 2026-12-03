@@ -108,6 +108,10 @@ the picture, and again after Step 3 on the narrated cut for the sound.
 2. Read every PNG in `recordings/exports/checklist/` (the Read tool shows images). For each `LOOK`
    line, check that frame by eye: body text big enough and no empty panel (W2), the cursor is the
    pointing hand (or the arrow for developer tools), never a dot or click circle (K1), boxes sit exactly on the element (H4), boxes and statement pills are in the product's own colour (`brand.accent`, H1/C4: they must look native to the UI, never a stray red), nothing is cut off.
+   **Everything visible (V1, V2):** every element a highlight marks and every zoom target is on
+   screen, whole. `check-cut.py` measures it from the plan and saves a `50-hidden-*` frame for each
+   miss; still confirm by eye on the rest and zoom frames that no button, field or label the
+   voiceover names is cut off at the window edge or covered by a pill, callout or card.
 3. Fix and repeat until there is no FAIL and every LOOK is fine:
 
    | FAIL / LOOK | Fix |
@@ -127,6 +131,9 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `P2` shot over 8 s | Add a zoom or cut the scene with `trim` |
    | `W12` too much empty page | Set `crop` to the one the line names (it hugs the app) |
    | `W11` zoomed in too far | Widen that scene's `crop` to the width the line names (>= 1152); for a zoom peak over 2.4x, lower its `scale` or leave `scale` out |
+   | `V1` highlighted element not on screen | The box marks UI outside the scene's `crop`, or a zoom pushes it off the frame. Widen `crop` to include the `rect`, or point the zoom `focus` at it (leave `at` out so the box follows the zoom) |
+   | `V2` zoom target off screen | Point the zoom's `focus` at UI inside the scene's `crop` |
+   | `V3` text runs off the picture's edge (social cut, ad) | Move `--focus-x`/`--focus-y` onto the part that must show, or use `--fit contain` |
    | `W10` crop edge cuts through text | Move that edge of `crop` into a gap between lines or columns. The window widens a crop to its shape, so check the widened edges too |
    | `W9` scene opens straight on a tight crop | Start its first zoom later or lengthen `trim`, so the whole page shows first; `"wide": false` only for a part that continues the scene before it |
    | `K1-K2` no cursor, a dot or a click circle in the footage | The take was recorded with another cursor; re-record with `PROJECT.cursor = 'auto'` |
@@ -256,24 +263,35 @@ python3 -I "$P/scripts/social-cut.py" recordings/exports/<slug>-keynote-cut-narr
 
 Or list entries under `social` in handoff.json and build-handoff.py makes them. One focus per entry.
 If doctor.sh said there is no `drawtext`, run `title-cards.mjs handoff.json --social` first.
-Check each with `bash "$P/scripts/sheet.sh" <file> /tmp/s.png 8` for cut-off content.
+Then run the final check (Step 5b): it sheets every social version and flags UI text sliced off at
+the picture's edge (V3). Read each sheet for cut-off content.
 
-## Step 5b: gate the other cuts
+## Step 5b: the final check (always, on every finished video)
 
-`check-cut.py` covers the keynote cut. Every other output gets `video-gate.py`, which needs no plan:
-
-| Output | Check |
-| --- | --- |
-| Keynote cut (silent and narrated) | `check-cut.py` (Step 2b) |
-| Promo, how-to, 4:5 and 9:16 social cuts, launch ad | `video-gate.py` |
+Run it after the last render, and again after any rebuild, re-narration or social render. It is the
+gate for every output, not only the keynote cut:
 
 ```bash
-python3 -I "$P/scripts/video-gate.py" <cut>.mp4
+python3 -I "$P/scripts/final-check.py" .     # from the demo folder
 ```
 
-`FAIL` (a blank stretch of 1 s or more, or a file that does not decode to the end): fix the cause and
-re-render. `LOOK` (a long frozen or quiet stretch, a short blank beat, no audio): watch that stretch
-and keep it only if it is meant.
+| Output | What it runs |
+| --- | --- |
+| Keynote cut (silent and narrated) | `check-cut.py`: the whole bar, V1/V2 included (Step 2b) |
+| Promo, how-to, 4:5 and 9:16 social cuts, launch ad | `video-gate.py` and V3 (UI text sliced off at the picture's edge) |
+| Every video | a contact sheet, `recordings/exports/checklist/<video>-sheet.png` |
+
+Expected: a block per video, then `Summary` with one `ok` line per video and
+`N video(s), 0 fail`. Exit code 0 means no FAIL.
+
+Then read **every** `*-sheet.png` and every frame it saved (Read tool). For each video, confirm the
+thing a viewer must see in each scene is on screen, whole and readable: nothing cut off at an edge,
+nothing hidden under a pill or card, no text too small to read. If a sheet shows a problem the
+script missed, treat it as a FAIL: fix, re-render, re-run.
+
+`FAIL` from `video-gate.py` (a blank stretch of 1 s or more, or a file that does not decode to the
+end): fix the cause and re-render. `LOOK` (a long frozen or quiet stretch, a short blank beat, no
+audio): watch that stretch and keep it only if it is meant.
 
 ## Step 6: let a person tweak it (optional)
 
@@ -320,5 +338,7 @@ font. What they set is saved on the shot and every export draws it on the same p
 - [ ] `check-cut.py` on the narrated cut reports 0 FAIL, and you read every frame it saved and
       every LOOK item holds; tell the user the summary line and anything accepted below the bar
 - [ ] If an editor is involved: `build-handoff.py` printed `voiceover fits`
-- [ ] Each promo, how-to and social cut passed `video-gate.py` with no FAIL, and every LOOK was watched
-- [ ] Each social version's contact sheet shows nothing cut off
+- [ ] `final-check.py` on the demo reports `0 fail` for every video, run after the last render
+- [ ] You read every contact sheet and saved frame it lists, and everything the story points at is
+      on screen, whole and readable in every video (social versions included)
+- [ ] Every LOOK from `video-gate.py` was watched

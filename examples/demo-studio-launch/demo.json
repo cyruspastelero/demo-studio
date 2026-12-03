@@ -123,16 +123,6 @@
         1408,
         718
       ],
-      "zooms": [
-        {
-          "at": 0.1,
-          "focus": [
-            960,
-            790
-          ],
-          "dur": 2.5
-        }
-      ],
       "highlights": [
         {
           "rect": [
@@ -140,7 +130,9 @@
             754,
             1363,
             73
-          ]
+          ],
+          "at": 0.4,
+          "dur": 3
         }
       ],
       "voiceover": "You tell it what the demo should show, in one sentence."

@@ -9,7 +9,8 @@
 skills/           demo-studio (orchestrator), demo-plan, demo-record, demo-edit, demo-handoff, demo-organize,
                   demo-template, demo-motion
 scripts/          every tool (recorder, QA, encode, edit, narrate, handoff, social, scaffold, doctor)
-                  QA: check-cut (keynote cut), video-gate (any finished mp4), plan-lint (demo.json before recording),
+                  QA: check-cut (keynote cut), video-gate (any finished mp4), final-check (every finished video
+                  of a demo, with contact sheets), plan-lint (demo.json before recording),
                   check-release (secrets, personal paths, emails; allowlist in .release-allow)
 references/       style guide, learnings, quality gates, scene patterns, voiceover, handoff spec,
                   secrets
@@ -30,7 +31,7 @@ docs/             ROADMAP.md, img/ (screenshots and the sample GIF)
 ## Tests
 
 The keynote engine is `scripts/build-keynote.py` with its modules in `scripts/keynote/` (spec,
-easing, model, timeline, window, overlay, brand, render, compose, voice_sync, measure) and the
+easing, model, timeline, window, overlay, brand, render, compose, voice_sync, measure, visibility) and the
 Chrome page in `scripts/keynote-page.mjs` + `keynote-render.mjs`. Every look value comes from
 `docs/quality-bar.md`; change the bar first, then `keynote/spec.py`, then the tests.
 

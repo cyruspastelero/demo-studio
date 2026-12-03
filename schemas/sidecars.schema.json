@@ -163,6 +163,20 @@
             }
           }
         },
+        "visibility": {
+          "type": "array", "maxItems": 1000,
+          "description": "V1/V2: per highlight and per zoom that moves, the smallest share of what it points at that is on screen; check-cut.py fails under 0.98.",
+          "items": {
+            "type": "object", "required": ["kind", "where", "shown", "at"], "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["highlight", "zoom"] },
+              "where": { "$ref": "#/$defs/line" },
+              "scene": { "$ref": "#/$defs/key" },
+              "shown": { "type": "number", "minimum": 0, "maximum": 1 },
+              "at": { "$ref": "#/$defs/seconds" }
+            }
+          }
+        },
         "highlights": {
           "type": "array", "maxItems": 500,
           "items": {

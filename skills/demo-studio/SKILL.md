@@ -75,7 +75,8 @@ Records and cuts `$P/examples/todo-sample` (a public todo app) so the user sees 
    and cards; after recording, update its rects from `recordings/scout/`.
 4. Open `recordings/exports/todo-app-sample-keynote-cut-narrated.mp4` for the user.
 
-Done when: `check-cut.py` reports 0 FAIL on the narrated cut and the user has seen it.
+Done when: `final-check.py` reports 0 fail on every video in the demo, you have read every contact
+sheet and LOOK frame it lists, and the user has seen the narrated cut.
 
 ## Full route
 
@@ -224,16 +225,16 @@ that the footage cannot prove. If the user asked for review gates ("check with m
 | 5 | Prep and test sweep | `demo-plan` Steps 7 and 9 | Every PREP.md box ticked; the test sweep table in README.md has `pass` on every row |
 | 5b | Storyboard (if chosen) | this skill, Step 5b | README.md has the "Storyboard approved" line |
 | 6 | Record and QA | `demo-record` | One `keep` row per scene in `recordings/takes.csv`, none `new`; THROWAWAYS.md lists everything created |
-| 7 | Review reel and cuts | `demo-edit` Steps 1 to 3 and 2b (4 and 5 if asked) | `review-reel.mp4` and every cut asked for exist in `recordings/exports/`, `check-cut.py` reports **0 FAIL** on the narrated keynote cut with every LOOK frame read, and `video-gate.py` shows no FAIL on every other cut. Then the cold read (`quality-gates.md` section 4c). **Stop here if the user asked only for raw footage** |
-| 8 | Handoff and wrap-up | `demo-handoff` | Its wrap-up checklist is ticked, except boxes that need the user's go-ahead |
+| 7 | Review reel and cuts | `demo-edit` Steps 1 to 3 and 2b (4 and 5 if asked) | `review-reel.mp4` and every cut asked for exist in `recordings/exports/` and **the final check passes** (below): 0 fail on every video, every sheet and LOOK frame read. Then the cold read (`quality-gates.md` section 4c). **Stop here if the user asked only for raw footage** |
+| 8 | Handoff and wrap-up | `demo-handoff` | Its wrap-up checklist is ticked, except boxes that need the user's go-ahead, and the final check has been run again after the social versions and any ad were made |
 
 Build the review reel first and check it yourself on a contact sheet. Do not wait for the user to
 watch it; it goes in the final report.
 
 ### The quality bar gate (before any video is called finished)
 
-A video is **not finished** until `python3 -I "$P/scripts/check-cut.py" <cut> --frames <dir>`
-reports 0 FAIL and you have read every frame it saved (skill `demo-edit` Step 2b). Until then, say
+A video is **not finished** until the final check below reports 0 fail on it and you have read its
+contact sheet and every frame it saved (skill `demo-edit` Step 2b). Until then, say
 "draft" in every message about it, never "done" or "finished". If an item cannot pass (for example
 the take was recorded with another cursor), name the item, the measured value and the bar in the
 final report, and offer the fix (usually a re-shoot). The bar is `$P/docs/quality-bar.md`.
@@ -246,6 +247,32 @@ widening the crop, never by forcing a `scale`. The opposite fault is padding: `c
 fails a crop that leaves over 30% of the window as empty page when it could hug the app tighter,
 and names the crop to use. Then open the `10-run*-rest` frames and confirm by
 eye that the app text reads easily and the page around the action is visible.
+
+### The final check (always, on the final output, before anything is called done)
+
+Every time a video is made or remade, and once more just before the final report, run:
+
+```bash
+python3 -I "$P/scripts/final-check.py" <demo>
+```
+
+It finds every finished video in the demo (the cuts in `recordings/exports/`, `final/`, the social
+versions in the handoff, the ads in `motion/out/`) and checks each one: the keynote cuts with
+`check-cut.py` (the whole bar, including V1 and V2: every highlighted element and every zoom target
+is on screen), every other video with `video-gate.py` plus V3 (no UI text sliced off at the edge of
+the picture, which catches a social crop that cuts the app off). It writes a contact sheet for every
+video to `recordings/exports/checklist/<video>-sheet.png`.
+
+Then **look**: open every `*-sheet.png` and every frame the run saved (`50-hidden-*`, `edge-*`,
+the `10-run*-rest` frames) and confirm with your own eyes that everything the story points at is
+on screen, whole and readable: no button, field, highlight or caption cut off at the window's or the
+picture's edge, nothing hidden behind a pill, callout or card, nothing too small to read. The
+checkers measure; only the sheet shows what a viewer sees. Anything off is a FAIL even if the script
+passed: fix it (skill `demo-edit` Step 2b fix table), rebuild, and run the final check again.
+
+A video is a draft until this has passed on the files the user will get. Never report a video you
+have not final-checked, and never skip the check because an earlier run passed: re-run it after
+every rebuild, re-narration, social render or ad render.
 
 ### The cold read (after the checkers pass, before the user sees the result)
 
@@ -261,8 +288,8 @@ The checkers measure looks. A reviewer who did not build the cut now checks it f
    - the scene table with one line per scene
    - the look line (`Look: <name> (<id>), ...`) and, for an ad, the `Ad style: ...` line
    - the decisions you made on your own (from README.md "Decisions")
-   - the checklist summary line from `check-cut.py` (`N pass, 0 fail, M to look at`) and any item
-     accepted below the bar, with its measured value; the `video-gate.py` result for each other cut
+   - the final check summary (`final-check.py`: one line per video, all `ok`), the sheets you read,
+     and any item accepted below the bar, with its measured value
    - the cold read findings, each fixed or kept with its reason
    - anything that failed or was cut, and why
    - what is still open, with the exact words to say: "Say clean up and I will delete the N
@@ -311,7 +338,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Review reel | shown in the final report, not a gate, unless the user asked for review gates |
 | Things created on camera | created for real, listed in THROWAWAYS.md, deleted when the user says clean up |
 | Footage | real screen recordings only, no AI-generated clips or imagery |
-| Finishing | free path (`build-keynote.py`, `narrate.py`), then `check-cut.py` until 0 FAIL, `video-gate.py` on the other cuts, then the cold read |
+| Finishing | free path (`build-keynote.py`, `narrate.py`), then `final-check.py` until 0 fail on every video and every sheet read, then the cold read |
 
 ## Where things are
 
@@ -322,7 +349,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Scene recipes and a sample plan | `$P/samples/README.md` |
 | Gotchas from real shoots | `$P/references/learnings.md` |
 | Gates between stages | `$P/references/quality-gates.md` |
-| The bar every finished cut must pass | `$P/docs/quality-bar.md` (checklist in section 4, run by `scripts/check-cut.py`; G items for any mp4 by `scripts/video-gate.py`; N items on the plan by `scripts/plan-lint.py`) |
+| The bar every finished cut must pass | `$P/docs/quality-bar.md` (checklist in section 4, run by `scripts/check-cut.py`; every finished video at once by `scripts/final-check.py`; G items for any mp4 by `scripts/video-gate.py`; N items on the plan by `scripts/plan-lint.py`) |
 | More scene code | `$P/references/scene-patterns.md` |
 | Voiceover rules | `$P/references/voiceover.md` |
 | Secrets | `$P/references/secrets.md` |

@@ -62,7 +62,9 @@ The house look, in short. The full guide an agent follows is
 - **Short callouts.** A pill under the window for 3 to 5 s: a person (name, role) or a statement of
   six words at most.
 - **A measured bar.** Every number above is in [docs/quality-bar.md](quality-bar.md), and
-  `scripts/check-cut.py` runs its checklist on a finished cut.
+  `scripts/check-cut.py` runs its checklist on a finished cut. `scripts/final-check.py <demo>` runs
+  the right checker on every finished video in a demo (cuts, social versions, ads), checks that
+  everything the story points at is on screen, and writes a contact sheet of each to read.
 - **Other looks.** The house look is one [look template](templates.md) (`house`). A demo can name
   another with `"template": "<id>"` in demo.json, and skill `demo-template` copies the look of an
   existing video into a new template; `check-cut.py` then checks against that template's numbers.
@@ -91,6 +93,7 @@ The video is finished on your machine: build the cut, add the voice and music, t
 python3 -I "$P/scripts/build-keynote.py" demo.json      # the cut: window, pills, boxes, zooms, cards
 python3 -I "$P/scripts/narrate.py" demo.json            # adds the voiceover and music bed
 python3 -I "$P/scripts/check-cut.py" recordings/exports/<slug>-keynote-cut-narrated.mp4   # the bar's checklist
+python3 -I "$P/scripts/final-check.py" .                # every finished video, last step before done
 ```
 
 `narrate.py` reads the `voiceover` lines in `demo.json`, then:
