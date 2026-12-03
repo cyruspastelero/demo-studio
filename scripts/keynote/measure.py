@@ -307,7 +307,8 @@ def pill_box(frame: Frame, center_y: float = 962, bright_from: float = 246,
     return left, top, right - left + 1, bottom - top + 1
 
 
-INK_PILL_MAX = 70  # luma at or below which a pixel counts as part of an ink pill (pill.style "ink")
+INK_PILL_MAX = 128  # luma at or below which a pixel counts as part of an ink pill (pill.style "ink"): the midpoint
+# between the pill (~38) and a light app (~240), so an edge row softened by the encode still counts
 
 
 def is_ink(value: float, threshold: float, light: bool) -> bool:
