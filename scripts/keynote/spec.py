@@ -32,10 +32,10 @@ FPS = 30
 FRAME_W, FRAME_H = 1920, 1080
 
 # 2.3 Window
-WINDOW_REST = Rect(96, 48, 1728, 886)            # W1: 26% of the frame left as background
-WINDOW_ASPECT = WINDOW_REST.w / WINDOW_REST.h    # 1.95
-WINDOW_RADIUS = 22                               # W3, scales with the window
-WINDOW_SHADOW = "0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)"  # W5
+WINDOW_REST = Rect(40, 28, 1840, 1024)           # W1: the window fills 91% of the frame; a thin flat margin
+WINDOW_ASPECT = WINDOW_REST.w / WINDOW_REST.h    # 1.80
+WINDOW_RADIUS = 14                               # W3, scales with the window
+WINDOW_SHADOW = "0 0 0 1px rgba(20,22,31,0.08), 0 2px 4px rgba(20,22,31,0.04), 0 16px 40px rgba(20,22,31,0.08)"  # W5: hairline + soft
 WINDOW_FILL = "#FFFFFF"                          # W4
 ENTRY_SECONDS = 0.70                             # W6, ease-out cubic
 ENTRY_FROM_TOP = 1000                            # W6, top edge starts here
@@ -95,9 +95,9 @@ HIGHLIGHT_MAX_ON_SCREEN = 2                      # H7
 HIGHLIGHT_FILL_ALPHA, HIGHLIGHT_HALO_ALPHA, HIGHLIGHT_HALO = 0.07, 0.10, 6  # H3
 
 # 2.6 Callout pills
-PILL_CENTER = (960, 996)                         # C1, 28 px under the window
+PILL_CENTER = (960, 984)                         # C1, on the window, 34 px above its bottom edge
 PILL_HEIGHT = 68                                 # C2
-PILL_RADIUS = 999                                # C2, fully round ends
+PILL_RADIUS = 16                                 # C2
 PILL_KINDS = ("statement", "person")             # C3, C4
 PILL_FILL = "rgba(255,255,255,0.95)"             # C2
 PILL_SHADOW = "0 14px 40px rgba(60,45,60,0.12), 0 2px 6px rgba(60,45,60,0.06)"  # C2
@@ -109,6 +109,7 @@ PILL_STATEMENT_MAX_WORDS = 6                     # C4
 PILL_TEXT_NEUTRAL = "#171717"                    # C4, statement text with no brand.accent set
 PILL_TEXT_MIN_CONTRAST = 4.5                     # C4, statement text vs the white pill (WCAG AA)
 PILL_FONT_SIZE, PILL_FONT_WEIGHT, PILL_TRACKING = 30, 500, -0.3  # C5
+PILL_STYLE = "ink"                               # C2: light (white pill) | ink (dark pill, white text)
 PILL_ENTRY = 0.45                                # C6, ease-out cubic
 PILL_ENTRY_RISE, PILL_ENTRY_SCALE = 16, 0.96     # C6
 PILL_WORD_STAGGER, PILL_WORD_SECONDS = 0.07, 0.40  # C6
@@ -127,6 +128,7 @@ SUBTITLE = {"size": 42, "weight": 400, "tracking": -0.6}       # T6
 TAGLINE = {"size": 40, "weight": 400, "tracking": -0.5}        # T6
 TITLE_FONT = None                                              # T1: None = brand.font
 TITLE_WEIGHT = 500                                             # T2, T4, T5
+TITLE_ALIGN = "left"                                          # T13: center | left (title and section cards; the end card stays centred)
 TITLE_REVEAL = "word-blur"                                     # T10: word-blur | fade | none
 ACCENT_WORD = False                                            # T9: titles stay one colour unless a look turns it on
 INK, SECONDARY, TERTIARY, ACCENT = "#1A1A1A", "#5E5E5E", "#6E6E6E", "#E8622A"  # T8
@@ -135,18 +137,19 @@ TITLE_STAGGER, SUBTITLE_STAGGER = 0.13, 0.05                   # T10
 SETTLE_SECONDS, SETTLE_EARLIEST, SUBTITLE_AFTER_SETTLE = 0.60, 1.0, 0.20  # T11, O2
 CARD_EXIT, CARD_EXIT_RISE, CARD_EXIT_BLUR = 0.40, 60, 12       # T12
 OPEN_LEAD = 0.12   # O1: the opening title is already blurring in on frame 0
-CARD_SECONDS = {"hero": 3.0, "section": 2.4, "end": 7.9}       # O2, O5, X1
+CARD_SECONDS = {"hero": 3.0, "section": 2.4, "end": 5.0}       # O2, O5, X1
 CUT_STYLE = "inside-window"                                    # W7: clips cut inside a stationary window
 SHOT_MAX = 8.0                                                 # P2: longest uninterrupted window shot
 
-# 2.2 Background: base fill plus five radial fields (colour at the centre, transparent at 68%).
-BG_BASE = "#E4E3E1"                                            # B1
+# 2.2 Background: base fill plus five radial fields (colour at the centre, transparent at 68%). The house
+# look gives every field the base colour, so the background is flat; a look may still set glows.
+BG_BASE = "#ECEDEF"                                            # B1: one flat neutral
 BG_FIELDS = (                                                  # B2: colour, radius, x%, y%
-    ("#FBFBFA", 1500, 16, 20),
-    ("#CFCDCAF2", 1400, 92, 8),
-    ("#F3CDB4E6", 1400, 95, 100),
-    ("#D8D6D3", 1200, 5, 98),
-    ("#F3F2F0D9", 1100, 50, 50),
+    ("#ECEDEF", 1500, 16, 20),
+    ("#ECEDEF", 1400, 92, 8),
+    ("#ECEDEF", 1400, 95, 100),
+    ("#ECEDEF", 1200, 5, 98),
+    ("#ECEDEF", 1100, 50, 50),
 )
 BG_FADE_AT = 0.68
 # B4: each field drifts on a sine, amplitude 2 to 4% of the frame, 0.03 to 0.08 rad/s.
@@ -158,10 +161,10 @@ END_LOGO_WIDTH, END_LOGO_TOP = 128, 330                        # X1
 END_REVEAL_LEAD = 0.10                                         # X1, a word shows before it is spoken
 SWEEP_FROM, SWEEP_TO, SWEEP_SKEW, SWEEP_SECONDS = "#FF7A2E", "#FFB48A", -4, 0.80  # X2
 DARK_FIELD = "#121212"                                         # X2
-OUTRO_SECONDS = 5.0                                            # X3: sweep + lockup + >= 3 s hold
+OUTRO_SECONDS = 0.0                                            # X3: sweep + lockup + >= 3 s hold (5.0 with sweep-logo)
 LOCKUP_SECONDS = 0.70
 SILENT_TAIL = 3.0                                              # X3, A6
-END_KIND = "sweep-logo"                                        # X1 to X3: sweep-logo | card | none
+END_KIND = "card"                                              # X1 to X3: sweep-logo | card | none
 
 # 2.12 Audio (narration/core.py mixes to these)
 AUDIO_LUFS, AUDIO_TRUE_PEAK, MUSIC_GAP_DB = -14.0, -1.0, 13.0  # A2, A3, A6

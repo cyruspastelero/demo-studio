@@ -241,9 +241,9 @@ class Schema(TemplateCase):
 class Merge(TemplateCase):
     def test_house_defaults_match_spec(self):
         d = looks.defaults()
-        self.assertEqual(d["window"]["rect"], [96, 48, 1728, 886])
+        self.assertEqual(d["window"]["rect"], [40, 28, 1840, 1024])
         self.assertEqual(d["zoom"], {"style": "inside", "scale": 1.5, "dur": 0.8, "ease": [0.22, 1, 0.36, 1], "blur": True})
-        self.assertEqual(d["pill"]["center_y"], 996)
+        self.assertEqual((d["pill"]["center_y"], d["pill"]["style"], d["title"]["align"]), (984, "ink", "left"))
         self.assertEqual(d["audio"]["lufs"], -14.0)
 
     def test_house_template_json_equals_the_defaults(self):
@@ -287,11 +287,11 @@ class Merge(TemplateCase):
         zoom = Zoom(at=1.0, scale=1.1, focus=(960, 500), hold=3.0)
         self.assertAlmostEqual(zoom_progress(zoom, 1.4), 0.5, places=6)  # symmetric ease, half of 0.8 s
         looks.reset()
-        self.assertEqual(spec.WINDOW_REST, spec.Rect(96, 48, 1728, 886))
-        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.5, 5.0, 7.9))
+        self.assertEqual(spec.WINDOW_REST, spec.Rect(40, 28, 1840, 1024))
+        self.assertEqual((spec.ZOOM_MAX, spec.OUTRO_SECONDS, spec.CARD_SECONDS["end"]), (1.5, 0.0, 5.0))
         # the house window plus the full shadow margins outgrow the layer, so they are trimmed to fit;
-        # what goes lies past the frame edge anyway (side 96 = the window's own x)
-        self.assertEqual((spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM), (96, 89, 165))
+        # what goes lies past the frame edge anyway (side 40 = the window's own x)
+        self.assertEqual((spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM), (40, 40, 76))  # 116 spare px split 120:220
         self.assertEqual((spec.WIDE_MOVE_SECONDS, spec.ZOOM_EDGE, spec.ZOOM_STYLE), (0.8, 40, "inside"))
 
 
@@ -360,14 +360,25 @@ class CheckerReadsTheLook(TemplateCase):
         self.assertEqual(targets, {(40, 40): "#202020", (960, 40): "#212121"})
         self.assertIn("dark-abcdef", against)
 
-    def test_a_house_cut_with_a_product_tinted_glow_is_checked_against_what_the_build_drew(self):
+    def test_a_house_cut_with_a_product_accent_keeps_the_flat_house_samples(self):
         check = load_script("check-cut.py")
         look = looks.defaults()
-        tinted = looks.brand_config(look, {"accent": "#2563EB"})["background"]
-        plan = {"look": {**look, "brand": {**look["brand"], "background": tinted}},
-                "look_samples": {"background": {"1880,1040": "#969DCD"}}}
+        flat = looks.brand_config(look, {"accent": "#2563EB"})["background"]
+        self.assertEqual(flat, look["brand"]["background"])  # an accent never tints the flat house grey
+        plan = {"look": {**look, "brand": {**look["brand"], "background": flat}},
+                "look_samples": {"background": {"1880,1040": "#ECEDEF"}}}
+        targets, against = check.background_targets(plan)
+        self.assertEqual(set(targets.values()), {"#ECEDEF"})
+        self.assertEqual(against, "the reference")
+
+    def test_a_stage_cut_is_checked_against_what_the_build_drew(self):
+        check = load_script("check-cut.py")
+        look = looks.effective(json.loads((REPO / "look-templates/midnight/template.json").read_text())["look"])
+        stage = looks.brand_config(look, {"accent": "#2563EB"})["background"]
+        plan = {"look": {**look, "brand": {**look["brand"], "background": stage}},
+                "look_samples": {"background": {"1880,1040": stage["base"]}}}
         targets, _ = check.background_targets(plan)
-        self.assertEqual(targets, {(1880, 1040): "#969DCD"})
+        self.assertEqual(targets, {(1880, 1040): stage["base"]})
 
 
 class CopierHelpers(TemplateCase):

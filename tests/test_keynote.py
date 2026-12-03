@@ -78,7 +78,7 @@ class Easing(unittest.TestCase):
 
 class WindowMotion(unittest.TestCase):
     def test_window_rests_at_the_bar_rectangle_after_the_rise(self):
-        self.assertEqual(window_rect(run_with(), 1.0), Rect(96, 48, 1728, 886))
+        self.assertEqual(window_rect(run_with(), 1.0), Rect(40, 28, 1840, 1024))
 
     def test_rise_starts_below_frame_and_lands_in_0_7_s_mostly_early(self):
         self.assertEqual(window_rect(run_with(), 0).y, spec.ENTRY_FROM_TOP)
@@ -128,7 +128,7 @@ class WindowMotion(unittest.TestCase):
         for focus in ((300, 200), (1700, 850), (960, 500)):
             zoom = Zoom(1.0, 1.8, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
-            self.assertEqual((frame.w, frame.h), (3110, 1595))
+            self.assertEqual((frame.w, frame.h), (3312, 1843))
             fx = frame.x + (focus[0] - 96) * 1.8
             fy = frame.y + (focus[1] - 48) * 1.8
             self.assertTrue(0 <= fx <= 1920 and 0 <= fy <= 1080, (focus, frame))
@@ -139,8 +139,8 @@ class WindowMotion(unittest.TestCase):
     def test_camera_zoom_at_rest_and_at_full_zoom_match_the_ends_of_the_move(self):
         use_style(self, "camera")
         zoom = Zoom(1.0, 1.8, (1200, 400), 3.0)
-        self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(96, 48, 1728, 886))
-        self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(96, 48, 1728, 886))
+        self.assertEqual(window_rect(run_with(zoom), 0.99), Rect(40, 28, 1840, 1024))
+        self.assertEqual(window_rect(run_with(zoom), zoom.end), Rect(40, 28, 1840, 1024))
 
     def test_whole_window_scales_including_its_canvas(self):
         self.reference_window()
@@ -183,17 +183,19 @@ class Geometry(unittest.TestCase):
         self.assertGreater(zoomed.w, at_rest.w)
 
     def test_pill_constants_match_the_bar(self):
-        self.assertEqual(spec.PILL_CENTER, (960, 996))
-        self.assertLessEqual(spec.WINDOW_REST.bottom + 20, spec.PILL_CENTER[1] - spec.PILL_HEIGHT / 2)  # clear of the window
+        self.assertEqual(spec.PILL_CENTER, (960, 984))
+        # C1: the caption sits on the window, clear of its bottom edge, not in a band of empty background
+        self.assertLessEqual(spec.PILL_CENTER[1] + spec.PILL_HEIGHT / 2 + 20, spec.WINDOW_REST.bottom)
+        self.assertGreater(spec.PILL_CENTER[1] - spec.PILL_HEIGHT / 2, spec.WINDOW_REST.y + spec.WINDOW_REST.h / 2)
         self.assertEqual(spec.PILL_HEIGHT, 68)
         self.assertEqual(spec.PILL_AVATAR, 50)
         self.assertEqual((spec.PILL_FONT_SIZE, spec.PILL_FONT_WEIGHT), (30, 500))
         # The page draws pill and box geometry from the job's look (a template may change it); the
         # house values reach it through render.page_look() and are the page's own fallback too.
         from keynote.render import page_look
-        self.assertEqual(page_look(), {"pill": {"centerY": 996, "height": 68, "radius": 999, "fontSize": 30},
+        self.assertEqual(page_look(), {"pill": {"centerY": 984, "height": 68, "radius": 16, "fontSize": 30, "ink": 1},
                                        "box": {"stroke": 3, "radius": 12, "fill": 0.07, "halo": 0.10, "haloWidth": 6},
-                                       "title": {"weight": 500}})
+                                       "title": {"weight": 500, "left": 1}})
         page = (REPO / "scripts" / "keynote-page.mjs").read_text()
         for snippet in ("top: ${k.pill.centerY - k.pill.height / 2}px", "height: ${k.pill.height}px",
                         "padding: 9px 30px 9px 9px", "padding: 16px 32px",
@@ -201,7 +203,7 @@ class Geometry(unittest.TestCase):
                         "width: 50px; height: 50px",
                         "border: ${k.box.stroke}px solid ${c.highlight}; border-radius: ${k.box.radius}px",
                         "background: ${rgba(c.highlight, k.box.fill)}; box-shadow: 0 0 0 ${k.box.haloWidth}px",
-                        "pill: { centerY: 996, height: 68, radius: 999, fontSize: 30 }",
+                        "pill: { centerY: 984, height: 68, radius: 16, fontSize: 30, ink: 1 }",
                         "box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }"):
             self.assertIn(snippet, page)
 
@@ -394,7 +396,7 @@ class Background(unittest.TestCase):
 
     def test_brand_defaults_and_bad_colours(self):
         brand = load_brand(None)
-        self.assertEqual((brand.font, brand.accent, brand.base), ("inter", "#E8622A", "#E4E3E1"))
+        self.assertEqual((brand.font, brand.accent, brand.base), ("inter", "#E8622A", "#ECEDEF"))
         with self.assertRaises(PlanError) as caught:
             load_brand({"accent": "red; background:url(x)"})
         self.assertIn("brand.accent", str(caught.exception))
@@ -436,8 +438,8 @@ class Plans(unittest.TestCase):
         self.assertEqual(len(plan.runs), 1)
         self.assertEqual((plan.runs[0].start, plan.runs[0].frames, plan.runs[0].fade_out), (90, 360, True))
         self.assertEqual(plan.cards[-1].kind, "end")
-        self.assertEqual(plan.outro_frames, 150)
-        self.assertEqual(plan.total_frames, 450 + round(7.9 * FPS) + 150)
+        self.assertEqual(plan.outro_frames, 0)  # the house ends on a plain end card, no sweep outro
+        self.assertEqual(plan.total_frames, 450 + round(5.0 * FPS))
 
     def test_demo_json_positions_are_1080p_px_even_on_a_2880_take(self):
         """Scout rects are px of a 1920 wide take; a take encoded at 2880x1620 must frame the same UI,
@@ -460,7 +462,7 @@ class Plans(unittest.TestCase):
         plan = self.plan(self.SEQUENCE)  # 900 px wide: the UI at 2.56x its size
         found = [w for w in plan.warnings if "too zoomed in" in w]
         self.assertEqual(len(found), 2, plan.warnings)
-        self.assertIn("at least 1152 px wide (W11)", found[0])
+        self.assertIn("at least 1227 px wide (W11)", found[0])
         wide = [{**item, "crop": [300, 120, 1320, 677]} if "scene" in item else item for item in self.SEQUENCE]
         self.assertFalse([w for w in self.plan(wide).warnings if "too zoomed in" in w])
 
@@ -588,7 +590,7 @@ class OpensWide(unittest.TestCase):
 
     def test_first_scene_of_a_window_holds_the_whole_page_after_the_rise_then_pushes_in(self):
         shot = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": self.TIGHT}).shots[0]
-        self.assertEqual(shot.wide, Rect(0.0, 0.0, 1920, 984.44))
+        self.assertEqual(shot.wide, Rect(0.0, 0.0, 1920, 1068.52))
         self.assertAlmostEqual(shot.push_at, spec.ENTRY_SECONDS + spec.WIDE_HOLD)
         self.assertEqual(shot.crop_at(0.0), shot.wide)
         self.assertEqual(shot.crop_at(shot.push_at), shot.wide)
@@ -633,9 +635,9 @@ class OpensWide(unittest.TestCase):
         from keynote.compose import wide_frames
         shot = self.plan({"scene": "01", "stem": "01-a", "trim": [0, 6], "crop": self.TIGHT}).shots[0]
         frames = wide_frames(shot)
-        self.assertEqual(frames[0], (1728, 972, 0, 0))  # the whole 1920 px take in the 1728 px window
+        self.assertEqual(frames[0], (1840, 1035, 0, 0))  # the whole 1920 px take in the 1840 px window
         last = frames[-1]
-        self.assertEqual(last[0], round(1920 * 1728 / shot.crop.w))
+        self.assertEqual(last[0], round(1920 * 1840 / shot.crop.w))
         self.assertEqual(last[2], -round(shot.crop.x * last[0] / 1920))
 
     def test_a_box_with_a_fixed_time_waits_for_the_push_and_sits_on_the_settled_crop(self):
@@ -896,14 +898,21 @@ class LookColoursFollowTheProduct(unittest.TestCase):
         r, g, b = (int(value[i:i + 2], 16) for i in (1, 3, 5))
         return b > r and b > g
 
-    def test_sweep_and_glow_follow_the_accent_when_the_demo_sets_only_an_accent(self):
+    def test_a_stage_look_becomes_one_flat_deep_shade_of_the_accent(self):
         brand = load_brand(looks.brand_config(self.look, {"accent": "#2563EB"}))
         self.assertEqual(brand.sweep[0], "#2563EB")
         self.assertTrue(self.hue_is_blue(brand.sweep[1]), brand.sweep)
-        template_fields = [f.upper() for f in self.look["brand"]["background"]["fields"]]
-        changed = [i for i, (a, b) in enumerate(zip(brand.fields, template_fields)) if a != b]
-        self.assertEqual(len(changed), 1, brand.fields)
-        self.assertTrue(self.hue_is_blue(brand.fields[changed[0]]), brand.fields)
+        self.assertEqual(len(set(brand.fields + (brand.base,))), 1, brand.fields)  # flat: no glow
+        self.assertTrue(self.hue_is_blue(brand.base), brand.base)
+        self.assertLess(sum(int(brand.base[i:i + 2], 16) for i in (1, 3, 5)), 3 * 80)  # deep enough for white type
+
+    def test_a_glow_look_still_tints_its_most_colourful_glow(self):
+        glow = {"brand": {"background": {"base": "#E4E3E1",
+                                         "fields": ["#FBFBFA", "#CFCDCA", "#F3CDB4", "#D8D6D3", "#F3F2F0"]}}}
+        brand = load_brand(looks.brand_config(glow, {"accent": "#2563EB"}))
+        changed = [i for i, (a, b) in enumerate(zip(brand.fields, glow["brand"]["background"]["fields"])) if a != b]
+        self.assertEqual(changed, [2], brand.fields)
+        self.assertTrue(self.hue_is_blue(brand.fields[2]), brand.fields)
 
     def test_a_demo_that_sets_its_own_sweep_and_background_keeps_them(self):
         own = {"accent": "#2563EB", "sweep": ["#111111", "#222222"],
@@ -912,9 +921,9 @@ class LookColoursFollowTheProduct(unittest.TestCase):
         self.assertEqual(brand.sweep, ("#111111", "#222222"))
         self.assertEqual(brand.fields[2], "#303030")
 
-    def test_a_demo_with_no_template_gets_the_house_glow_tinted_too(self):
+    def test_a_demo_with_no_template_keeps_the_flat_house_background(self):
         brand = load_brand(looks.brand_config(None, {"accent": "#2563EB"}))
-        self.assertTrue(any(self.hue_is_blue(f) for f in brand.fields), brand.fields)
+        self.assertEqual(set(brand.fields), {"#ECEDEF"}, brand.fields)
 
     def test_a_flat_grey_look_gets_no_glow_from_the_accent(self):
         flat = json.loads((REPO / "look-templates/mono/template.json").read_text())["look"]
@@ -989,7 +998,7 @@ class ZoomOnlyWhenItHelps(unittest.TestCase):
     def test_a_skipped_zoom_never_moves_the_window(self):
         zoom = Zoom(1.0, 1.0, (960, 500), 3.0)
         for t in (1.1, 2.0, 4.5):
-            self.assertEqual(window_rect(run_with(zoom), t), Rect(96, 48, 1728, 886))
+            self.assertEqual(window_rect(run_with(zoom), t), Rect(40, 28, 1840, 1024))
 
 
 def shot_with(*zooms, crop=Rect(300, 120, 1320, 676.88), frames=300, **more) -> Shot:
@@ -999,9 +1008,9 @@ def shot_with(*zooms, crop=Rect(300, 120, 1320, 676.88), frames=300, **more) -> 
 
 class InsideZoom(unittest.TestCase):
     """Z1 to Z3, house style: the window never moves or grows; the content inside it zooms."""
-    REST = Rect(96, 48, 1728, 886)
+    REST = Rect(40, 28, 1840, 1024)
     WIDE = [{"card": "intro", "title": "Hello there", "subtitle": "Sub"},
-            {"scene": "01", "stem": "01-a", "trim": [0, 8], "crop": [0, 0, 1920, 984.6],
+            {"scene": "01", "stem": "01-a", "trim": [0, 8], "crop": [0, 0, 1920, 1068.5],
              "zooms": [{"at": 2.0, "focus": [400, 300], "dur": 2.5}], "highlights": [{"rect": [300, 280, 200, 30]}]},
             {"card": "end", "title": "Bye now"}]
 
@@ -1014,13 +1023,13 @@ class InsideZoom(unittest.TestCase):
         self.assertEqual((spec.ZOOM_STYLE, spec.ZOOM_MAX, spec.ZOOM_MAX_UI), ("inside", 1.5, 2.1))
 
     def test_the_window_never_moves_or_grows_during_a_zoom(self):
-        for focus in ((96, 48), (1824, 934), (960, 500)):
+        for focus in ((40, 28), (1880, 1052), (960, 500)):
             zoom = Zoom(1.0, 1.5, focus, 3.0)
             run = run_with(zoom, frames=240)
             rise = round(spec.ENTRY_SECONDS * FPS)
             frames = run_frames(run)
             self.assertEqual(set(frames[rise:]), {quantize(self.REST)})  # at rest on every frame of the zoom
-            self.assertEqual({(f.x, f.w, f.h) for f in frames}, {(96, 1728, 886)})  # the rise only moves it down
+            self.assertEqual({(f.x, f.w, f.h) for f in frames}, {(40, 1840, 1024)})  # the rise only moves it down
             for t in (zoom.at + 0.1, zoom.landed, zoom.landed + 1, zoom.out_start + 0.2):
                 self.assertEqual(window_rect(run, t), self.REST)
 
@@ -1094,12 +1103,12 @@ class InsideZoom(unittest.TestCase):
         view = shot.crop_at(local)
         self.assertAlmostEqual(view.w, shot.crop.w / 1.5, places=3)
         frame = quantize(window_rect(plan.runs[0], t - plan.runs[0].start / FPS))
-        self.assertEqual((frame.x, frame.y, frame.w, frame.h), (96, 48, 1728, 886))
+        self.assertEqual((frame.x, frame.y, frame.w, frame.h), (40, 28, 1840, 1024))
         x, y, w, hh = box_state(h, shot, t, frame)[:4]
-        k = 1728 / view.w  # 1.35 frame px per take px: 0.9 at rest times the 1.5x zoom
-        self.assertAlmostEqual(k, 1.35, places=3)
-        self.assertAlmostEqual(x, 96 + (300 - view.x) * k - 15, delta=0.06)
-        self.assertAlmostEqual(y, 48 + (280 - view.y) * k - 9, delta=0.06)
+        k = 1840 / view.w  # 1.4375 frame px per take px: 0.958 at rest times the 1.5x zoom
+        self.assertAlmostEqual(k, 1.4375, places=3)
+        self.assertAlmostEqual(x, 40 + (300 - view.x) * k - 15, delta=0.06)
+        self.assertAlmostEqual(y, 28 + (280 - view.y) * k - 9, delta=0.06)
         self.assertAlmostEqual(w, 200 * k + 30, delta=0.06)
         self.assertAlmostEqual(hh, 30 * k + 18, delta=0.06)
         self.assertTrue(96 <= x and x + w <= 1824 and 48 <= y and y + hh <= 934)  # inside the window
@@ -1145,16 +1154,16 @@ class InsideZoom(unittest.TestCase):
     def test_the_content_is_drawn_per_frame_at_the_rest_size(self):
         from keynote.compose import content_scale, shot_chain, wide_frames
         zoom = Zoom(1.0, 1.5, (960, 458), 3.0)
-        shot = shot_with(zoom, crop=Rect(0, 0, 1920, 984.62))
+        shot = shot_with(zoom, crop=Rect(0, 0, 1920, 1068.52))
         self.assertEqual(content_scale(run_with(zoom)), 1.0)
         frames = wide_frames(shot)
-        self.assertEqual(frames[0], (1728, 972, 0, 0))
+        self.assertEqual(frames[0], (1840, 1035, 0, 0))
         w, h, x, y = frames[round((zoom.landed + 1) * FPS)]
-        self.assertEqual((w, h), (2592, 1458))  # the take drawn 1.5x larger behind the same window
-        self.assertEqual((x, y), (-432, -175))
+        self.assertEqual((w, h), (2760, 1552))  # the take drawn 1.5x larger behind the same window
+        self.assertEqual((x, y), (-460, -146))  # focus centred: 920 - 960 * 1.4375, 512 - 458 * 1.4375
         graph = shot_chain("0:v", shot, "s0")
         self.assertIn("eval=frame", graph)
-        self.assertIn("color=c=white:s=1728x886", graph)
+        self.assertIn("color=c=white:s=1840x1024", graph)
 
     def test_an_inside_zoom_adds_no_motion_blur(self):
         from keynote.blur import sigmas
@@ -1171,11 +1180,11 @@ class InsideZoom(unittest.TestCase):
         for focus in ((300, 200), (1700, 850), (960, 500)):
             zoom = Zoom(1.0, 1.8, focus, 3.0)
             frame = quantize(window_rect(run_with(zoom), zoom.landed + 0.5))
-            self.assertEqual((frame.w, frame.h), (3110, 1595))
+            self.assertEqual((frame.w, frame.h), (3312, 1843))
             self.assertLessEqual(frame.x, 40 * 1.8 + 1)
             self.assertGreaterEqual(frame.x + frame.w, 1920 - 40 * 1.8 - 1)
         centre = quantize(window_rect(run_with(Zoom(1.0, 1.8, (960, 500), 3.0)), 2.5))
-        self.assertEqual((centre.x, centre.y), (-595, -274))
+        self.assertEqual((centre.x, centre.y), (-696, -310))
         corner = quantize(window_rect(run_with(Zoom(1.0, 1.8, (300, 200), 3.0)), 2.5))
         self.assertEqual((corner.x, corner.y), (72, 72))
         plan = self.plan(self.WIDE)

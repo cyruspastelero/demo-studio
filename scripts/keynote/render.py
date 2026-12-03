@@ -57,10 +57,10 @@ def page_look() -> dict:
     """Geometry the page draws with (C1, C2, C5, H1 to H3, T2), from spec, so a look template reaches it.
     keynote-render.mjs checks every value is a finite number before it goes into CSS."""
     return {"pill": {"centerY": spec.PILL_CENTER[1], "height": spec.PILL_HEIGHT, "radius": spec.PILL_RADIUS,
-                     "fontSize": spec.PILL_FONT_SIZE},
+                     "fontSize": spec.PILL_FONT_SIZE, "ink": 1 if spec.PILL_STYLE == "ink" else 0},
             "box": {"stroke": spec.HIGHLIGHT_STROKE, "radius": spec.HIGHLIGHT_RADIUS, "fill": spec.HIGHLIGHT_FILL_ALPHA,
                     "halo": spec.HIGHLIGHT_HALO_ALPHA, "haloWidth": spec.HIGHLIGHT_HALO},
-            "title": {"weight": spec.TITLE_WEIGHT}}
+            "title": {"weight": spec.TITLE_WEIGHT, "left": 1 if spec.TITLE_ALIGN == "left" else 0}}
 
 
 def title_family(brand: Brand) -> str:

@@ -31,6 +31,9 @@ body { width: 1920px; height: 1080px; -webkit-font-smoothing: antialiased;
 #pill.keys { padding: 0 26px; border-radius: 18px; background: rgba(24,24,26,0.92); letter-spacing: 0;
   box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 16px 40px rgba(0,0,0,0.45); } /* shortcut keycap */
 #pill.keys .w { margin: 0 5px; } .keys { color: #F2F2F2; }
+body.inkpill #pill:not(.keys) { background: rgba(22,24,31,0.94); box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 12px 32px rgba(10,12,20,0.28); }
+body.inkpill #pill .pill, body.inkpill #pill .ink { color: #FFFFFF; } body.inkpill #pill .role { color: #B9BDC9; }
+body.lefttitle #card:not([data-kind=end]) .line { left: 160px; width: 1600px; text-align: left; transform-origin: 0 50%; }
 #avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; display: none; flex: none; }
 #pilltext { line-height: 1; }
 .box { position: absolute; box-sizing: border-box; border: ${k.box.stroke}px solid ${c.highlight}; border-radius: ${k.box.radius}px; /* H1-H3: product colour */
@@ -48,10 +51,10 @@ body { width: 1920px; height: 1080px; -webkit-font-smoothing: antialiased;
 #win { position: absolute; box-sizing: border-box; }
 ${font}`;
 
-const LOOK = { pill: { centerY: 996, height: 68, radius: 999, fontSize: 30 },
-  box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }, title: { weight: 500 } };
+const LOOK = { pill: { centerY: 984, height: 68, radius: 16, fontSize: 30, ink: 1 },
+  box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }, title: { weight: 500, left: 1 } };
 const html = (c, font, k = LOOK) => `<!doctype html><html><head><meta charset="utf-8"><style>${css(c, font, k)}</style></head>
-<body><div id="root">
+<body class="${k.pill.ink ? 'inkpill' : ''} ${k.title.left ? 'lefttitle' : ''}"><div id="root">
 <div id="bg"></div>
 <div id="card"><img id="logo" alt=""><div id="title" class="line"></div><div id="sub" class="line"></div></div>
 <div id="boxes"></div>
@@ -97,6 +100,7 @@ function render(state, images, styles) {
   show($('card'), Boolean(card));
   if (card) {
     const style = styles[card.kind];
+    $('card').dataset.kind = card.kind;
     const title = $('title');
     Object.assign(title.style, { fontSize: `${style.size}px`, letterSpacing: `${style.tracking}px`,
       top: `${style.titleY}px`, transform: `translateY(-50%) translateY(${card.title.ty}px) scale(${card.title.scale})` });

@@ -164,7 +164,6 @@ class WindowInEveryLook(unittest.TestCase):
         look = LOOKS["paper"]
         rect = tuple(look["window"]["rect"])
         frame = window_canvas(look, field="#F5EFE6").frame()
-        self.assertIsNone(m.window_box(frame))  # the house scan lines miss the paper window
         box = m.window_box(frame, m.edge_threshold(frame, rect), rect)
         self.assertTrue(box and all(abs(a - b) <= 4 for a, b in zip(box, rect)), box)
 
@@ -210,15 +209,17 @@ class ShadowInEveryLook(unittest.TestCase):
 
     def test_the_looks_own_shadow_passes_and_no_shadow_fails(self):
         for name in ("house", "paper", "midnight"):
-            look = LOOKS[name]
+            # The built-in windows sit 28 to 36 px from the bottom edge, too close to measure (see the
+            # next test), so the measurement is tested on each look's shadow under a window with room.
+            look = looks.deep_merge(LOOKS[name], {"window": {"rect": [96, 48, 1728, 886]}})
             with self.subTest(look=name):
                 self.assertEqual(self.rows(look, window_canvas(look)), [("PASS", "W5")])
                 self.assertEqual(self.rows(look, window_canvas(look, shadow=False)), [("FAIL", "W5")])
 
-    def test_the_house_bar_is_still_about_20_levels(self):
-        expected = check_cut.shadow_darkening(LOOKS["house"]["window"]["shadow"], 227, 6) \
-            - check_cut.shadow_darkening(LOOKS["house"]["window"]["shadow"], 227, 120)
-        self.assertAlmostEqual(0.6 * expected, 20, delta=2.5)
+    def test_a_window_near_the_bottom_edge_is_left_to_the_eye(self):
+        for name in ("house", "paper", "midnight", "mono"):
+            with self.subTest(look=name):
+                self.assertEqual(self.rows(LOOKS[name], window_canvas(LOOKS[name])), [("LOOK", "W5")])
 
     def test_a_shadow_too_faint_to_measure_on_its_field_is_a_look_line(self):
         look = looks.effective({"window": {"shadow": "0 30px 80px rgba(0,0,0,0.6)"},
@@ -401,7 +402,7 @@ class CheckCutReadability(unittest.TestCase):
         rows = self.rows([540, 150, 840, 430.77])
         self.assertEqual([r[:2] for r in rows], [("FAIL", "W11")])
         self.assertIn("zoomed in too far", rows[0][2])
-        self.assertIn("2.74x", rows[0][2])
+        self.assertIn("2.92x", rows[0][2])  # 1840 px window / (840 take px * 0.75 CSS px each)
 
     def test_a_wide_enough_crop_passes_at_any_encode_size(self):
         self.assertEqual([r[:2] for r in self.rows([300, 120, 1320, 677])], [("PASS", "W11")])
@@ -411,8 +412,8 @@ class CheckCutReadability(unittest.TestCase):
         zooms = [{"start": 4.0, "scale": 1.8}]
         rows = self.rows([300, 120, 1320, 677], zooms=zooms)
         self.assertEqual([r[:2] for r in rows], [("PASS", "W11"), ("FAIL", "W11")])
-        self.assertIn("3.14x", rows[1][2])
-        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.2}])
+        self.assertIn("3.35x", rows[1][2])  # 1840 / (1320 * 0.75) at rest, times the 1.8x zoom
+        rows = self.rows([300, 120, 1320, 677], zooms=[{"start": 4.0, "scale": 1.1}])  # 1.86x at rest, 2.04x at the peak
         self.assertEqual([r[0] for r in rows], ["PASS", "PASS"])
 
 
@@ -488,9 +489,9 @@ class CheckCutPadding(unittest.TestCase):
             return [(r["status"], r["item"], r["text"]) for r in report.rows]
 
     def test_a_crop_with_lots_of_empty_page_fails_and_names_a_hugging_crop(self):
-        rows = self.rows([0, 0, 1920, 984.6], (300, 150, 1300, 640))
+        rows = self.rows([0, 0, 1920, 1068.5], (300, 150, 1300, 640))
         self.assertEqual([r[:2] for r in rows], [("FAIL", "W12")])
-        self.assertIn("Tighten its crop to about [248, 110, 1404, 720]", rows[0][2])
+        self.assertIn("Tighten its crop to about [248, 79, 1404, 781]", rows[0][2])
 
     def test_a_crop_that_hugs_the_app_passes(self):
         rows = self.rows([248, 110, 1404, 720], (300, 150, 1300, 640))

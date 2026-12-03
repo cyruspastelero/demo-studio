@@ -59,7 +59,7 @@ The house look, in short. The full guide an agent follows is
   seconds on every result. Waits are trimmed in the edit, not hidden.
 - **Quick zooms inside the window.** The window holds still while its content zooms to 1.5x in
   0.8 s, snapping toward the target and settling softly, about one every 11 s, only where the narration makes a point, with a red box on the element it names.
-- **Short callouts.** A pill under the window for 3 to 5 s: a person (name, role) or a statement of
+- **Short callouts.** A dark caption on the window for 3 to 5 s: a person (name, role) or a statement of
   six words at most.
 - **A measured bar.** Every number above is in [docs/quality-bar.md](quality-bar.md), and
   `scripts/check-cut.py` runs its checklist on a finished cut.

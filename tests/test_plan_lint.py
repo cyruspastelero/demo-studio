@@ -259,10 +259,10 @@ class ReadableTests(unittest.TestCase):
         self.assertEqual(self.readable(scene("01", crop=[300, 120, 1152, 591]), scene("02")), [])
 
     def test_the_look_template_window_is_used(self):
-        """quiet draws a 920 px window: a 700 px crop is 1.75x there (passes), 3.29x in the house window."""
-        crop = [600, 200, 700, 359]
-        self.assertEqual(len(self.readable(scene("01", crop=crop))), 1)
-        self.assertEqual(items(plan_lint.lint({**demo(scene("01", crop=crop)), "template": "quiet"}), "W11"), [])
+        """quiet fills the frame: a 1250 px crop is 2.05x in its 1920 px window (fails), 1.96x in the house's 1840."""
+        crop = [300, 120, 1250, 695]
+        self.assertEqual(self.readable(scene("01", crop=crop)), [])
+        self.assertEqual(len(items(plan_lint.lint({**demo(scene("01", crop=crop)), "template": "quiet"}), "W11")), 1)
         midnight = {**demo(scene("01", crop=[400, 140, 1152, 591])), "template": "midnight"}  # 1792 px: 2.07x
         self.assertEqual(len(items(plan_lint.lint(midnight), "W11")), 1)
 

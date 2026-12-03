@@ -1,7 +1,7 @@
 {
   "id": "midnight",
   "name": "Midnight",
-  "description": "Cinematic and dark: the app nearly fills the frame with a thin graphite margin, zooms inside the window, big titles that blur in word by word, a long rise-in and a plain end card.",
+  "description": "Bold and ad-like: the app in a large window on one deep, flat shade of the product's own colour, white captions on the window, big left-set Geist titles in white, a plain end card on the same colour.",
   "best_for": [
     "dark ui",
     "developer tool",
@@ -15,17 +15,18 @@
   "look": {
     "brand": {
       "font": "geist",
-      "ink": "#F2F2F2",
-      "secondary": "#9C9C9C",
+      "ink": "#FFFFFF",
+      "secondary": "#AEB3C2",
       "background": {
-        "base": "#0A0A0A",
+        "base": "#151826",
         "fields": [
-          "#111111",
-          "#1E1E1ECC",
-          "#3A2416B3",
-          "#0C0C0C",
-          "#18181899"
-        ]
+          "#151826",
+          "#151826",
+          "#151826",
+          "#151826",
+          "#151826"
+        ],
+        "tint": "accent"
       },
       "sweep": [
         "#FF7A2E",
@@ -36,12 +37,12 @@
     "window": {
       "rect": [
         64,
-        40,
+        36,
         1792,
-        919
+        1008
       ],
-      "radius": 10,
-      "shadow": "0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)"
+      "radius": 16,
+      "shadow": "0 24px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)"
     },
     "zoom": {
       "style": "inside",
@@ -67,24 +68,26 @@
       "halo_alpha": 0.1
     },
     "pill": {
-      "center_y": 1012,
-      "height": 56,
-      "radius": 999,
-      "font_size": 26,
+      "center_y": 982,
+      "height": 60,
+      "radius": 14,
+      "font_size": 28,
       "kinds": [
         "statement",
         "person"
-      ]
+      ],
+      "style": "light"
     },
     "title": {
-      "size": 184,
+      "size": 150,
       "weight": 600,
-      "tracking": -7,
+      "tracking": -5,
       "reveal": "word-blur",
-      "accent_word": false
+      "accent_word": false,
+      "align": "left"
     },
     "transitions": {
-      "window_in": 1.2,
+      "window_in": 0.9,
       "cut": "inside-window"
     },
     "end": {

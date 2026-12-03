@@ -61,8 +61,9 @@
             "base": { "$ref": "#/$defs/color" },
             "fields": {
               "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/color" },
-              "description": "Glow top left, top right, bottom right, bottom left, centre."
-            }
+              "description": "Glow top left, top right, bottom right, bottom left, centre. Give the base colour five times for a flat background."
+            },
+            "tint": { "enum": ["accent"], "description": "accent: one flat colour made from demo.json brand.accent (a deep shade of it), when the demo sets an accent and no background of its own." }
           }
         },
         "sweep": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/color" } },
@@ -125,7 +126,8 @@
         "kinds": {
           "type": "array", "minItems": 1, "maxItems": 3, "items": { "enum": ["statement", "person", "keys"] },
           "description": "Callout kinds the look uses; others raise a plan warning."
-        }
+        },
+        "style": { "enum": ["light", "ink"], "description": "light: white pill (default); ink: dark pill with white text, for captions that sit on the app." }
       }
     },
     "title": {
@@ -137,7 +139,8 @@
         "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
         "tracking": { "type": "number", "minimum": -20, "maximum": 20 },
         "reveal": { "enum": ["word-blur", "fade", "none"] },
-        "accent_word": { "type": "boolean", "description": "true: one title word in the accent colour (T9)." }
+        "accent_word": { "type": "boolean", "description": "true: one title word in the accent colour (T9)." },
+        "align": { "enum": ["center", "left"], "description": "Title and section cards centred (default) or set left; the end card stays centred." }
       }
     },
     "transitions": {

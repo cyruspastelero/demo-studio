@@ -318,12 +318,12 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Pointer | `PROJECT.cursor = 'auto'`: a big arrow that turns into a hand over clickable things, click sound on every press; never a dot |
 | Pointer motion | eased glides on a slight arc, 300 to 600ms pause before clicks, park after |
 | Typing | 45 to 75ms per key; paste anything longer than about 2 lines |
-| Look of the cut | `$P/docs/quality-bar.md`: pastel background, 1728x886 window (a quarter of the frame is background) cropped to the UI, rise-in, Inter titles with one accent word |
+| Look of the cut | `$P/docs/quality-bar.md`: one flat grey, a 1840x1024 window (91% of the frame) cropped to the UI, rise-in, left-set Inter titles in one colour |
 | Look, colours, vibe | What the user picked on the preview page or named in chat; for each left on "You decide", the agent chooses (look: `templates.py suggest` from BRIEF.md's "Look traits", `house` when no tag matches) and says which and why |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
 | Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1152 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
 | Zoom | camera push to 1.8x (cut down so the UI peaks at 2.4x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
-| Callouts | pills under the window, 3 to 5 s: person (name, role) or a statement of 6 words at most |
+| Callouts | dark captions on the window, near its bottom, 3 to 5 s: person (name, role) or a statement of 6 words at most |
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
 | Voiceover | spoken English, about 2.5 words per second, URLs and amounts spelled out |
 | Narration voice | own recordings in `voiceover/`, else macOS `say`; ElevenLabs only when the user asks (`--voice elevenlabs`) |

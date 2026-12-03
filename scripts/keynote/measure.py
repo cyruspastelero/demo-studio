@@ -280,13 +280,15 @@ def _run_start(bright, xs) -> int | None:
 
 
 def pill_box(frame: Frame, center_y: float = 962, bright_from: float = 246,
-             height: float | None = None) -> tuple[int, int, int, int] | None:
+             height: float | None = None, dark: bool = False) -> tuple[int, int, int, int] | None:
     """The callout pill: rows of a band around center_y that are mostly bright (>= bright_from)
     across x 835 to 1085 (text breaks the white, so half is enough), then its left and right ends.
     The band is the pill's height plus 20 px each way when the look gives it, else y -57 to +114
-    (a wide band, 905 to 1075 for the default 962: it also holds the house pill at 996)."""
+    (a wide band, 905 to 1075 for the default 962: it also holds the house pill at 996).
+    dark=True finds an ink pill instead: pixels at or below bright_from count as pill."""
     def bright(x: int, y: int) -> bool:
-        return frame.luma(x, y) >= bright_from
+        luma = frame.luma(x, y)
+        return luma <= bright_from if dark else luma >= bright_from
 
     if height is None:
         low, high = int(center_y) - 57, int(center_y) + 114
@@ -303,6 +305,9 @@ def pill_box(frame: Frame, center_y: float = 962, bright_from: float = 246,
     if left is None or right is None:
         return None
     return left, top, right - left + 1, bottom - top + 1
+
+
+INK_PILL_MAX = 70  # luma at or below which a pixel counts as part of an ink pill (pill.style "ink")
 
 
 def is_ink(value: float, threshold: float, light: bool) -> bool:

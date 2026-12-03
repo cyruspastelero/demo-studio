@@ -195,7 +195,7 @@ Your coding agent still talks to its own AI provider. Limits and reporting: [SEC
 
 ## Look templates
 
-- **Demo video looks:** `house` (the default), `midnight`, `paper`, `mono` and `quiet` (silent, keycap shortcuts, no titles). Name one in demo.json
+- **Demo video looks:** `house` (the default: your app fills the frame on flat grey), `midnight` (on a deep shade of your own colour), `paper`, `mono` and `quiet` (full bleed, silent, keycap shortcuts, no titles). Name one in demo.json
   (`"template": "paper"`), or the agent picks one that suits the product and tells you which.
 - **Copy a look you like:** say "copy the look of launch.mp4" (a file or a YouTube link) and the agent
   saves it as a new template. Only copy looks from videos you're allowed to use.

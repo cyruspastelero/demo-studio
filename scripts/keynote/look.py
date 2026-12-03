@@ -32,9 +32,9 @@ def _capture() -> dict:
                       "pad": [spec.HIGHLIGHT_PAD_X, spec.HIGHLIGHT_PAD_Y], "delay": spec.HIGHLIGHT_DELAY,
                       "fill_alpha": spec.HIGHLIGHT_FILL_ALPHA, "halo_alpha": spec.HIGHLIGHT_HALO_ALPHA},
         "pill": {"center_y": spec.PILL_CENTER[1], "height": spec.PILL_HEIGHT, "radius": spec.PILL_RADIUS,
-                 "font_size": spec.PILL_FONT_SIZE, "kinds": list(spec.PILL_KINDS)},
+                 "font_size": spec.PILL_FONT_SIZE, "kinds": list(spec.PILL_KINDS), "style": spec.PILL_STYLE},
         "title": {"size": spec.HERO["size"], "weight": spec.TITLE_WEIGHT, "tracking": spec.HERO["tracking"],
-                  "reveal": spec.TITLE_REVEAL, "accent_word": spec.ACCENT_WORD},
+                  "reveal": spec.TITLE_REVEAL, "accent_word": spec.ACCENT_WORD, "align": spec.TITLE_ALIGN},
         "transitions": {"window_in": spec.ENTRY_SECONDS, "cut": spec.CUT_STYLE},
         "end": {"kind": spec.END_KIND, "seconds": spec.CARD_SECONDS["end"]},
         "pacing": {"shot_max": spec.SHOT_MAX},
@@ -46,6 +46,7 @@ def _capture() -> dict:
 _HOUSE = _capture()
 _HOUSE_EDGE = spec.ZOOM_EDGE
 _HOUSE_PADS = (spec.CANVAS_PAD_SIDE, spec.CANVAS_PAD_TOP, spec.CANVAS_PAD_BOTTOM)
+STAGE_DARK, STAGE_DEPTH = "#0B0D14", 0.78  # background.tint "accent": the accent moved this far to near black
 GLOW_MIN_SATURATION = 12  # max-min channel spread below which a background field counts as grey
 LAYER_MAX = (1920, 1140)  # the largest layer keynote-render.mjs draws (its viewport)
 _HOUSE_TYPE = {"hero": dict(spec.HERO), "card": dict(spec.CARD_HEADING), "end": dict(spec.END_TITLE)}
@@ -88,6 +89,10 @@ def brand_config(template_look: dict | None, demo_brand: dict | None) -> dict:
     accent = accent[:7].upper()
     if "sweep" not in demo:
         merged["sweep"] = [accent, _mix(accent, "#FFFFFF", 0.4)]
+    if "background" not in demo and (merged.get("background") or {}).get("tint") == "accent":
+        stage = _mix(accent, STAGE_DARK, STAGE_DEPTH)  # one flat, deep shade of the product colour
+        merged["background"] = {"base": stage, "fields": [stage] * 5}
+        return merged
     if "background" not in merged:  # no template: tint the house background
         merged["background"] = copy.deepcopy(defaults()["brand"]["background"])
     fields = merged["background"].get("fields")
@@ -160,7 +165,9 @@ def apply(look: dict) -> None:
     spec.PILL_CENTER = (spec.PILL_CENTER[0], pill["center_y"])
     spec.PILL_HEIGHT, spec.PILL_RADIUS, spec.PILL_FONT_SIZE = pill["height"], pill["radius"], pill["font_size"]
     spec.PILL_KINDS = tuple(pill["kinds"])
+    spec.PILL_STYLE = pill.get("style", "light")
     spec.TITLE_FONT = title.get("font")
+    spec.TITLE_ALIGN = title.get("align", "center")
     spec.TITLE_WEIGHT, spec.TITLE_REVEAL, spec.ACCENT_WORD = title["weight"], title["reveal"], title["accent_word"]
     spec.HERO = {"size": title["size"], "weight": title["weight"], "tracking": title["tracking"]}
     spec.CARD_HEADING = _scaled("card", title["size"], title["tracking"])

@@ -8,9 +8,9 @@ export const TEXT_BOX_CSS = `
   -webkit-font-smoothing: antialiased; font-optical-sizing: auto; font-kerning: normal; text-rendering: geometricPrecision; }
 .text-box.onscreen { max-width: 1340px; padding: 18px 28px; border-radius: 10px; background: rgba(17, 18, 20, 0.82);
   color: #fff; font-weight: 650; letter-spacing: -0.3px; line-height: 1.2; }
-.text-box.pill { display: flex; align-items: center; height: 68px; padding: 16px 32px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95); color: #171717; font-size: 30px; font-weight: 500; letter-spacing: -0.3px;
-  line-height: 1; white-space: nowrap; box-shadow: 0 14px 40px rgba(60, 45, 60, 0.12), 0 2px 6px rgba(60, 45, 60, 0.06); }
+.text-box.pill { display: flex; align-items: center; height: 68px; padding: 16px 32px; border-radius: 16px;
+  background: rgba(22, 24, 31, 0.94); color: #fff; font-size: 30px; font-weight: 500; letter-spacing: -0.3px;
+  line-height: 1; white-space: nowrap; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 32px rgba(10, 12, 20, 0.28); }
 `;
 
 export const FRAME = { W: 1920, H: 1080 };
@@ -31,8 +31,8 @@ export function fontStack(id) {
   return `'${fontFamily(id || DEFAULT_FONT)}', sans-serif`;
 }
 export const TEXT_SIZE = { min: 20, max: 160, default: 44 };
-// keynote-page.mjs: the pill is centred at y 996.
-export const DEFAULT_POS = { onscreen: [0.5, 0.88], pill: [0.5, 996 / 1080] };
+// keynote-page.mjs: the house pill is centred at y 984, on the window near its bottom edge.
+export const DEFAULT_POS = { onscreen: [0.5, 0.88], pill: [0.5, 984 / 1080] };
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 

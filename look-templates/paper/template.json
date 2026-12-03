@@ -1,7 +1,7 @@
 {
   "id": "paper",
   "name": "Paper",
-  "description": "Editorial and calm: a small square-cornered window with wide paper margins, titles in Instrument Serif that simply appear, the caption above the window like a headline, and a plain end card.",
+  "description": "Editorial and calm: the app in a large square-cornered window on flat paper grey, Instrument Serif titles set left that simply appear, dark square captions on the window and a plain end card.",
   "best_for": [
     "light ui",
     "friendly",
@@ -19,13 +19,13 @@
       "ink": "#2B2620",
       "secondary": "#6B6157",
       "background": {
-        "base": "#EEEAE3",
+        "base": "#EFEDE8",
         "fields": [
-          "#FAF8F4",
-          "#E9DED1F2",
-          "#F1E6D6F2",
-          "#F5EFE6",
-          "#E6D9CBD9"
+          "#EFEDE8",
+          "#EFEDE8",
+          "#EFEDE8",
+          "#EFEDE8",
+          "#EFEDE8"
         ]
       },
       "sweep": [
@@ -36,13 +36,13 @@
     },
     "window": {
       "rect": [
-        384,
-        236,
-        1152,
-        591
+        40,
+        28,
+        1840,
+        1024
       ],
-      "radius": 0,
-      "shadow": "0 1px 2px rgba(60,40,20,0.12), 0 18px 40px rgba(80,55,30,0.10)"
+      "radius": 4,
+      "shadow": "0 0 0 1px rgba(60,40,20,0.10), 0 12px 32px rgba(80,55,30,0.08)"
     },
     "zoom": {
       "style": "inside",
@@ -68,14 +68,15 @@
       "halo_alpha": 0.1
     },
     "pill": {
-      "center_y": 150,
+      "center_y": 984,
       "height": 56,
       "radius": 4,
       "font_size": 26,
       "kinds": [
         "statement",
         "person"
-      ]
+      ],
+      "style": "ink"
     },
     "title": {
       "size": 140,
@@ -83,7 +84,8 @@
       "tracking": -2,
       "reveal": "none",
       "accent_word": false,
-      "font": "instrument-serif"
+      "font": "instrument-serif",
+      "align": "left"
     },
     "transitions": {
       "window_in": 0.9,

@@ -1,7 +1,7 @@
 {
   "id": "quiet",
   "name": "Quiet",
-  "description": "Silent and to the point: one continuous take of a mid-size window on a dark graphite field, the view easing in on what the cursor does, shortcut keycaps under the window, no titles, no voice, no end card.",
+  "description": "Full bleed and silent: the app fills the whole frame with no window or background, the view eases in on what the cursor does, dark shortcut keycaps over the app, no titles, no voice, no end card.",
   "best_for": [
     "dark ui",
     "developer tool",
@@ -19,31 +19,30 @@
       "ink": "#F2F2F2",
       "secondary": "#8E8E93",
       "background": {
-        "base": "#050505",
+        "base": "#000000",
         "fields": [
-          "#2C2C30",
-          "#3A3A3FCC",
-          "#4A4A50A6",
-          "#1E1E21",
-          "#121214CC"
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000"
         ]
       },
       "sweep": [
         "#2A2A2D",
         "#5A5A60"
       ],
-      "dark": "#050505",
-      "highlight": "#F2F2F2"
+      "dark": "#050505"
     },
     "window": {
       "rect": [
-        500,
-        262,
-        920,
-        582
+        0,
+        0,
+        1920,
+        1080
       ],
-      "radius": 18,
-      "shadow": "0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.10)"
+      "radius": 0,
+      "shadow": "none"
     },
     "zoom": {
       "style": "inside",
@@ -58,10 +57,10 @@
       "blur": false
     },
     "highlight": {
-      "stroke": 2,
-      "radius": 12,
+      "stroke": 3,
+      "radius": 10,
       "pad": [
-        8,
+        10,
         8
       ],
       "delay": 0.1,
@@ -69,7 +68,7 @@
       "halo_alpha": 0
     },
     "pill": {
-      "center_y": 995,
+      "center_y": 990,
       "height": 72,
       "radius": 18,
       "font_size": 40,
@@ -83,7 +82,8 @@
       "weight": 500,
       "tracking": -3,
       "reveal": "fade",
-      "accent_word": false
+      "accent_word": false,
+      "align": "left"
     },
     "transitions": {
       "window_in": 0,

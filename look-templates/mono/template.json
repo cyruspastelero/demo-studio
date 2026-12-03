@@ -1,7 +1,7 @@
 {
   "id": "mono",
   "name": "Mono",
-  "description": "Flat and technical: one even grey with no glow, a square window with a hairline edge, Geist Mono for titles and captions, square tags, titles that fade in and a short end card.",
+  "description": "Flat and technical: one even grey, a large square hairline window with a thin margin, Geist Mono titles set left and dark square captions on the window, titles that fade in and a short end card.",
   "best_for": [
     "light ui",
     "fintech",
@@ -36,10 +36,10 @@
     },
     "window": {
       "rect": [
-        200,
-        72,
-        1520,
-        780
+        40,
+        28,
+        1840,
+        1024
       ],
       "radius": 0,
       "shadow": "0 0 0 1px rgba(0,0,0,0.16)"
@@ -68,21 +68,23 @@
       "halo_alpha": 0
     },
     "pill": {
-      "center_y": 930,
+      "center_y": 984,
       "height": 52,
       "radius": 0,
       "font_size": 24,
       "kinds": [
         "statement",
         "person"
-      ]
+      ],
+      "style": "ink"
     },
     "title": {
       "size": 120,
       "weight": 500,
       "tracking": -3,
       "reveal": "fade",
-      "accent_word": false
+      "accent_word": false,
+      "align": "left"
     },
     "transitions": {
       "window_in": 0.3,

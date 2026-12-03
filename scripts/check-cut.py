@@ -33,8 +33,8 @@ from keynote.model import PlanError, confine_take  # noqa: E402
 from keynote.spec import Rect  # noqa: E402
 from keynote.easing import cubic_bezier  # noqa: E402
 
-BG_SAMPLES = {(40, 40): "#EFEFEF", (960, 40): "#E4E4E4", (1880, 40): "#C2CAD6", (40, 1040): "#E0DBDA",
-              (1880, 1040): "#E5C9C8", (320, 240): "#FAF7F6"}
+BG_SAMPLES = {point: "#ECEDEF" for point in ((40, 40), (960, 40), (1880, 40), (40, 1040), (1880, 1040),
+                                             (320, 240))}  # B3: the house background is one flat colour
 
 
 class Report:
@@ -546,7 +546,10 @@ def check_overlays(r: Report, cut: Path, plan: dict, save) -> None:
             r.add("LOOK", "C1-C2", f"pill {k} {c['text']!r} was moved to {c['pos']}; the bar puts pills "
                   f"centred under the window, so its place is not measured")
         else:
-            box = m.pill_box(frame, pill_y, m.pill_bright(frame, pill_y), pill_h)
+            if spec.PILL_STYLE == "ink":
+                box = m.pill_box(frame, pill_y, m.INK_PILL_MAX, pill_h, dark=True)
+            else:
+                box = m.pill_box(frame, pill_y, m.pill_bright(frame, pill_y), pill_h)
             centre = box[1] + box[3] / 2 if box else None
             r.check(box is not None and abs(centre - pill_y) <= 3 and abs(box[3] - pill_h) <= 2, "C1-C2",
                     f"pill {k} {c['text']!r} box {box} (bar: centred at y {pill_y:g} +-3, {pill_h:g} +-2 tall)")
@@ -557,7 +560,7 @@ def check_overlays(r: Report, cut: Path, plan: dict, save) -> None:
         if c["kind"] == "statement":
             words = len(c["text"].split())
             r.check(words <= 6, "C4", f"statement pill {k}: {words} words (bar: <= 6)")
-            if pill_text and box:
+            if pill_text and box and spec.PILL_STYLE != "ink":  # an ink pill's text is white
                 ink = m.count_colour(frame, m.hex_rgb(pill_text), 40, box, step=1)
                 r.check(ink > 40, "C4", f"statement pill {k} text in the product colour {pill_text}: {ink} pixels "
                         "(bar: brand-derived, readable on white)")

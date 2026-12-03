@@ -84,8 +84,8 @@ for (const [key, value] of Object.entries(colors)) {
   for (const v of [value].flat()) if (typeof v === 'string' && !HEX.test(v)) fail(`colour ${key} is not #hex`);
 }
 // Look geometry (pill, highlight box, title weight) goes into CSS: numbers only, finite and in range.
-const LOOK_DEFAULT = { pill: { centerY: 996, height: 68, radius: 999, fontSize: 30 },
-  box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }, title: { weight: 500 } };
+const LOOK_DEFAULT = { pill: { centerY: 984, height: 68, radius: 16, fontSize: 30, ink: 1 },
+  box: { stroke: 3, radius: 12, fill: 0.07, halo: 0.1, haloWidth: 6 }, title: { weight: 500, left: 1 } };
 const look = {};
 for (const [group, values] of Object.entries(LOOK_DEFAULT)) {
   look[group] = {};

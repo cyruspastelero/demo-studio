@@ -222,7 +222,7 @@ def item_key(item: dict) -> str:
 
 
 def fit_crop(crop: Rect, size: tuple[int, int]) -> Rect:
-    """Grows the crop to the window's 1.95:1 aspect around its centre and keeps it inside the source."""
+    """Grows the crop to the window's aspect (spec.WINDOW_ASPECT) around its centre and keeps it inside the source."""
     sw, sh = size
     w, h = crop.w, crop.h
     if w / h > spec.WINDOW_ASPECT:
@@ -240,7 +240,7 @@ def fit_crop(crop: Rect, size: tuple[int, int]) -> Rect:
 
 
 def wide_rect(size: tuple[int, int]) -> Rect:
-    """The whole page as recorded, in the window's 1.95:1 shape: full width, top aligned (W9)."""
+    """The whole page as recorded, in the window's shape: full width, top aligned (W9)."""
     whole = fit_crop(Rect(0, 0, size[0], size[1]), size)
     return Rect(whole.x, 0.0, whole.w, whole.h)
 
@@ -314,7 +314,7 @@ def _shot_from(item: dict, index: int, start: int, raw_dir: Path,
                             f"{size[0]}x{size[1]} and is mapped onto those units)")
         crop = fit_crop(Rect(x, y, w, h), size)
         if abs(crop.w - w) / w > 0.02 or abs(crop.h - h) / h > 0.02:
-            warn.append(f"{where}.crop: widened to {[round(v / k, 1) for v in crop]} to match the window's 1.95:1 shape")
+            warn.append(f"{where}.crop: widened to {[round(v / k, 1) for v in crop]} to match the window's {spec.WINDOW_ASPECT:.2f}:1 shape")
     else:
         crop = fit_crop(Rect(0, 0, size[0], size[0] / spec.WINDOW_ASPECT), size)
         warn.append(f"{where}: no `crop`, so the window shows the full width; app text may read under "

@@ -1,7 +1,7 @@
 {
   "id": "house",
   "name": "House look",
-  "description": "The demo-studio default: a floating rounded window on soft warm greys with a faint ember glow, zooms that stay inside the window, product-coloured highlight boxes, white pills, one-colour Inter titles that blur in word by word, an ember sweep and logo outro.",
+  "description": "The demo-studio default: the app in a large window on one flat neutral grey with a thin margin, zooms that stay inside the window, product-coloured highlight boxes, dark captions on the window, left-set titles that blur in word by word, and a plain logo end card.",
   "best_for": [
     "default",
     "light ui",
@@ -19,13 +19,13 @@
       "ink": "#1A1A1A",
       "secondary": "#5E5E5E",
       "background": {
-        "base": "#E4E3E1",
+        "base": "#ECEDEF",
         "fields": [
-          "#FBFBFA",
-          "#CFCDCAF2",
-          "#F3CDB4E6",
-          "#D8D6D3",
-          "#F3F2F0D9"
+          "#ECEDEF",
+          "#ECEDEF",
+          "#ECEDEF",
+          "#ECEDEF",
+          "#ECEDEF"
         ]
       },
       "sweep": [
@@ -36,13 +36,13 @@
     },
     "window": {
       "rect": [
-        96,
-        48,
-        1728,
-        886
+        40,
+        28,
+        1840,
+        1024
       ],
-      "radius": 22,
-      "shadow": "0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)"
+      "radius": 14,
+      "shadow": "0 0 0 1px rgba(20,22,31,0.08), 0 2px 4px rgba(20,22,31,0.04), 0 16px 40px rgba(20,22,31,0.08)"
     },
     "zoom": {
       "style": "inside",
@@ -68,29 +68,31 @@
       "halo_alpha": 0.1
     },
     "pill": {
-      "center_y": 996,
+      "center_y": 984,
       "height": 68,
-      "radius": 999,
+      "radius": 16,
       "font_size": 30,
       "kinds": [
         "statement",
         "person"
-      ]
+      ],
+      "style": "ink"
     },
     "title": {
       "size": 132,
       "weight": 500,
       "tracking": -4,
       "reveal": "word-blur",
-      "accent_word": false
+      "accent_word": false,
+      "align": "left"
     },
     "transitions": {
       "window_in": 0.7,
       "cut": "inside-window"
     },
     "end": {
-      "kind": "sweep-logo",
-      "seconds": 7.9
+      "kind": "card",
+      "seconds": 5.0
     },
     "pacing": {
       "shot_max": 8.0

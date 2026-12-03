@@ -116,7 +116,7 @@ and a size control. The small toolbar above a selected box centres it across or 
 in its default spot. Double-click an empty part of the frame to add text to a shot that has none.
 Positions are saved as `text_pos` and `text_size` on the shot, or `caption_pos` (and `pos` on a
 callout) in `demo.json`, as fractions of the frame. The keynote render puts a moved pill exactly
-there; `check-cut.py` lists it as LOOK, because the quality bar wants pills under the window (C1).
+there; `check-cut.py` lists it as LOOK, because the quality bar wants pills centred near the window's bottom edge (C1).
 The editor script from `build-handoff.py` gives the place and size next to each line.
 
 **Pill timing.** On a `demo.json` scene with a pill, the inspector has a "Pill timing" group under

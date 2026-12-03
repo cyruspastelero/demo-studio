@@ -128,7 +128,7 @@ end card, the last frame). Check each automatic number against what you see:
 | --- | --- |
 | `window.rect`, `window.radius` | The window's edges and corners in a rest frame |
 | `zoom.curve.per_frame` | Progress 0 to 1 over the move; `ease_name` and `fit_rms` (under 0.03 is a good fit) |
-| `pill.center_y`, `pill.height` | A frame with a callout under the window |
+| `pill.center_y`, `pill.height`, `pill.style` | A frame with a callout (white pill: `light`; dark pill: `ink`) |
 | `background.samples`, `fields` | Corners of a title-card frame: do the colours match? |
 | `accents` | The first one with a high `share` and low `inside_window` is usually the title accent |
 | `loudness` | `integrated` and `true_peak` are the mix targets; `silent_tail` is the outro silence |

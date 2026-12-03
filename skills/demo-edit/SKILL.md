@@ -56,7 +56,7 @@ engine bakes in every look value; your job is the per-scene fields below, then S
    | `zooms: [{at, focus: [x, y], dur}]` | `at` = seconds into the scene when the zoom-in starts (on `zooms`, `callouts` and `highlights`, `at` may instead be `{"word": "invite", "nth": 1, "offset": -0.2}`: a word of this scene's `voiceover`, placed by an estimate, see `references/voiceover.md`), `focus` = source px of what it points at, `dur` = hold | Z5: hold 2.4 to 4.5; Z6: about one every 11 s, only on a point the narration makes |
    | `highlights: [{rect: [x, y, w, h]}]` | The scout rect of the element the narration names; leave `at` out and it shows 0.17 s after the next zoom **of that same scene** lands (zooms in other scenes never count), and stays until the zoom has eased back. The rect is fixed in source px, so the page must hold still under it the whole time it shows: check the scroll times in the take log | H7: at most 2 on screen; H8: still, non-empty UI under the box |
    | `callouts: [{at, dur, kind, text}]` | `statement` (at most 6 words) or `person` (`text` name, `role`, `avatar` image path) or `keys` (a shortcut keycap, one key per word: `"⌥ ⌘ ↑"`, about 1 s while the keys are pressed) | C8: 3 to 5 s, one at a time; Z7: never during a zoom |
-   | cards: `kind`, `accent` | `hero` (title + subtitle), `section` (one question title), `end` (last item: logo, title, tagline, sweep, outro) ; `accent` = the one key word | T9: exactly one accent word |
+   | cards: `kind`, `accent` | `hero` (title + subtitle), `section` (one question title), `end` (last item: logo, title, tagline; plus a sweep and outro in a `sweep-logo` look) ; `accent` = the one key word | T9: exactly one accent word |
 
    Wide first (W9): a scene with a tight crop opens on the whole page for about 1.2 s, then eases
    into the crop. Start its first zoom after that: about 3 s into a scene that follows a card, 2.3 s
@@ -127,7 +127,7 @@ the picture, and again after Step 3 on the narrated cut for the sound.
    | `W1` rest window not found | Very light UI on a light background: check the frame; if it looks right, note it |
    | `W2` text too small / empty panel | Tighten `crop` |
    | `Z2-Z3` / `Z4` | Do not hand-tune: they come from the engine; report a bug if they fail |
-   | `C1-C2` pill box wrong | Something covers the band under the window (a zoom); move the callout |
+   | `C1-C2` pill box wrong | Something covers the pill's spot near the window's bottom (a zoom, or a dark app area under an ink pill); move the callout |
    | `C8/Z7` | Shorten `dur` to 3 to 5 s, or move `at` out of the zoom |
    | `H1-H5` | Leave `at` out so it follows the zoom; check the scout rect. Box colour wrong: set `brand.accent` to the product's primary button colour (skill `demo-plan`) and rebuild |
    | `C4` pill text not in the product colour | Set `brand.accent` from the product and rebuild |

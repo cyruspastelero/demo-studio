@@ -326,50 +326,58 @@ footer { position: relative; overflow: hidden; container-type: inline-size; marg
     <section class="scene" id="looks" data-scene="3" aria-labelledby="looks-h">
       <header>
         <h2 id="looks-h">Pick a look, or copy one</h2>
-        <p>The window, zooms, titles, ending and loudness all come from one <code>template.json</code>. Four looks are built in, and each one moves its own way. Point the agent at a video you like, as a file or a link, and it measures that look and saves it as a new template.</p>
+        <p>The window, zooms, titles, ending and loudness all come from one <code>template.json</code>. Five looks are built in. None of them hides your app in a small window on a gradient: it fills the frame. Point the agent at a video you like, as a file or a link, and it measures that look and saves it as a new template.</p>
       </header>
       <div class="viewer">
         <div class="switch" role="tablist" aria-label="Built-in looks">
-          <button type="button" role="tab" id="look-house" aria-controls="look-panel" aria-selected="true" data-look="house" data-video="media/sample-look-house.mp4" data-poster="img/sample-look-house-poster.jpg" data-label="The House look on Arkitekto's analytics page">House</button>
-          <button type="button" role="tab" id="look-midnight" aria-controls="look-panel" aria-selected="false" data-look="midnight" data-video="media/sample-look-midnight.mp4" data-poster="img/sample-look-midnight-poster.jpg" data-label="The Midnight look on the demo-studio editor">Midnight</button>
-          <button type="button" role="tab" id="look-paper" aria-controls="look-panel" aria-selected="false" data-look="paper" data-video="media/sample-look-paper.mp4" data-poster="img/sample-look-paper-poster.jpg" data-label="The Paper look on an Arkitekto story page">Paper</button>
-          <button type="button" role="tab" id="look-mono" aria-controls="look-panel" aria-selected="false" data-look="mono" data-video="media/sample-look-mono.mp4" data-poster="img/sample-look-mono-poster.jpg" data-label="The Mono look on demo-studio's render checks">Mono</button>
+          <button type="button" role="tab" id="look-house" aria-controls="look-panel" aria-selected="true" data-look="house" data-video="media/sample-look-house.mp4" data-poster="img/sample-look-house-poster.jpg" data-label="The House look on Arkitekto">House</button>
+          <button type="button" role="tab" id="look-midnight" aria-controls="look-panel" aria-selected="false" data-look="midnight" data-video="media/sample-look-midnight.mp4" data-poster="img/sample-look-midnight-poster.jpg" data-label="The Midnight look on Arkitekto">Midnight</button>
+          <button type="button" role="tab" id="look-paper" aria-controls="look-panel" aria-selected="false" data-look="paper" data-video="media/sample-look-paper.mp4" data-poster="img/sample-look-paper-poster.jpg" data-label="The Paper look on Arkitekto">Paper</button>
+          <button type="button" role="tab" id="look-mono" aria-controls="look-panel" aria-selected="false" data-look="mono" data-video="media/sample-look-mono.mp4" data-poster="img/sample-look-mono-poster.jpg" data-label="The Mono look on Arkitekto">Mono</button>
+          <button type="button" role="tab" id="look-quiet" aria-controls="look-panel" aria-selected="false" data-look="quiet" data-video="media/sample-look-quiet.mp4" data-poster="img/sample-look-quiet-poster.jpg" data-label="The Quiet look on Arkitekto">Quiet</button>
         </div>
         <div id="look-panel" role="tabpanel" aria-labelledby="look-house" class="look-panel">
           <figure class="frame stage">
-            <video class="loop" muted loop playsinline preload="metadata" poster="img/sample-look-house-poster.jpg" aria-label="The House look on Arkitekto's analytics page" width="1280" height="720">
+            <video class="loop" muted loop playsinline preload="metadata" poster="img/sample-look-house-poster.jpg" aria-label="The House look on Arkitekto" width="1280" height="720">
               <source src="media/sample-look-house.mp4" type="video/mp4">
             </video>
           </figure>
           <div class="look-text" aria-live="polite">
           <dl class="look-spec" data-look="house">
-            <div><dt>Frame</dt><dd>A rounded window floating on warm grey.</dd></div>
-            <div><dt>Type</dt><dd>Inter titles that blur in word by word.</dd></div>
-            <div><dt>Motion</dt><dd>Zooms ease in over about a second.</dd></div>
-            <div><dt>Ending</dt><dd>A sweep in your colour, then your logo.</dd></div>
+            <div><dt>Frame</dt><dd>Your app fills the frame, with a thin margin of flat grey.</dd></div>
+            <div><dt>Type</dt><dd>Inter titles set left that blur in word by word.</dd></div>
+            <div><dt>Captions</dt><dd>Dark, on the app, near the bottom.</dd></div>
+            <div><dt>Ending</dt><dd>Your logo, name and tagline on the same grey.</dd></div>
           </dl>
           <dl class="look-spec" data-look="midnight" hidden>
-            <div><dt>Frame</dt><dd>The app almost fills the screen, with a thin dark border.</dd></div>
-            <div><dt>Type</dt><dd>Big Geist titles that blur in.</dd></div>
-            <div><dt>Motion</dt><dd>Slow two-second push-ins that end full screen.</dd></div>
-            <div><dt>Ending</dt><dd>A plain end card.</dd></div>
+            <div><dt>Frame</dt><dd>Your app on one deep shade of your own colour.</dd></div>
+            <div><dt>Type</dt><dd>Big white Geist titles set left.</dd></div>
+            <div><dt>Captions</dt><dd>White, on the app.</dd></div>
+            <div><dt>Ending</dt><dd>A plain end card on the same colour.</dd></div>
           </dl>
           <dl class="look-spec" data-look="paper" hidden>
-            <div><dt>Frame</dt><dd>A small square window with wide margins, and the caption above it.</dd></div>
-            <div><dt>Type</dt><dd>Titles in Instrument Serif that are just there, no animation.</dd></div>
-            <div><dt>Motion</dt><dd>Gentle zooms and a soft rise in.</dd></div>
+            <div><dt>Frame</dt><dd>Your app in a square-cornered window on flat paper grey.</dd></div>
+            <div><dt>Type</dt><dd>Instrument Serif titles that are just there, no animation.</dd></div>
+            <div><dt>Captions</dt><dd>Dark square tags on the app.</dd></div>
             <div><dt>Ending</dt><dd>A plain end card.</dd></div>
           </dl>
           <dl class="look-spec" data-look="mono" hidden>
-            <div><dt>Frame</dt><dd>A square window with a thin outline on flat grey, no glow.</dd></div>
-            <div><dt>Type</dt><dd>Geist Mono for titles and captions.</dd></div>
-            <div><dt>Motion</dt><dd>Half-second zooms, and titles fade in.</dd></div>
+            <div><dt>Frame</dt><dd>A square window with a thin outline on flat grey.</dd></div>
+            <div><dt>Type</dt><dd>Geist Mono for titles and captions; titles fade in.</dd></div>
+            <div><dt>Captions</dt><dd>Dark square tags on the app.</dd></div>
             <div><dt>Ending</dt><dd>A short end card.</dd></div>
           </dl>
-          <p class="look-on" data-look="house">Shown on Arkitekto's analytics page.</p>
-          <p class="look-on" data-look="midnight" hidden>Shown on the demo-studio editor.</p>
-          <p class="look-on" data-look="paper" hidden>Shown on an Arkitekto story page.</p>
-          <p class="look-on" data-look="mono" hidden>Shown on demo-studio's render checks.</p>
+          <dl class="look-spec" data-look="quiet" hidden>
+            <div><dt>Frame</dt><dd>Full bleed: the app is the whole frame.</dd></div>
+            <div><dt>Type</dt><dd>No titles and no voice.</dd></div>
+            <div><dt>Captions</dt><dd>Keycaps for the shortcuts you press.</dd></div>
+            <div><dt>Ending</dt><dd>The take just stops.</dd></div>
+          </dl>
+          <p class="look-on" data-look="house">Shown on Arkitekto, a study app.</p>
+          <p class="look-on" data-look="midnight" hidden>Shown on Arkitekto, tinted from its blue.</p>
+          <p class="look-on" data-look="paper" hidden>Shown on Arkitekto.</p>
+          <p class="look-on" data-look="mono" hidden>Shown on Arkitekto.</p>
+          <p class="look-on" data-look="quiet" hidden>Shown on Arkitekto.</p>
           </div>
         </div>
       </div>

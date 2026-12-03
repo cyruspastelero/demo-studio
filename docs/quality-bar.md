@@ -8,7 +8,9 @@ All sizes are px in a 1920x1080 frame. All times are seconds. "Ease-out cubic" m
 
 ## 1. The bar in one paragraph
 
-A finished cut opens directly on a title, with no black frame. It sits on a soft, slowly drifting background of warm greys with a faint glow in the product's own colour (ember only when a demo names no colour). The product appears in one floating rounded window that is cropped tight to the UI that matters, so app text reads at about 20 px cap height. That window rises in from below frame. It stays put while clips cut inside it, and to point at something the content inside it eases up to 1.5x toward the target while the window itself holds still, then eases back. An outline in the product's own accent colour marks the exact UI element being talked about. Short pill callouts sit centred under the window: a person (avatar + "Name, role") or a statement in the product's accent colour. All type is one grotesk (Inter) at medium weight with tight tracking, in one colour, and words blur in one by one. Narration runs under about 60% of the runtime, over a music bed 12 to 14 dB below it. The cut ends on a timed end card, a brand-gradient sweep, and a logo outro on dark.
+A finished cut opens directly on a title, with no black frame. It sits on one flat neutral grey: no gradient, glow or vignette. The product appears in one large window that fills about 91% of the frame, with a thin even margin, and is cropped tight to the UI that matters, so app text reads at about 20 px cap height. That window rises in from below frame. It stays put while clips cut inside it, and to point at something the content inside it eases up to 1.5x toward the target while the window itself holds still, then eases back. An outline in the product's own accent colour marks the exact UI element being talked about. Short dark captions sit on the window, centred near its bottom edge: a person (avatar + "Name, role") or a statement, white on near-black. All type is one grotesk (Inter) at medium weight with tight tracking, in one colour; titles are set left and their words blur in one by one. Narration runs under about 60% of the runtime, over a music bed 12 to 14 dB below it. The cut ends on a plain, timed end card: the logo, the name and a tagline on the same grey.
+
+The house look was redrawn on 2026-12-03 (owner: the gradient read as "AI slop", and the margins wasted space). The window, background, caption and ending rows below are the new house values; the measured reference values they replace are kept in brackets where a check still uses them. Looks may still turn the old pieces back on (glow fields, white pills, the sweep outro).
 
 ---
 
@@ -30,9 +32,9 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 
 | # | Property | Bar |
 |---|---|---|
-| B1 | Base fill | `#E3E3E4` |
-| B2 | Colour fields | Five radial blobs (colour at centre, fading to transparent at 68% of radius) over the base: warm white `#FAF9F7` r=1500 at (16%, 20%); cool blue-grey `#BCC6D3` @95% r=1400 at (92%, 8%); dusty pink `#E6C4C2` @95% r=1400 at (95%, 100%); warm grey `#DEDAD9` r=1200 at (5%, 98%); soft centre `#F1EFED` @85% r=1100 at (50%, 50%) |
-| B3 | Measured samples (must land within ±4 per channel) | (40,40) `#EFEFEF` · (960,40) `#E4E4E4` · (1880,40) `#C2CAD6` · (40,1040) `#E0DBDA` · (1880,1040) `#E5C9C8` · glow at (320,240) `#FAF7F6` · centre `#EEEBEA` |
+| B1 | Base fill | `#ECEDEF`, flat (reference: `#E3E3E4`) |
+| B2 | Colour fields | House: none (all five fields are the base colour). A look may set glows; the reference had five radial blobs (colour at centre, fading to transparent at 68% of radius) over the base: warm white `#FAF9F7` r=1500 at (16%, 20%); cool blue-grey `#BCC6D3` @95% r=1400 at (92%, 8%); dusty pink `#E6C4C2` @95% r=1400 at (95%, 100%); warm grey `#DEDAD9` r=1200 at (5%, 98%); soft centre `#F1EFED` @85% r=1100 at (50%, 50%) |
+| B3 | Measured samples (must land within ±4 per channel) | House: `#ECEDEF` at (40,40), (960,40), (1880,40), (40,1040), (1880,1040) and (320,240), read while the opening title shows. A look is checked against what its build drew |
 | B4 | Motion | Each blob drifts on a sine with amplitude 2 to 4% of frame size and angular frequency 0.03 to 0.08 rad/s. It is near-static: corner samples move ≤ 2 levels over 84 s. It must never visibly pulse. |
 | B5 | Grain / vignette | None. A flat 40x40 patch has σ = 0.56 (encode noise only). The darker corners come from the colour fields, not from a vignette. |
 | B6 | Constancy | The same background runs under every title, window and end card until the outro sweep. A dark UI section does **not** change it. |
@@ -41,11 +43,11 @@ A finished cut opens directly on a title, with no black frame. It sits on a soft
 
 | # | Property | Bar |
 |---|---|---|
-| W1 | Rest rectangle | x 96 to 1824, y 48 to 934: **1728x886** (1.95:1), centred horizontally, so about a quarter of the frame is background (the reference's 1560x800 left 40%, which viewers read as too much padding). This leaves a 146 px band below it for callouts. |
+| W1 | Rest rectangle | x 40 to 1880, y 28 to 1052: **1840x1024** (1.80:1), centred, so the window fills 91% of the frame and the margin is a thin, even frame (the old 1728x886 left 26% as background, the reference's 1560x800 40%; both read as wasted space). Captions sit on the window, so no band is kept below it. |
 | W2 | Crop | The window shows a **crop** of the recorded UI, not the whole viewport. At rest, UI content is about 1.15x its recorded CSS size (W11 caps it at 2.0x). App body text has a cap height of **≥ 14 px** at rest (reference: 20 px). Empty sidebars and blank margins are cropped away. Never crop tighter to reach the text size: an app with small text gets a wider crop and, where the narration points at something small, a zoom. |
-| W3 | Corner radius | 22 px at rest, and through every zoom (an inside zoom never changes the window). In the camera and window styles it scales with the window. |
+| W3 | Corner radius | 14 px at rest, and through every zoom (an inside zoom never changes the window). In the camera and window styles it scales with the window. |
 | W4 | Fill | `#FFFFFF` for light UI, `#1B1D21` for a dark UI section, with the same geometry |
-| W5 | Shadow | `0 50px 110px rgba(45,40,60,0.16), 0 14px 34px rgba(45,40,60,0.09)`. Measured against the bare background: −31 levels 6 px below the bottom edge, −13 at 54 px, −5 at 100 px; −18 just right of the side edge, −4 at 60 px. |
+| W5 | Shadow | `0 0 0 1px rgba(20,22,31,0.08), 0 2px 4px rgba(20,22,31,0.04), 0 16px 40px rgba(20,22,31,0.08)`: a hairline edge and a soft lift, no heavy drop. The window sits 28 px from the bottom edge, too close for `check-cut.py` to measure the shadow, so it reports W5 as LOOK (check by eye); a look with a lower window is measured. |
 | W6 | Entry | The window rises from below frame (top edge at y≈1000) to its rest y (48) over **0.70 s, ease-out cubic**. Reference top edge (rest y 100): 6.000→860, 6.200→377, 6.300→242, 6.400→160, 6.500→118, 6.600→102, 6.667→100. The previous card fades and blurs out over the same span. |
 | W7 | Continuity | Inside a sequence, clips **hard-cut inside a stationary window**. The frame never jumps or re-enters. A light-to-dark UI switch is a 3-frame cut with the same geometry. |
 | W8 | Exit to a title card | The window fades out in 4 frames (about 0.13 s), then the title's first word starts. There is no dip through an empty background between two window shots. |
@@ -89,14 +91,14 @@ numbers in brackets.
 | H7 | Count | ≤ 2 boxes on screen, and only on the element the narration names |
 | H8 | Still target | The UI under the box holds still (no scroll or reflow) and is not empty for as long as the box shows, and the box leaves before its scene's clip ends. The rect is fixed in source px, so a box over moving content lands on the wrong element |
 
-### 2.6 Callout pills (under the window)
+### 2.6 Callout pills (on the window)
 
 | # | Property | Bar |
 |---|---|---|
-| C1 | Position | Centred at (960, **996**), in the band between the window bottom (934) and the frame edge. A pill moved in the editor (`pos`, `caption_pos`) sits where it was put and is reported as LOOK, not measured |
-| C2 | Shape | Height 68 px (measured 928 to 995), radius 999, fill `rgba(255,255,255,0.95)`, shadow `0 14px 40px rgba(60,45,60,0.12), 0 2px 6px rgba(60,45,60,0.06)` |
+| C1 | Position | Centred at (960, **984**), on the window, 34 px above its bottom edge (1052). A pill moved in the editor (`pos`, `caption_pos`) sits where it was put and is reported as LOOK, not measured |
+| C2 | Shape | Height 68 px, radius 16, `pill.style: "ink"`: fill `rgba(22,24,31,0.94)`, white text, a faint light hairline and shadow `0 12px 32px rgba(10,12,20,0.28)`, so it reads over any app. `pill.style: "light"` (a look's choice) is the reference's white pill: radius 999, fill `rgba(255,255,255,0.95)`. `check-cut.py` finds an ink pill by its dark pixels |
 | C3 | Person variant ("a sales person callout") | 50 px circular avatar, padding `9px 30px 9px 9px`, gap 14. "Name," in ink `#24272B` (measured `#212123`), role in `#7A8089` (measured `#7A7C80`). Measured size 316x67. |
-| C4 | Statement variant | No avatar, padding `16px 32px`, all text in **the product's brand accent**, darkened in the same hue until it reads on the white pill (≥ 4.5:1); never a fixed red or orange. No `brand.accent`: neutral ink `#171717`. ≤ 6 words. Measured 453x67 for a 28-character line. |
+| C4 | Statement variant | No avatar, padding `16px 32px`. On an ink pill the text is white. On a light pill it is **the product's brand accent**, darkened in the same hue until it reads on white (≥ 4.5:1); never a fixed red or orange. No `brand.accent`: neutral ink `#171717`. ≤ 6 words. Measured 453x67 for a 28-character line. |
 | C5 | Type | Inter 500, 30 px (measured cap height 22 px), letter-spacing −0.3 px |
 | C6 | Entry | 0.45 s ease-out cubic: opacity 0→1, translateY +16→0, scale 0.96→1. Words stagger 0.07 s, each 0.40 s ease-out cubic with blur 8→0 px and translateX +10→0. It starts within 0.1 s of the window landing (measured: window lands 6.667, pill 6.73). |
 | C7 | Exit | 0.35 s: opacity→0, blur 0→6 px, translateY +8 |
@@ -117,6 +119,7 @@ numbers in brackets.
 | T9 | Accent rule | Titles are one colour in the built-in looks (`title.accent_word: false`); a card's `accent` is then ignored. A look that turns it on gets exactly **one** accent word per title or subtitle: the key noun ("Meet the **team**"). Never whole lines, never two colours. | |
 | T10 | Word reveal | Per word, 0.50 s ease-out cubic: opacity 0→1, blur 16→0 px, translateX +26→0. Stagger 0.13 s (titles), 0.05 s (subtitles). | |
 | T11 | Settle | 0.60 s ease-in-out cubic after the title lands (scale 1→0.52, up 70 px). The subtitle starts 0.20 s after the settle begins. | |
+| T13 | Alignment | Title and section cards are set left at x 160 (`title.align: "left"`); the end card stays centred under its logo. A look may centre them | |
 | T12 | Card exit | 0.40 s ease-in-out cubic: opacity→0 and translateY −50 to −70 px, with blur | |
 
 ### 2.8 Cursor
@@ -142,9 +145,9 @@ numbers in brackets.
 
 | # | Property | Bar |
 |---|---|---|
-| X1 | End card | Brand mark about 128 px wide at top=330. Title 104 px with words revealed **about 0.1 s before narration says them**, then a 40 px tagline revealed the same way. About 7.9 s. |
-| X2 | Sweep | A brand-gradient band (`linear-gradient(100deg, #FF7A2E, #FFB48A)`), skewed −4°, sweeps up over 0.8 s ease-in-out cubic and reveals a dark field `#121212` |
-| X3 | Logo outro | The mark animates into a centred lockup (measured 700x100 at centre) and holds ≥ 3 s. Music fades out by the last 3 s, which are silent. |
+| X1 | End card | Brand mark about 128 px wide at top=330. Title 104 px with words revealed **about 0.1 s before narration says them**, then a 40 px tagline revealed the same way. About 5 s (the reference's 7.9 s led into its sweep). |
+| X2 | Sweep | Only in a look with `end.kind: "sweep-logo"` (the house ends on the end card): a brand-gradient band (`linear-gradient(100deg, #FF7A2E, #FFB48A)`), skewed −4°, sweeps up over 0.8 s ease-in-out cubic and reveals a dark field `#121212` |
+| X3 | Logo outro | `sweep-logo` only: the mark animates into a centred lockup (measured 700x100 at centre) and holds ≥ 3 s. Music fades out by the last 3 s, which are silent. |
 | X4 | Tail | From the last UI frame to the end ≈ 13 s (reference 82.6 → 95.9) |
 
 ### 2.11 Pacing
@@ -236,7 +239,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 - [ ] First product UI appears by 6.0 s.
 
 **Every window shot**
-- [ ] The rest window is 1728x886 ±4 px at x 96, y 48 (find the window bbox: pixels ≥ 252 on > 35% of a row/column).
+- [ ] The rest window is 1840x1024 ±4 px at x 40, y 28 (find the window bbox: pixels ≥ 252 on > 35% of a row/column).
 - [ ] Corner radius 20 to 24 px; a soft shadow darkens the background by ≥ 20 levels just under the bottom edge.
 - [ ] App body text cap height ≥ 14 px at rest, reached without breaking W11.
 - [ ] No empty sidebar or blank panel takes more than 15% of the window.
@@ -258,7 +261,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 **Highlights and callouts**
 - [ ] Each highlight is 3 px in the product's brand accent ±8 per channel (neutral ink without one), radius ≈ 12, appears 0.1 to 0.3 s after a zoom lands, and tracks the UI during zoom-out.
 - [ ] The UI under each highlight holds still and is not empty while the box shows (sample the raw take at the box's start, middle and end), and the box leaves before its clip ends.
-- [ ] Pills are centred at y = 996 ±3, 68 ±2 px tall, fully rounded, white with a shadow.
+- [ ] Pills are centred at y = 984 ±3, 68 ±2 px tall, 16 px corners, near-black with white text, on the window.
 - [ ] Person pills: 50 px avatar, name in ink, role in grey. Statement pills: text in the product's brand accent (readable on white), ≤ 6 words.
 - [ ] Each pill is on screen 3 to 5 s, enters within 0.1 s of the window landing, and never overlaps a zoomed window.
 - [ ] Pill text cap height is 22 ±2 px (30 px Inter 500).

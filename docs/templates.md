@@ -40,12 +40,12 @@ The `look` groups:
 
 | Group | Fields | Drives |
 | --- | --- | --- |
-| `brand` | `font` (`inter`, `geist`, `geist-mono`, `instrument-serif`), `accent`, `ink`, `secondary`, `background {base, fields[5]}`, `sweep[2]`, `dark`, `highlight` | Colours and type family, under demo.json's `brand` |
+| `brand` | `font` (`inter`, `geist`, `geist-mono`, `instrument-serif`), `accent`, `ink`, `secondary`, `background {base, fields[5], tint}`, `sweep[2]`, `dark`, `highlight` | Colours and type family (`background.tint: "accent"`: one flat, deep shade of the demo's accent), under demo.json's `brand` |
 | `window` | `rect [x, y, w, h]`, `radius`, `shadow` | The window at rest (W1, W3, W5); its aspect sets how crops are fitted |
 | `zoom` | `style`, `scale`, `dur`, `ease [x1, y1, x2, y2]`, `blur`, `edge` | `style`: `inside` (default: the window stays at rest and the content inside it zooms), `camera` (the whole window scales up and may run past the frame) or `window` (the whole window grows and stays inside the frame) (Z1 to Z4); `dur` also paces the wide-first push into a crop (W9); `blur` turns motion blur on or off (Z8, default on; an inside zoom has none); `edge` is the px a `window` zoom keeps clear (Z3, default 40, 0 = may fill the frame) |
 | `highlight` | `stroke`, `radius`, `pad [x, y]`, `delay`, `fill_alpha`, `halo_alpha` | Highlight boxes (H1 to H5) |
-| `pill` | `center_y`, `height`, `radius`, `font_size`, `kinds` | Callout pills (C1, C2, C5); a callout kind not in `kinds` is a plan warning |
-| `title` | `font` (same choices; `instrument-serif` is 400 only), `size`, `weight`, `tracking`, `reveal` (`word-blur`, `fade`, `none`), `accent_word` | Title cards (T2, T9, T10); section and end titles scale with `size` |
+| `pill` | `center_y`, `height`, `radius`, `font_size`, `kinds`, `style` | Callout pills (C1, C2, C5); `style`: `ink` (dark, white text, for captions on the app) or `light` (white); a callout kind not in `kinds` is a plan warning |
+| `title` | `font` (same choices; `instrument-serif` is 400 only), `size`, `weight`, `tracking`, `reveal` (`word-blur`, `fade`, `none`), `accent_word`, `align` (`left`, `center`) | Title cards (T2, T9, T10); section and end titles scale with `size` |
 | `transitions` | `window_in` (seconds of the rise, 0 = in place), `cut` (`inside-window`, `fade`, `cut`) | W6; `cut` other than `inside-window` is recorded and warned about, not drawn yet |
 | `end` | `kind` (`sweep-logo`, `card`, `none`), `seconds` | The ending: sweep and logo outro, a plain end card, or nothing required |
 | `pacing` | `shot_max`, `zoom_every` | Plan warnings (P2) and a warning for runs that go too long without a zoom |
@@ -61,11 +61,11 @@ and the rise against `window_in`. The title's cap height (T2) is measured in Chr
 
 | id | Look |
 | --- | --- |
-| `house` | The default: 1728x886 window with 22 px corners on soft drifting warm greys with a faint glow in the product's accent, 1.5x zooms inside the window in 0.8 s (ease-out quint), product-coloured highlight boxes, white pills under the window, one-colour Inter titles that blur in word by word, an ember sweep and logo outro, -14 LUFS |
-| `midnight` | Cinematic and dark: a near full-bleed window with a thin graphite margin, the house zooms inside the window, big Geist titles that blur in, a 1.2 s rise-in and a plain end card. Tags: dark ui, developer tool, ai, premium, cinematic |
-| `paper` | Editorial and calm: a small square-cornered window with wide paper margins, Instrument Serif titles that simply appear, the caption above the window and a plain end card. Tags: light ui, friendly, consumer, education, creative, docs |
-| `quiet` | Silent and to the point: one continuous take of a mid-size window on dark graphite, smooth 1.5x zooms onto what the cursor does, dark keycap pills for shortcuts (`kind: "keys"`), no titles, voice or end card. Tags: dark ui, developer tool, launcher, productivity, extension, minimal |
-| `mono` | Flat and technical: one even grey with no glow (a product accent never tints it), a square hairline window, Geist Mono titles and captions, square tags, titles that fade in and a short end card. Tags: light ui, fintech, b2b, dashboard, dense ui, minimal |
+| `house` | The default: the app in a 1840x1024 window with 14 px corners on one flat grey (a thin, even margin), 1.5x zooms inside the window in 0.8 s (ease-out quint), product-coloured highlight boxes, dark captions on the window, left-set Inter titles that blur in word by word, a plain logo end card, -14 LUFS |
+| `midnight` | Bold and ad-like: the app in a large window on one flat, deep shade of the product's own colour (`background.tint: "accent"`), white captions on the window, big left-set Geist titles in white, a 0.9 s rise-in and a plain end card. Tags: dark ui, developer tool, ai, premium, cinematic |
+| `paper` | Editorial and calm: the app in a large square-cornered window on flat paper grey, Instrument Serif titles set left that simply appear, dark square captions on the window and a plain end card. Tags: light ui, friendly, consumer, education, creative, docs |
+| `quiet` | Full bleed and silent: the app fills the whole frame (no window, no background), smooth 1.5x zooms onto what the cursor does, dark keycap pills over the app for shortcuts (`kind: "keys"`), no titles, voice or end card. Tags: dark ui, developer tool, launcher, productivity, extension, minimal |
+| `mono` | Flat and technical: one even grey, a large square hairline window with a thin margin, Geist Mono titles set left and dark square captions on the window, titles that fade in and a short end card. Tags: light ui, fintech, b2b, dashboard, dense ui, minimal |
 
 ## Where templates live
 
