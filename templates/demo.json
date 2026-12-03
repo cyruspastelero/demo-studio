@@ -3,7 +3,7 @@
   "logo": "",
   "brand": { "font": "inter" },
   "voice": { "rate_wpm": 165, "lead_in": 0.3, "music": "music/bed.m4a" },
-  "_comment": "sequence runs top to bottom; build-keynote.py turns it into a cut that meets docs/quality-bar.md. Cards: kind hero (title + subtitle), section (one title) or end (last item: logo, title, tagline timed to its voiceover, brand sweep, logo outro). accent = the one key word of the title. Scenes point at raw/<stem>-t<take>.mp4; trim = [inSec, outSec] of the raw take; speed > 1 speeds it up. crop = [x, y, w, h] in source px around the UI that matters (widened to 1.95:1). Times in callouts, zooms and highlights are seconds into the scene after trim and speed; focus and rect are source px (rects from recordings/scout/<stem>.json). voiceover starts voice.lead_in (0.3 s) into its item and must finish before the next voiced item. Music: an instrumental bed from the ElevenLabs MCP compose_music or your own licensed track (scripts/make-bed.py is a timing placeholder only).",
+  "_comment": "sequence runs top to bottom; build-keynote.py turns it into a cut that meets docs/quality-bar.md. Cards: kind hero (title + subtitle), section (one title) or end (last item: logo, title, tagline timed to its voiceover; add outro: 5 for a brand sweep and logo outro). accent = the one key word of the title. Scenes point at raw/<stem>-t<take>.mp4; trim = [inSec, outSec] of the raw take; speed > 1 speeds it up. crop = [x, y, w, h] in source px around the UI that matters (widened to the window's shape). Times in callouts, zooms and highlights are seconds into the scene after trim and speed; focus and rect are source px (rects from recordings/scout/<stem>.json). voiceover starts voice.lead_in (0.3 s) into its item and must finish before the next voiced item. Music: an instrumental bed from the ElevenLabs MCP compose_music or your own licensed track (scripts/make-bed.py is a timing placeholder only).",
   "sequence": [
     { "card": "intro", "kind": "hero", "title": "Product in one line.", "accent": "line.", "subtitle": "What it does, in plain words.", "duration": 3.2,
       "voiceover": "You have probably been here. Describe the everyday pain in one or two sentences, then promise the fix." },
@@ -15,7 +15,7 @@
       "zooms": [{ "at": 2.4, "focus": [1340, 560], "dur": 3.0 }],
       "highlights": [{ "rect": [1260, 540, 160, 40] }],
       "voiceover": "Then the one thing it does best, said in a single sentence." },
-    { "card": "outro", "kind": "end", "title": "Product in one line.", "accent": "line.", "subtitle": "where-to-get-it.com", "duration": 7.9, "outro": 5.0,
+    { "card": "outro", "kind": "end", "title": "Product in one line.", "accent": "line.", "subtitle": "where-to-get-it.com", "duration": 5.0,
       "voiceover": "Product in one line. Get it at where to get it dot com." }
   ]
 }

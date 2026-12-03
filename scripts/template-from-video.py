@@ -288,6 +288,15 @@ def loudness(video: Path, has_audio: bool) -> dict | None:
 
 # ---------------------------------------------------------------- measuring
 
+def find_pill(frame) -> tuple[int, int, int, int, str] | None:
+    """The caption pill and its style: a dark (ink) pill on the app first, else a white pill. A box
+    as tall as the whole band or nearly as wide as the frame is the app itself, not a pill."""
+    for style, found in (("ink", m.pill_box(frame, dark=True, bright_from=m.INK_PILL_MAX)), ("light", m.pill_box(frame))):
+        if found and 24 <= found[3] <= 140 and found[2] <= frame.w - 240:
+            return (*found, style)
+    return None
+
+
 def track(video: Path, duration: float) -> list[dict]:
     """Per tracked frame: window box, pill box, background and saturated-colour samples."""
     rows = []
@@ -303,7 +312,7 @@ def track(video: Path, duration: float) -> list[dict]:
                 s, v = saturation(rgb)
                 if s >= 0.45 and v >= 0.35:
                     colours.append((rgb, bool(inside(x, y))))
-        rows.append({"t": round(t, 3), "box": box, "pill": m.pill_box(frame) if box else None,
+        rows.append({"t": round(t, 3), "box": box, "pill": find_pill(frame) if box else None,
                      "top": m.top_edge(frame), "luma": round(sum(frame.luma(x, y) for x in range(0, W, 96)
                                                                 for y in range(0, H, 96)) / 240, 1),
                      "bg": {k: frame.px(*p) for k, p in BG_POINTS.items() if not inside(*p)},
@@ -516,9 +525,10 @@ def draft_look(meas: dict) -> tuple[dict, list[str]]:
     else:
         todo.append("zoom.* (no zooms detected)")
     if (meas.get("pill") or {}).get("center_y"):
-        look["pill"] = {"center_y": meas["pill"]["center_y"], "height": meas["pill"]["height"]}
+        look["pill"] = {"center_y": meas["pill"]["center_y"], "height": meas["pill"]["height"],
+                        "style": meas["pill"].get("style", "light")}
     else:
-        todo.append("pill.center_y and pill.height (no white pill found under the window)")
+        todo.append("pill.center_y and pill.height (no caption pill found near the window's bottom)")
     bg = meas.get("background") or {}
     if bg.get("base") and all(bg.get("fields") or [None]):
         look["brand"] = {"background": {"base": bg["base"], "fields": bg["fields"]}}
@@ -697,7 +707,8 @@ def main() -> None:
         pills = [r["pill"] for r in rows if r["pill"] and all(abs(a - b) <= 6 for a, b in zip(r["box"], rect))]
         if pills:
             meas["pill"] = {"center_y": round(statistics.median(p[1] + p[3] / 2 for p in pills)),
-                            "height": round(statistics.median(p[3] for p in pills)), "seen": len(pills)}
+                            "height": round(statistics.median(p[3] for p in pills)), "seen": len(pills),
+                            "style": "ink" if sum(p[4] == "ink" for p in pills) * 2 > len(pills) else "light"}
         meas["cut_style"] = window_cuts(rows, scenes)
     meas["background"] = background(rows)
     meas["accents"] = accent_colours(rows)

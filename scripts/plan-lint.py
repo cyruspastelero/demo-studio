@@ -36,7 +36,7 @@ TAKE_WIDTH = 1920         # W9: the take width the crops are measured in
 # W9: the engine's numbers (scripts/keynote/spec.py), copied so this lint stays standard-library only.
 WIDE_TIGHT, WIDE_MIN_HOLD, WIDE_MOVE, WINDOW_IN = 0.85, 0.6, 1.1, 0.7
 # W11: the engine's numbers (spec.WINDOW_REST, CSS_WIDTH, READ_UI_MAX), copied to stay stdlib-only.
-HOUSE_WINDOW, CSS_WIDTH, READ_UI_MAX = (1728, 886), 1440, 2.0
+HOUSE_WINDOW, CSS_WIDTH, READ_UI_MAX = (1840, 1024), 1440, 2.0
 EARLY_ZOOM_SECONDS = 1.0  # N2: a zoom that starts this soon after the scene begins
 
 Finding = tuple[str, str]  # (check id, message)

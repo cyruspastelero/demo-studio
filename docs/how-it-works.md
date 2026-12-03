@@ -14,7 +14,7 @@ records each scene, builds the cut, adds narration and music, and checks the res
 | Preview page | Every scene drawn by the real engine before recording: the whole page, then the part it zooms into, titles in the product's font. You pick the look, colours and vibe (or leave them to the agent), comment per scene, then approve or send changes |
 | Raw takes | One clean clip per scene: 1920x1080, 30fps, H.264, crisp 2x capture, secrets blurred in the page, logged in `takes.csv` |
 | Review reel | The keeper takes joined uncut in story order, for the first review |
-| Keynote cut | Built to the [quality bar](quality-bar.md): footage in a floating window in the product's colours, each scene opening on the whole page before it zooms in, highlight boxes, callout pills, word-by-word titles in the product's own font, end card and logo outro |
+| Keynote cut | Built to the [quality bar](quality-bar.md): footage in a large window in the product's colours, each scene opening on the whole page before it zooms in, highlight boxes, callout pills, word-by-word titles in the product's own font, end card and logo outro |
 | Narrated cut | The keynote cut with the voiceover recorded and placed over a music bed 13 dB under it, -14 LUFS, true peak under -1 dBTP |
 | Promo cut | About 1:30, the story, as numbered clips plus a rough assembly |
 | How-to cut | About 3:00, the story plus setup steps and an edge case |

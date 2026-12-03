@@ -544,7 +544,7 @@ def check_overlays(r: Report, cut: Path, plan: dict, save) -> None:
         save(f"40-pill{k}", t)
         if c.get("pos"):  # moved in the editor: it no longer sits in the band the bar measures
             r.add("LOOK", "C1-C2", f"pill {k} {c['text']!r} was moved to {c['pos']}; the bar puts pills "
-                  f"centred under the window, so its place is not measured")
+                  f"centred near the window's bottom edge, so its place is not measured")
         else:
             if spec.PILL_STYLE == "ink":
                 box = m.pill_box(frame, pill_y, m.INK_PILL_MAX, pill_h, dark=True)

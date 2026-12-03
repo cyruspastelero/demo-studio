@@ -91,8 +91,8 @@ describe('demo.json timeline', () => {
     const doc = example('demo.json') as DemoDoc;
     const media: MediaIndex = { raw: [{ file: '05-approve-t1.mp4', path: 'recordings/raw/05-approve-t1.mp4', duration: 7 }], cards: {}, keynoteCards: {} };
     const tl = buildDemoTimeline(doc, media);
-    // The last card is the end card: its 3.8 s plus the 5 s brand sweep and logo outro.
-    expect(tl.shots.map((s) => Number(s.length.toFixed(4)))).toEqual([3.2, Number((8 / 1.5).toFixed(4)), 2.4, Number((10.5 / 1.25).toFixed(4)), 7, 8.2, 8.8]);
+    // The last card is the end card: its 3.8 s and no outro (the house look ends on the card).
+    expect(tl.shots.map((s) => Number(s.length.toFixed(4)))).toEqual([3.2, Number((8 / 1.5).toFixed(4)), 2.4, Number((10.5 / 1.25).toFixed(4)), 7, 8.2, 3.8]);
     expect(tl.rateWpm).toBe(150);
     expect(tl.leadIn).toBe(0.5);
   });
@@ -102,11 +102,11 @@ describe('demo.json timeline', () => {
       { card: 'open', title: 'Open', subtitle: 'With a subtitle' }, // hero 3.0
       { card: 'part', title: 'Part one' }, // section 2.4
       { card: 'forced', title: 'Forced', subtitle: 'Sub', kind: 'section' }, // kind wins: 2.4
-      { card: 'end', title: 'The end', subtitle: 'example.com' }, // last: end 7.9 + outro 5.0
+      { card: 'end', title: 'The end', subtitle: 'example.com' }, // last: end 5.0, no outro
     ] };
-    expect(buildDemoTimeline(doc).shots.map((s) => Number(s.length.toFixed(4)))).toEqual([3, 2.4, 2.4, 12.9]);
-    const noOutro = { ...doc, sequence: [...doc.sequence.slice(0, 3), { card: 'end', title: 'The end', outro: 0 }] };
-    expect(buildDemoTimeline(noOutro).total).toBeCloseTo(3 + 2.4 + 2.4 + 7.9);
+    expect(buildDemoTimeline(doc).shots.map((s) => Number(s.length.toFixed(4)))).toEqual([3, 2.4, 2.4, 5]);
+    const withOutro = { ...doc, sequence: [...doc.sequence.slice(0, 3), { card: 'end', title: 'The end', outro: 4 }] };
+    expect(buildDemoTimeline(withOutro).total).toBeCloseTo(3 + 2.4 + 2.4 + 5 + 4);
     // A one-item sequence has no end card (build_plan's index > 0).
     expect(buildDemoTimeline({ title: 'T', sequence: [{ card: 'only', title: 'Only' }] }).total).toBe(2.4);
   });

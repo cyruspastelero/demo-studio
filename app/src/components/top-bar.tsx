@@ -27,7 +27,7 @@ export function renderOptions(has: { handoff: boolean; demo: boolean; social: bo
       detail: 'A fast, low-resolution video of this edit with its text, to check timing and cuts. Not for sharing.',
       output: `MP4 · 960×540 · recordings/exports/${current}-quick-preview.mp4` },
     { kind: 'keynote', group: 'Finished videos', label: 'Keynote video', icon: <Film size={16} />, enabled: has.demo,
-      detail: 'The polished video, ready to share: titles, the app in a floating window, zooms and caption pills.',
+      detail: 'The polished video, ready to share: titles, the app in a large window, zooms and caption pills.',
       output: 'MP4 · 1920×1080 · recordings/exports/', why: 'Needs a demo.json plan' },
     { kind: 'social', group: 'Finished videos', label: 'Social media versions', icon: <Smartphone size={16} />, enabled: has.handoff && has.social,
       detail: 'Portrait copies of the promo for Instagram, TikTok and LinkedIn feeds, with a caption band on top.',

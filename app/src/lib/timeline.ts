@@ -11,9 +11,10 @@ export const HANDOFF_LEAD_IN = 0.3;
 export const KEYNOTE_RATE_WPM = 150;
 export const KEYNOTE_LEAD_IN = 0.5;
 export const KEYNOTE_CARD_DEFAULT = 2.4;
-// scripts/keynote/spec.py: CARD_SECONDS and OUTRO_SECONDS (a look can change both).
-export const KEYNOTE_CARD_SECONDS = { hero: 3.0, section: 2.4, end: 7.9 };
-export const KEYNOTE_OUTRO = 5.0;
+// scripts/keynote/spec.py: CARD_SECONDS and OUTRO_SECONDS of the house look (a plain end card, no
+// sweep outro). A look template can change both; the editor times cards with the house values.
+export const KEYNOTE_CARD_SECONDS = { hero: 3.0, section: 2.4, end: 5.0 };
+export const KEYNOTE_OUTRO = 0;
 export const DEFAULT_RAW_DIR = 'recordings/raw';
 
 export const isCardShot = (s: ShotSpec): s is CardShotSpec => 'card' in s;

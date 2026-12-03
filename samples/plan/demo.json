@@ -38,7 +38,7 @@
     { "scene": "07", "stem": "07-sam-sees-report", "take": 1, "trim": [0.6, 5.6],
       "crop": [300, 120, 1320, 677],
       "callouts": [{ "at": 0.4, "dur": 3.6, "kind": "person", "text": "Sam Ortiz", "role": "founder", "avatar": "assets/people/sam.png" }] },
-    { "card": "outro", "kind": "end", "title": "Your week, answered.", "accent": "answered.", "subtitle": "wrenfield.example.com", "duration": 7.9, "outro": 5.0,
+    { "card": "outro", "kind": "end", "title": "Your week, answered.", "accent": "answered.", "subtitle": "wrenfield.example.com", "duration": 5.0,
       "voiceover": "Your week, answered. Try Wrenfield free at wrenfield dot example dot com." }
   ]
 }

@@ -275,7 +275,7 @@
         "duration": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "Seconds on screen. Defaults: hero 3.0, section 2.4, end 7.9."
+          "description": "Seconds on screen. Defaults: hero 3.0, section 2.4, end 5.0 (a look template can change them)."
         },
         "voiceover": {
           "type": "string"
@@ -286,7 +286,7 @@
             "section",
             "end"
           ],
-          "description": "hero: title, settle, subtitle (default when there is a subtitle). section: one title (default otherwise). end: logo, title and tagline timed to its voiceover, then the brand sweep and logo outro (default for the last item)."
+          "description": "hero: title, settle, subtitle (default when there is a subtitle). section: one title (default otherwise). end: logo, title and tagline timed to its voiceover, then, for a look that has one, the brand sweep and logo outro (default for the last item)."
         },
         "accent": {
           "type": "string",
@@ -302,7 +302,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 15,
-          "description": "End card only: seconds of brand sweep and logo outro after it. Default 5.0; 0 for none."
+          "description": "End card only: seconds of brand sweep and logo outro after it. Default 0 (the house ends on the card); a look with end.kind sweep-logo defaults to 5.0."
         }
       }
     },
@@ -337,7 +337,7 @@
         },
         "caption_pos": {
           "$ref": "#/$defs/framePoint",
-          "description": "Where the caption pill sits. Default: centred under the window."
+          "description": "Where the caption pill sits. Default: centred on the window, near its bottom edge."
         },
         "caption_font": {
           "$ref": "#/$defs/fontId",
@@ -379,7 +379,7 @@
             "type": "number",
             "minimum": 0
           },
-          "description": "[x, y, w, h] in source px (the 1920x1080 take) around the UI that matters. Widened to the window's 1.95:1 shape. Px of a 1920 wide take even when the take was encoded larger. At least 1152 wide, so the UI stays at or under 2.0x its size (W11); otherwise as tight around the app as that allows (W12: at most 30% empty page)."
+          "description": "[x, y, w, h] in source px (the 1920x1080 take) around the UI that matters. Widened to the window's 1.80:1 shape. Px of a 1920 wide take even when the take was encoded larger. At least 1152 wide, so the UI stays at or under 2.0x its size (W11); otherwise as tight around the app as that allows (W12: at most 30% empty page)."
         },
         "wide": {
           "anyOf": [
@@ -400,7 +400,7 @@
           "items": {
             "$ref": "#/$defs/callout"
           },
-          "description": "Pills under the window, one at a time, 3 to 5 s each."
+          "description": "Pills on the window near its bottom edge, one at a time, 3 to 5 s each."
         },
         "highlights": {
           "type": "array",
@@ -605,7 +605,7 @@
         },
         "pos": {
           "$ref": "#/$defs/framePoint",
-          "description": "Where the pill sits. Default: centred under the window."
+          "description": "Where the pill sits. Default: centred on the window, near its bottom edge."
         },
         "font": {
           "$ref": "#/$defs/fontId",

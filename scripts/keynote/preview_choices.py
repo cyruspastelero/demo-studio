@@ -13,19 +13,19 @@ AUTO = "auto"  # "You decide": the agent picks and says why
 DECISIONS = ("approved", "changes")
 CHOICE_KEYS = ("choice-look", "choice-colours", "choice-vibe")
 
-# Colour tones: brand.background as demo.json takes it (base + five soft fields: top left, top right,
-# bottom right, bottom left, centre), plus title colours where the tone needs them to stay readable.
+# Colour tones: brand.background as demo.json takes it, always flat (the base colour five times: no
+# gradient or glow), plus title colours where the tone needs them to stay readable.
 TONES: dict[str, dict] = {
-    "product": {"name": "From the product", "says": "The backdrop takes a soft tint of the product's own colour.",
+    "product": {"name": "From the product", "says": "The look's own backdrop; highlights and captions take the product's own colour.",
                 "brand": {}},
-    "warm": {"name": "Warm", "says": "Cream and soft peach, like paper.",
-             "brand": {"background": {"base": "#EEE7DD", "fields": ["#FBF8F3", "#EBDCC8F2", "#F3CDB4E6", "#E6D9CB", "#F6F0E7D9"]}}},
-    "cool": {"name": "Cool", "says": "Pale blue greys, crisp and technical.",
-             "brand": {"background": {"base": "#E1E6EC", "fields": ["#F8FAFC", "#C9D6E6F2", "#B9CFE8E6", "#D3DAE3", "#EEF2F6D9"]}}},
+    "warm": {"name": "Warm", "says": "Flat warm cream, like paper.",
+             "brand": {"background": {"base": "#EEE7DD", "fields": ["#EEE7DD", "#EEE7DD", "#EEE7DD", "#EEE7DD", "#EEE7DD"]}}},
+    "cool": {"name": "Cool", "says": "Flat pale blue grey, crisp and technical.",
+             "brand": {"background": {"base": "#E1E6EC", "fields": ["#E1E6EC", "#E1E6EC", "#E1E6EC", "#E1E6EC", "#E1E6EC"]}}},
     "neutral": {"name": "Neutral", "says": "Plain light grey with no colour cast.",
-                "brand": {"background": {"base": "#E6E6E6", "fields": ["#FAFAFA", "#D4D4D4F2", "#DCDCDCE6", "#D8D8D8", "#F2F2F2D9"]}}},
+                "brand": {"background": {"base": "#E6E6E6", "fields": ["#E6E6E6", "#E6E6E6", "#E6E6E6", "#E6E6E6", "#E6E6E6"]}}},
     "dark": {"name": "Dark", "says": "A near-black stage with light titles.",
-             "brand": {"background": {"base": "#101114", "fields": ["#1B1D22", "#15171BF2", "#22252CE6", "#0C0D0F", "#17191DD9"]},
+             "brand": {"background": {"base": "#101114", "fields": ["#101114", "#101114", "#101114", "#101114", "#101114"]},
                        "ink": "#F2F2F2", "secondary": "#A8ACB3"}},
 }
 

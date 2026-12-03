@@ -316,10 +316,14 @@ describe('demo.json edits', () => {
   });
 
   it('keeps the end card\'s outro out of its duration when its length changes', () => {
-    const doc = demo();
-    const last = doc.sequence.length - 1;
+    const base = demo();
+    const last = base.sequence.length - 1;
+    // The house ends on the card (no outro); a look with a sweep gives the end card an outro.
+    const doc = { ...base, sequence: base.sequence.map((item, i) => (i === last ? { ...item, outro: 5 } : item)) };
     const next = applyDemoEdit(doc, { op: 'shot', scene: last, shot: 0, patch: { length: 9 } });
     expect((next.sequence[last] as DemoCardItem).duration).toBe(4);
+    const plain = applyDemoEdit(base, { op: 'shot', scene: last, shot: 0, patch: { length: 9 } });
+    expect((plain.sequence[last] as DemoCardItem).duration).toBe(9);
     expect(() => applyDemoEdit(doc, { op: 'split', scene: last, shot: 0, at: 5 })).toThrow(EditError);
   });
 });

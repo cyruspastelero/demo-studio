@@ -249,14 +249,14 @@ class ReadableTests(unittest.TestCase):
     def test_a_narrow_crop_fails_with_the_width_to_widen_to(self):
         found = self.readable(scene("01", crop=[540, 150, 840, 430]))
         self.assertEqual(len(found), 1)
-        self.assertIn("2.74x", found[0][1])
-        self.assertIn("at least 1152 px", found[0][1])
+        self.assertIn("2.92x", found[0][1])
+        self.assertIn("at least 1227 px", found[0][1])
 
     def test_a_tall_crop_counts_at_its_widened_width(self):
-        self.assertEqual(self.readable(scene("01", crop=[300, 0, 600, 600])), [])  # widened to 1170
+        self.assertEqual(self.readable(scene("01", crop=[300, 0, 700, 700])), [])  # widened to 1258
 
-    def test_a_crop_of_1152_or_more_passes(self):
-        self.assertEqual(self.readable(scene("01", crop=[300, 120, 1152, 591]), scene("02")), [])
+    def test_a_crop_of_1227_or_more_passes(self):
+        self.assertEqual(self.readable(scene("01", crop=[300, 120, 1227, 683]), scene("02")), [])
 
     def test_the_look_template_window_is_used(self):
         """quiet fills the frame: a 1250 px crop is 2.05x in its 1920 px window (fails), 1.96x in the house's 1840."""

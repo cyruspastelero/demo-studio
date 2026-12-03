@@ -80,7 +80,7 @@ The numbers it holds a cut to (same as the bar):
 | Opening | frame 0 already shows the title blurring in; words reveal one by one; one accent word; 132 px hero (96 px cap); first UI by 6 s |
 | Window | rest 1840x1024 at (40, 28) +-4, radius 12 to 16, hairline edge and soft shadow (checked by eye); rises to 28 in 0.7 s; window present on both sides of every cut; no shot over 8 s |
 | Zoom | the content zooms inside the window (house 1.5x, cut down so the UI peaks at 2.1x its size, Z9) while the window stays at its rest rect +-4 (Z1), 0.8 s moves, hold 2.4 to 4.5 s; window looks: the whole window to 1794 +-10 wide, >= 40 px clear |
-| Readable, not over-zoomed (W11) | UI 1.0 to 2.0x its CSS size at rest (crop >= 1152 demo.json px wide), at most 2.1x at a zoom's peak |
+| Readable, not over-zoomed (W11) | UI 1.0 to 2.0x its CSS size at rest (crop >= 1227 demo.json px wide), at most 2.1x at a zoom's peak |
 | Hugs the app (W12) | <= 30% of the window is empty page, unless the app is too small to fill it within W11 |
 | Highlights, pills | 3 px box in the brand accent, 0.1 to 0.3 s after a zoom lands; pill centred at y 984 +-3 on the window, 68 +-2 tall, dark with white text, 3 to 5 s, never over a zoom, statements <= 6 words |
 | Ending | a plain end card (logo, name, tagline) held to the last frame; a `sweep-logo` look adds the sweep and a lockup held >= 3 s |

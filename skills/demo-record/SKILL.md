@@ -188,7 +188,7 @@ and list them under `windows` in `<demo>/demo.json`. Record with `rec.mjs` (Step
 
    | Measured | Goes into demo.json (skill `demo-edit`) |
    | --- | --- |
-   | `region.rect` | scene `crop` (the engine widens it to 1.95:1) |
+   | `region.rect` | scene `crop` (the engine widens it to 1.80:1) |
    | a target's `focus` | `zooms[].focus` |
    | a target's `rect` | `highlights[].rect` |
    | a target's `t` | `zooms[].at` is about `(t - trim_in) / speed - 1.1`, so the zoom lands as it appears |

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Keynote cut from demo.json, built to docs/quality-bar.md: the product in one floating rounded
+"""Keynote cut from demo.json, built to docs/quality-bar.md: the product in one large rounded
 window cropped to the UI that matters, rising in once and staying put while clips cut inside it;
-zooms inside the window (1.5x, ease-out quint); red highlight boxes glued to the UI; callout pills
-under the window; word-by-word title cards in bundled Inter; a timed end card with a brand sweep
-and logo outro; a soft drifting pastel background. Video only: run narrate.py next for voice and music.
+zooms inside the window (1.5x, ease-out quint); highlight boxes glued to the UI; dark caption pills
+on the window; word-by-word title cards in bundled Inter; a timed end card; one flat background. Video only: run narrate.py next for voice and music.
 
 A look template (demo.json `"template": "<id>"`, docs/templates.md) swaps in its measured look
 under demo.json's own brand; without one the house look in keynote/spec.py is used.

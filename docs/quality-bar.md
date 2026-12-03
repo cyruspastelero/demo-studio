@@ -52,7 +52,7 @@ The house look was redrawn on 2026-12-03 (owner: the gradient read as "AI slop",
 | W7 | Continuity | Inside a sequence, clips **hard-cut inside a stationary window**. The frame never jumps or re-enters. A light-to-dark UI switch is a 3-frame cut with the same geometry. |
 | W8 | Exit to a title card | The window fades out in 4 frames (about 0.13 s), then the title's first word starts. There is no dip through an empty background between two window shots. |
 | W9 | Wide first | A scene with a tight crop (under 85% of the take's width) **opens on the whole page as recorded**, held about **1.2 s** once the window is at rest, so the viewer sees where they are. Then the content eases into the crop over 1.1 s (ease-in-out sine, like Z4) inside the stationary window, and stays there or cuts. A part that continues the scene right before it in the same window may open on its crop (`"wide": false`). A scene never opens straight on a tight crop. |
-| W11 | Not zoomed in too far | Each scene shows enough of the page to read it in context: at rest the UI is **1.0 to 2.0x** its CSS size, so a crop in demo.json px (a 1920 wide take) is at least **1152 px** wide; at a zoom's peak the UI is at most **2.1x**. demo.json positions (crop, focus, rect) are always px of a 1920 wide take, whatever size the take was encoded at (a 2880 wide take is mapped onto them). `plan-lint.py` and `check-cut.py` fail a scene past the bar, and the build warns. |
+| W11 | Not zoomed in too far | Each scene shows enough of the page to read it in context: at rest the UI is **1.0 to 2.0x** its CSS size, so a crop in demo.json px (a 1920 wide take) is at least **1227 px** wide; at a zoom's peak the UI is at most **2.1x**. demo.json positions (crop, focus, rect) are always px of a 1920 wide take, whatever size the take was encoded at (a 2880 wide take is mapped onto them). `plan-lint.py` and `check-cut.py` fail a scene past the bar, and the build warns. |
 | W12 | Hug the app | At most **30%** of the window is empty page around the app. `check-cut.py` finds the app's edges against the plain page in the raw take and fails a crop that could hug tighter, naming the crop to use. A small app that cannot fill the window without passing W11's 2.0x keeps some page around it; that passes. |
 | W10 | Crop edges | No edge of a crop (as widened to the window's shape) runs through a line of text, at any moment the scene shows that crop. An edge that is also the take's own edge does not count. `check-cut.py` reads each scene's raw take and warns with the scene, edge and time. |
 
@@ -225,7 +225,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 
 **Encode and audio**
 - [ ] `ffprobe` shows h264 High, 1920x1080, 30/1, yuv420p, `color_primaries=bt709`, `color_transfer=bt709`, `color_space=bt709`, `color_range=tv`.
-- [ ] Video bitrate ≥ 3.5 Mbps. Keyframes every 2.0 s (`ffprobe -show_entries packet=pts_time,flags`).
+- [ ] Video bitrate ≥ 1.5 Mbps. Keyframes every 2.0 s (`ffprobe -show_entries packet=pts_time,flags`).
 - [ ] An AAC 48 kHz stereo stream exists, ≥ 160 kbps.
 - [ ] `ffmpeg -i cut.mp4 -af ebur128=peak=true -f null -` gives I = −14 ±1 LUFS, true peak ≤ −1.0 dBTP, LRA ≤ 15 LU.
 - [ ] Momentary loudness in narration-free gaps is −24 to −32 LUFS (the bed is audible, not silent and not competing).
@@ -271,7 +271,7 @@ Run these on any new render. Each line is pass/fail. Frame grabs: `ffmpeg -ss <t
 
 **Ending**
 - [ ] The end card reveals title words in step with narration (each word visible ≤ 0.2 s before it is spoken).
-- [ ] The outro has an animated brand transition into a logo lockup that holds ≥ 3 s.
+- [ ] Looks with `end.kind: "sweep-logo"` only: the outro has an animated brand transition into a logo lockup that holds ≥ 3 s. The house ends on the plain end card.
 - [ ] Music has faded by the final 3 s; the last frame is the logo, not black.
 
 **Typography (any frame with text)**

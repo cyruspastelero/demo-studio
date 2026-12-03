@@ -10,7 +10,7 @@ The three scenes run in one pass on one open tab, so the list on screen carries 
 
 ## Edit plan (to docs/quality-bar.md)
 
-All three scenes share one window run, cropped to hug the app (`[400, 140, 1152, 591]` px of the 1080p take, UI at 2.0x its size, the W11 limit).
+All three scenes share one window run, cropped to hug the app (`[356, 117, 1240, 636]` px of the 1080p take, UI at 1.98x its size, near the W11 limit).
 
 | # | Callout pill | Zoom target (when, what) | Highlight | Music |
 | --- | --- | --- | --- | --- |

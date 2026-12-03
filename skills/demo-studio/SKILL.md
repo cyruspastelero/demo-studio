@@ -267,7 +267,7 @@ final report, and offer the fix (usually a re-shoot). The bar is `$P/docs/qualit
 **Readable, not zoomed in (W11).** The commonest way a cut fails a viewer is a crop so tight the
 video looks zoomed in: a few huge words, no sense of the page. `plan-lint.py` (before recording and
 again before the build) and `check-cut.py` both FAIL a scene whose UI sits above 2.0x its size at
-rest (a crop narrower than 1152 px of the 1920 take) or above 2.4x at a zoom's peak. Fix it by
+rest (a crop narrower than 1227 px of the 1920 take) or above 2.4x at a zoom's peak. Fix it by
 widening the crop, never by forcing a `scale`. The opposite fault is padding: `check-cut.py` W12
 fails a crop that leaves over 30% of the window as empty page when it could hug the app tighter,
 and names the crop to use. Then open the `10-run*-rest` frames and confirm by
@@ -321,7 +321,7 @@ It only reads files. Stop it when the session ends. If it fails with a missing m
 | Look of the cut | `$P/docs/quality-bar.md`: one flat grey, a 1840x1024 window (91% of the frame) cropped to the UI, rise-in, left-set Inter titles in one colour |
 | Look, colours, vibe | What the user picked on the preview page or named in chat; for each left on "You decide", the agent chooses (look: `templates.py suggest` from BRIEF.md's "Look traits", `house` when no tag matches) and says which and why |
 | Launch ad style | The one the user named, else `templates.py suggest --kind motion` (`airy` when no tag matches); told, never asked |
-| Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1152 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
+| Framing | crop hugs the app (W12, <= 30% empty page) but stays >= 1227 px of the 1920 take, so the UI is 1.0 to 2.0x its size and never looks zoomed in (W11) |
 | Zoom | camera push to 1.8x (cut down so the UI peaks at 2.4x its size), 0.8 s ease-out with motion blur, about one per 11 s, only where the narration makes a point |
 | Callouts | dark captions on the window, near its bottom, 3 to 5 s: person (name, role) or a statement of 6 words at most |
 | Highlights | red outline on the one element the narration names, 0.17 s after a zoom lands |
