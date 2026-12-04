@@ -1240,5 +1240,97 @@ class Clicks(unittest.TestCase):
                 build.cut_clicks(plan)
 
 
+class FasterComposite(unittest.TestCase):
+    """The composite skips work whose result it already has: a background that never changes is one
+    still, not a blend of identical keyframes, and a shot already rendered for the same take, trim and
+    framing is reused from the shot cache."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def keyframes(self, *colours):
+        folder = self.tmp / "seq-bg"
+        folder.mkdir()
+        for i, colour in enumerate(colours, 1):
+            lib.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=64x36",
+                     "-frames:v", "1", str(folder / f"k{i:04d}.png")])
+        return folder
+
+    def test_identical_background_keyframes_are_drawn_as_one_still(self):
+        from keynote.compose import background_chain, background_is_still
+        self.assertTrue(background_is_still(self.keyframes("0xECEDEF", "0xECEDEF", "0xECEDEF")))
+        chain = background_chain(90, still=True)
+        self.assertNotIn("framerate=", chain)
+        self.assertIn("trim=end_frame=90", chain)
+
+    def test_a_drifting_background_is_still_blended(self):
+        from keynote.compose import background_chain, background_is_still
+        self.assertFalse(background_is_still(self.keyframes("0xECEDEF", "0xDDE0E6")))
+        self.assertIn("framerate=fps=30", background_chain(90, still=False))
+
+    def take(self, name="take.mp4", colour="testsrc2"):
+        path = self.tmp / name
+        lib.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"{colour}=s=1920x1080:r=30:d=2",
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", str(path)])
+        return path
+
+    def render(self, shot, cache):
+        """compose.render_shot, counting the ffmpeg renders it starts."""
+        from unittest import mock
+        from keynote import compose
+        calls = []
+        real = lib.run_progress
+        with mock.patch.object(compose.lib, "run_progress", lambda *a, **k: (calls.append(a), real(*a, **k))):
+            path = compose.render_shot(shot, 1.0, cache)
+        return path, len(calls)
+
+    def frame_count(self, path):
+        out = lib.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                       "stream=nb_read_frames", "-of", "csv=p=0", str(path)], tool="ffprobe")
+        return int(out.strip())
+
+    def test_a_shot_rendered_once_is_reused_until_its_take_or_framing_changes(self):
+        import dataclasses
+        source = self.take()
+        shot = dataclasses.replace(shot_with(frames=30), source=source)
+        cache = self.tmp / "shots"
+        first, renders = self.render(shot, cache)
+        self.assertEqual(renders, 1)
+        self.assertEqual(self.frame_count(first), 30)
+        again, renders = self.render(shot, cache)
+        self.assertEqual((again, renders), (first, 0))
+        moved, renders = self.render(dataclasses.replace(shot, crop=Rect(200, 120, 1320, 676.88)), cache)
+        self.assertEqual(renders, 1)
+        self.assertNotEqual(moved, first)
+        self.take(colour="rgbtestsrc")  # the same file name re-recorded
+        _, renders = self.render(shot, cache)
+        self.assertEqual(renders, 1)
+
+    def test_a_run_plays_its_cached_shots_back_to_back(self):
+        import dataclasses
+        from types import SimpleNamespace
+        from keynote import compose
+        source = self.take()
+        shots = [dataclasses.replace(shot_with(frames=30), source=source),
+                 dataclasses.replace(shot_with(frames=20, crop=Rect(0, 0, 1920, 1068.52)), source=source, start=30)]
+        plan = SimpleNamespace(shots=shots)
+        run = Run(shots=(0, 1), start=0, frames=50, zooms=(), fade_out=False)
+        playlist = compose.run_content(0, run, plan, self.tmp / "shots", self.tmp / "run0.ffconcat")
+        decoded = self.tmp / "run0.mkv"
+        lib.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(playlist),
+                 "-c", "copy", str(decoded)])
+        self.assertEqual(self.frame_count(decoded), 50)
+
+    def test_shots_no_longer_in_the_plan_are_pruned(self):
+        from keynote.compose import prune_shots
+        cache = self.tmp / "shots"
+        cache.mkdir()
+        for name in ("keep.mkv", "old.mkv"):
+            (cache / name).write_bytes(b"x")
+        prune_shots(cache, {cache / "keep.mkv"})
+        self.assertEqual(sorted(p.name for p in cache.iterdir()), ["keep.mkv"])
+
+
 if __name__ == "__main__":
     unittest.main()

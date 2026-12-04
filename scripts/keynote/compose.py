@@ -1,8 +1,14 @@
 """ffmpeg composites the cut: drifting background, one window layer per run (clips cropped, scaled,
 rounded and placed on the window card, then scaled and moved per frame), and the overlay frames on
-top. It renders a lossless intermediate once, then encodes it in two passes to the bar (E1 to E7)."""
+top. It renders a lossless intermediate once, then encodes it in two passes to the bar (E1 to E7).
+
+Work it already has is not done again: each shot's cropped and scaled clip is kept in a cache keyed by
+the take and its framing, and a background whose keyframes are all the same is drawn as one still."""
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 from pathlib import Path
 from typing import Sequence
 
@@ -90,18 +96,67 @@ def wide_shot_chain(label_in: str, shot, out: str, k: float = 1.0) -> str:
             f"setpts=PTS-STARTPTS[{out}]")
 
 
-def render_run_content(n: int, run: Run, plan: Plan, out: Path) -> None:
-    """Stage 1: the run's clips, cropped and scaled to the rest window, cut together, as lossless RGB."""
-    inputs, parts = [], []
-    for k, shot_index in enumerate(run.shots):
-        shot = plan.shots[shot_index]
-        inputs += ["-ss", f"{shot.trim_in:.3f}", "-t", f"{shot.trim_out - shot.trim_in:.3f}", "-i", shot.source]
-        parts.append(shot_chain(f"{k}:v", shot, f"s{k}", content_scale(run)))
-    labels = "".join(f"[s{k}]" for k in range(len(run.shots)))
-    graph = ";".join(parts) + f";{labels}concat=n={len(run.shots)}:v=1:a=0,trim=end_frame={run.frames}[out]"
-    lib.run_progress(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", graph, "-map", "[out]",
-                      "-c:v", "libx264rgb", "-qp", "0", "-preset", "ultrafast", "-pix_fmt", "rgb24", out],
-                     f"window-run{n}", run.frames)
+SHOT_CACHE_VERSION = 1  # bump when a shot's render changes in a way its filter chain does not show
+SHOT_ENCODE = ["-c:v", "libx264rgb", "-qp", "0", "-preset", "ultrafast", "-pix_fmt", "rgb24"]
+
+
+def shot_key(shot, k: float) -> str:
+    """Names everything a shot's clip depends on: the take (path, size and modification time, so a
+    re-recorded take under the same name is rendered again), the trim and the filter chain, which
+    carries the crop, speed, frame count, content size and any per-frame zoom."""
+    source = Path(shot.source).resolve()
+    stat = source.stat()
+    parts = [SHOT_CACHE_VERSION, str(source), stat.st_size, stat.st_mtime_ns, f"{shot.trim_in:.3f}",
+             f"{shot.trim_out:.3f}", shot_chain("0:v", shot, "out", k), SHOT_ENCODE]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:24]
+
+
+def render_shot(shot, k: float, cache: Path) -> Path:
+    """Stage 1: one shot cropped and scaled to the rest window, as lossless RGB. Kept in the cache and
+    reused while its take and framing stay the same."""
+    cache.mkdir(parents=True, exist_ok=True)
+    out = cache / f"{shot_key(shot, k)}.mkv"
+    if out.exists():
+        return out
+    partial = cache / f".{out.stem}.partial.mkv"  # renamed into place only once complete
+    lib.run_progress(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{shot.trim_in:.3f}",
+                      "-t", f"{shot.trim_out - shot.trim_in:.3f}", "-i", shot.source,
+                      "-filter_complex", shot_chain("0:v", shot, "out", k), "-map", "[out]", *SHOT_ENCODE, partial],
+                     f"window-shot{shot.key}", shot.frames)
+    os.replace(partial, out)
+    return out
+
+
+def run_content(n: int, run: Run, plan: Plan, cache: Path, playlist: Path) -> Path:
+    """The run's shots back to back: an ffconcat playlist of their cached clips, read as one input."""
+    k = content_scale(run)
+    clips = [render_shot(plan.shots[i], k, cache) for i in run.shots]
+    lines = ["ffconcat version 1.0"]
+    lines += ["file '" + str(clip.resolve()).replace("'", "'\\''") + "'" for clip in clips]
+    playlist.write_text("\n".join(lines) + "\n")
+    return playlist
+
+
+def prune_shots(cache: Path, keep: set[Path]) -> None:
+    """Deletes cached shots the plan no longer uses, so the cache does not grow without end."""
+    if not cache.is_dir():
+        return
+    keep = {path.resolve() for path in keep}
+    for path in cache.glob("*.mkv"):
+        if path.resolve() not in keep and not path.is_symlink():
+            path.unlink()
+
+
+def background_is_still(bg_dir: Path) -> bool:
+    """True when every background keyframe is the same image (a flat look): nothing to blend."""
+    digests = {hashlib.sha256(path.read_bytes()).digest() for path in sorted(bg_dir.glob("k*.png"))}
+    return len(digests) == 1
+
+
+def background_chain(total: int, still: bool) -> str:
+    """The background on the cut's clock: one still, or the keyframes blended up to the frame rate."""
+    blend = "" if still else f"framerate=fps={spec.FPS}:interp_start=0:interp_end=255:scene=100,"
+    return f"[0:v]{blend}trim=end_frame={total},setpts=PTS-STARTPTS,format=gbrp[bg0]"
 
 
 def run_layer(n: int, run: Run, frames: list[WindowFrame], total: int, inputs: tuple[int, int, int]) -> str:
@@ -119,7 +174,9 @@ def run_layer(n: int, run: Run, frames: list[WindowFrame], total: int, inputs: t
     # format=rgba first: a square-cornered window's mask is fully opaque, and its PNG then has no alpha
     # plane for alphaextract to read.
     chain = [f"[{mask}:v]format=rgba,alphaextract{mask_scale}[r{n}m]",
-             f"[{content}:v]format=rgba,trim=end_frame={run.frames},setpts=PTS-STARTPTS[r{n}c]",
+             # The playlist's clips are timed from the frame count, so a joint never slips a frame.
+             f"[{content}:v]format=rgba,setpts=N/{spec.FPS}/TB,trim=end_frame={run.frames},"
+             f"setpts=PTS-STARTPTS[r{n}c]",
              f"[r{n}c][r{n}m]alphamerge,pad={canvas_w}:{canvas_h}:{round(spec.CANVAS_PAD_SIDE * k)}:"
              f"{round(spec.CANVAS_PAD_TOP * k)}:color=black@0[r{n}p]",
              f"[{card}:v]{card_scale}format=rgba[r{n}k]",
@@ -133,12 +190,12 @@ def run_layer(n: int, run: Run, frames: list[WindowFrame], total: int, inputs: t
     return ";\n".join(chain)
 
 
-def filter_graph(plan: Plan, windows: dict[int, list[WindowFrame]], run_inputs: list[tuple[int, int, int]]) -> str:
-    """Inputs: 0 background keyframes, 1 overlay over the window, 2 overlay under it (title cards),
-    then (content, mask, card) per run. Every input starts at t=0 and is finite."""
+def filter_graph(plan: Plan, windows: dict[int, list[WindowFrame]], run_inputs: list[tuple[int, int, int]],
+                 still_background: bool = False) -> str:
+    """Inputs: 0 background keyframes (or one looped still), 1 overlay over the window, 2 overlay under
+    it (title cards), then (content, mask, card) per run. Every input starts at t=0 and is finite."""
     total = plan.total_frames
-    parts = [f"[0:v]framerate=fps={spec.FPS}:interp_start=0:interp_end=255:scene=100,"
-             f"trim=end_frame={total},setpts=PTS-STARTPTS,format=gbrp[bg0]",
+    parts = [background_chain(total, still_background),
              f"[2:v]format=rgba[under]",
              "[bg0][under]overlay=0:0:format=gbrp:eof_action=pass[base]"]
     base = "base"
@@ -164,26 +221,34 @@ def composite(plan: Plan, windows: dict[int, list[WindowFrame]], work: Path, bg_
     # Fully opaque frames (the outro) come out of Chrome as RGB PNGs, the rest as RGBA. Without
     # -reinit_filter 0 that format change rebuilds the whole graph mid-cut and resets every trim.
     still = ["-reinit_filter", "0"]
-    inputs = [*still, "-framerate", f"{1 / spec.BG_KEYFRAME_SECONDS:g}", "-i", bg_dir / "k%04d.png",
+    still_background = background_is_still(bg_dir)
+    if still_background:  # a flat look: one frame looped, not 1 keyframe a second blended to 30 fps
+        background = ["-loop", "1", "-framerate", rate, "-t", f"{plan.total_frames / spec.FPS + 1:.4f}",
+                      "-i", sorted(bg_dir.glob("k*.png"))[0]]
+    else:
+        background = ["-framerate", f"{1 / spec.BG_KEYFRAME_SECONDS:g}", "-i", bg_dir / "k%04d.png"]
+    inputs = [*still, *background,
               *still, "-framerate", rate, "-i", over_dir / "f%05d.png",
               *still, "-framerate", rate, "-i", under_dir / "f%05d.png"]
     run_inputs = []
+    cache = work / "shots"
     for n, run in enumerate(plan.runs):
-        content = work / f"run{n}.mkv"
-        render_run_content(n, run, plan, content)
+        content = run_content(n, run, plan, cache, work / f"run{n}.ffconcat")
         seconds = f"{run.frames / spec.FPS:.4f}"
         base = 3 + 3 * n
-        inputs += ["-i", content,
+        inputs += ["-f", "concat", "-safe", "0", "-i", content,
                    "-loop", "1", "-framerate", rate, "-t", seconds, "-i", work / "png-static" / "window-mask.png",
                    "-loop", "1", "-framerate", rate, "-t", seconds, "-i", work / "png-static" / "window-card.png"]
         run_inputs.append((base, base + 1, base + 2))
     script = work / "composite.ffgraph"
-    script.write_text(filter_graph(plan, windows, run_inputs))
+    script.write_text(filter_graph(plan, windows, run_inputs, still_background))
     lib.run_progress(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-/filter_complex", script,
                       "-map", "[out]", "-frames:v", plan.total_frames, "-c:v", "libx264", "-preset", "ultrafast",
                       "-qp", "0", "-pix_fmt", "yuv420p", out], "composite", plan.total_frames)
     for n in range(len(plan.runs)):
-        (work / f"run{n}.mkv").unlink(missing_ok=True)
+        (work / f"run{n}.ffconcat").unlink(missing_ok=True)
+    prune_shots(cache, {cache / f"{shot_key(plan.shots[i], content_scale(run))}.mkv"
+                        for run in plan.runs for i in run.shots})
 
 
 def encode(intermediate: Path, out: Path, work: Path, frames: int) -> None:
