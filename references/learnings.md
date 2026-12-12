@@ -177,3 +177,58 @@ reveal; sandbox accounts only; list everything created on camera in THROWAWAYS.m
 - Phrase `at` values count beats with a tempo. `"at": 1.1` meant 0.55 s, and the first phrase was
   never readable; renders now stop on phrases shown under 0.8 s.
 - Take names: the samples use `_tmpNN`; the frame receiver used to reject a leading underscore.
+
+## Apps inside a chat host (widgets in an AI assistant)
+
+From a shoot of eight embedded widgets in a chat assistant's web app (2026-12-12).
+
+- **The host is the point.** The viewer must see that the widget lives inside the chat: sidebar,
+  prompt and reply in frame. A 2.2x crop and a camera push both cut the host's chrome away, and the
+  owner said it "doesn't look like it's inside" anymore. Keep the whole host page in every frame and no
+  zoom that drops the sidebar.
+- **Get readable text from the viewport, never the crop.** Recording the host at a 1920 CSS viewport
+  made the widget text too small ("I don't even see it well"); cropping in to fix it broke the point
+  above. Record at 1440x810 at DPR 2 (or the host's page zoom at 125%) so the full page reads at 1080p.
+- **One crop per scene.** Giving each part of a scene its own crop made the frame jump at every cut
+  ("transitions so fast ... not smooth"). A scene keeps one frame; cuts skip time, not position.
+  plan-lint W13 did not flag per-part `y` changes inside a scene, so check this by eye.
+- **Cut the model's thinking, not the result.** Split each take into parts on the same frame: the
+  prompt being typed and sent, the widget landing (hold 3 to 4 s), then the action and its result
+  (hold about 1.5 s more). Speed-ups of 1.5x and 1.6 s holds were "too fast". At about 3 minutes for
+  eight widgets the owner was happy.
+- **Name it, then show it.** A section card before each scene ("Payment links" / "Make a link, then
+  watch it turn Paid.") made the flow clear; caption pills on top were then redundant.
+- **Sound: crisp UI cues, no music.** The owner turned music down twice and asked for click sounds.
+  A soft click per press, typing under typed prompts, a pop when something loads, success on the final
+  state, a quiet swish on each card. `narrate.py` exits when demo.json has no `voiceover`, so it mixes
+  no cues on a captions-only cut; mix them with ffmpeg (`adelay` per cue, `amix normalize=0`, a limiter).
+- **Natural prompts can miss the tool.** "Convert 1,000 USD to EUR" was sometimes answered by the model
+  itself. Ending each prompt with the app's name ("... in <App>") made the widget open every time.
+
+### Mechanics
+
+- **The drawn cursor does not follow into a cross-origin iframe.** Mouse events stop at the host's
+  iframe, so the overlay cursor froze at the edge. Move the cursor element yourself on every step of
+  the eased path (`moveTo`), then press. Reach the widget with a frame chain:
+  `frameLocator('iframe[src*="<sandbox-host>"] >> nth=-1').frameLocator('iframe').first()`.
+- **Driving the user's own logged-in Chrome**: `chromium.connectOverCDP('http://localhost:<port>')`
+  works when the MCP browser can't hold the login. `record()` then refuses ("bad viewport ...@1")
+  until you force the size with CDP `Emulation.setDeviceMetricsOverride` (width, height,
+  `deviceScaleFactor: 2`) after `prep(p)`.
+- **Do off-screen actions in another browser.** Paying a checkout link in a separate headless
+  browser kept the recorded tab painting while the widget polled to "Paid".
+- **Scroll before an action below the fold.** A purchase clicked under the visible area left the
+  result off screen; scroll the page first, then click.
+- **After a native `<select>`, focus the next field explicitly** (`locator.focus()` then
+  `pressSequentially`): keyboard focus stayed on the select and the typed text went nowhere.
+- **Look for real personal data in seeded records.** Sandbox customers created in earlier sessions
+  carried the owner's real email and showed it in a picker on camera. Check every record a widget
+  will display; film with example.com data.
+- **The host's connector settings page shows the full server URL, path secret included.** Never
+  screenshot or film it.
+- **Secret reveals inside a widget**: inject a blur style into the widget frame before clicking
+  reveal, then check every frame of the reveal. `tile-frames.py` stops at 48 frames per sheet (loop
+  from the last time it printed) and fails on a single frame (`xstack` needs 2 inputs).
+- **find-clicks.py on small buttons**: pass `--region` around the widget and `--min-change 0.002`;
+  candidates mix presses with results landing, which is useful: presses get a click, results a success.
+- Some ffmpeg builds lack `drawtext`. A 1 fps `tile` sheet works as a timeline (tile N = second N).
